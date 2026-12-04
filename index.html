@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Computing Science Resources</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<!--
+  HOW TO ADD A NEW RESOURCE
+  1. Upload the .html file into the right folder (e.g. higher/computer-systems/).
+  2. Scroll down to "const RESOURCES" near the bottom of this file.
+  3. Copy one line inside the right level, and change the title, link and description.
+  Use lowercase names with hyphens for files and folders (no spaces or brackets).
+-->
+<style>
+:root{--bg:#072f2d;--bg2:#0e4540;--line:#1d6159;--tile:#fff4e0;--tink:#0b3d3a;--ink:#f4fbf9;--mute:#a9cfc9;--coral:#ff6a4d;--gold:#ffcd3c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#10605a 0,var(--bg) 65%) fixed var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px) 48px}
+header{padding:clamp(28px,5vw,56px) 0 12px}
+h1,h2{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,54px);color:var(--gold);text-shadow:0 3px 0 #b3410f;text-wrap:balance}
+header p{color:var(--mute);margin:10px 0 0;max-width:60ch}
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 8px}
+.jump a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 16px;border-radius:12px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line);min-height:44px;display:inline-flex;align-items:center}
+.jump a:hover,.jump a:focus-visible{box-shadow:inset 0 0 0 2px var(--gold);outline:none}
+section{margin-top:34px;scroll-margin-top:16px}
+h2{font-size:clamp(22px,2.6vw,30px);display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 small{font:600 15px Inter,sans-serif;color:var(--mute)}
+.topic{font:600 14px Inter,sans-serif;color:var(--mute);margin:16px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:12px}
+.card{display:block;background:var(--tile);color:var(--tink);text-decoration:none;border-radius:18px;padding:18px 20px;box-shadow:0 5px 0 #c9b48f;transition:transform .15s,box-shadow .15s}
+.card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 8px 0 #c9b48f;outline:none}
+.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.card b{display:block;font:400 19px/1.15 Bungee,sans-serif;margin-bottom:6px}
+.card span{font-size:15px;color:#244f4b}
+.card em{display:inline-block;font-style:normal;font:700 12px Inter,sans-serif;background:var(--coral);color:#fff;border-radius:8px;padding:2px 8px;margin-bottom:10px}
+.empty{margin-top:12px;border:2px dashed var(--line);border-radius:18px;padding:20px;color:var(--mute)}
+footer{margin-top:48px;color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Computing Science Resources</h1>
+    <p>Revision games, classroom tools and activities. Pick a level to get started.</p>
+    <nav class="jump" id="jump" aria-label="Levels"></nav>
+  </header>
+  <main id="levels"></main>
+  <footer>Everything here runs in the browser. Nothing to install.</footer>
+</div>
+<script>
+{
+// ===== EDIT THIS LIST TO ADD RESOURCES =====
+// Each resource: { topic: "Unit name", title: "...", link: "folder/file.html", about: "One line", tag: "Game" }
+const RESOURCES = {
+  "BGE": [],
+  "National 5": [],
+  "Higher": [
+    { topic: "Computer systems", title: "Computer Systems Showdown", link: "higher/computer-systems/showdown.html", about: "Four-round team game show for end-of-unit revision.", tag: "Game" },
+  ],
+  "Advanced Higher": [],
+  "Tools": [
+    { topic: "", title: "N5 Prelim Mark Wheel", link: "tools/n5-prelim-mark-wheel.html", about: "Enter prelim marks question by question and see how each topic went.", tag: "Tool" },
+  ],
+};
+// ===========================================
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const card = r => `<a class="card" href="${esc(r.link)}">${r.tag ? `<em>${esc(r.tag)}</em>` : ''}<b>${esc(r.title)}</b><span>${esc(r.about || '')}</span></a>`;
+
+document.getElementById('jump').innerHTML = Object.keys(RESOURCES).map(l => `<a href="#${slug(l)}">${esc(l)}</a>`).join('');
+document.getElementById('levels').innerHTML = Object.entries(RESOURCES).map(([level, items]) => {
+  let body;
+  if (!items.length) body = `<div class="empty">Nothing here yet. Resources for ${esc(level)} are on the way.</div>`;
+  else {
+    const topics = [...new Set(items.map(r => r.topic || ''))];
+    body = topics.map(t => (t ? `<div class="topic">${esc(t)}</div>` : '') +
+      `<div class="grid">${items.filter(r => (r.topic || '') === t).map(card).join('')}</div>`).join('');
+  }
+  const n = items.length;
+  return `<section id="${slug(level)}"><h2>${esc(level)} <small>${n ? n + (n === 1 ? ' resource' : ' resources') : ''}</small></h2>${body}</section>`;
+}).join('');
+}
+</script>
+</body>
+</html>
