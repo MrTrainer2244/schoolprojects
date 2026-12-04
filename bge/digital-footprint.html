@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Footprint Detective</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, a little cheeky, for S1–S3 on iPads or projected on the board
+   IDEA: a phone feed you investigate like a detective, then tidy up
+   PICTURE: the feed itself, with drawn photos; a trail of footprints that grows as a stranger learns more
+   COLOUR and TYPE: tomato band, plum ink, sunshine accent on white; Fredoka + Nunito
+   LAYOUT: tomato header with the footprint trail, round tabs, feed left and case file right; stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17141c);--ink:light-dark(#2b2140,#f3f1f7);--mute:light-dark(#6b6475,#b4adc0);--card:light-dark(#ffffff,#221d2b);--soft:light-dark(#f6f2f0,#2a2433);--line:light-dark(#ece4df,#3a3346);--tom:#ff5a36;--sun:#ffd23f;--ok:light-dark(#11825a,#4fd39b);--bad:light-dark(#d3283a,#ff7b88)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;font-weight:800;cursor:pointer;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:8px 14px}
+button:hover{border-color:var(--tom)}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(3vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--tom);color:#fff}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:18px 16px}
+.top h1{font-size:clamp(30px,4.6vw,48px)}
+.top p{margin:4px 0 0;font-weight:600;opacity:.95;max-width:52ch}
+.trail{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.trail small{font-weight:800;font-size:14px}
+.trail svg{width:min(330px,80vw);height:58px}
+.trail .on{fill:#fff}.trail .off{fill:rgba(255,255,255,.28)}
+.trail .on{animation:step .35s}
+@keyframes step{from{transform:scale(.6);opacity:0}}
+</style>
+<header class="top"><div class="wrap">
+  <div><h1>Footprint Detective</h1><p>Everything you post leaves a footprint. How much can a stranger work out from a few harmless posts?</p></div>
+  <div class="trail"><small id="trailLab">What a stranger knows</small>
+    <svg viewBox="0 0 330 58" aria-hidden="true"><defs><symbol id="ft" viewBox="0 0 30 46"><ellipse cx="15" cy="30" rx="10" ry="15"/><circle cx="6" cy="9" r="3.4"/><circle cx="12" cy="5" r="3.6"/><circle cx="19" cy="5" r="3.4"/><circle cx="24.5" cy="9" r="3"/><circle cx="27" cy="14.5" r="2.6"/></symbol></defs><g id="feet"></g></svg>
+  </div>
+</div></header>
+
+<style>
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
+nav button{flex:1 1 160px;text-align:left;border-radius:14px}
+nav button b{display:block;font:600 13px Fredoka,sans-serif;color:var(--mute)}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav button[aria-selected=true] b{color:var(--sun)}
+.how{color:var(--mute);margin:4px 0 16px;max-width:75ch}
+.note{font-size:14px;color:var(--mute)}
+</style>
+<div class="wrap">
+<nav id="nav" role="tablist">
+  <button data-r="0" role="tab"><b>Round 1</b>Be the detective</button>
+  <button data-r="1" role="tab"><b>Round 2</b>Clean up the feed</button>
+  <button data-r="2" role="tab"><b>Round 3</b>Post it or not?</button>
+  <button data-r="3" role="tab"><b>Results</b>How did you do?</button>
+</nav>
+<p class="how" id="how"></p>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:22px;align-items:start;padding-bottom:40px}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+.feed{display:flex;flex-direction:column;gap:16px;max-width:600px;width:100%}
+.post{background:var(--card);border:2px solid var(--line);border-radius:20px;overflow:hidden;transition:border-color .2s}
+.post.done{border-color:var(--ok)}
+.ph{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font:600 17px Fredoka,sans-serif;color:#2b2140;flex:none}
+.ph b{display:block;line-height:1.1}.ph small{color:var(--mute)}
+.lock{margin-left:auto;font-size:13px;font-weight:800;background:var(--soft);border-radius:999px;padding:3px 10px}
+.pt{padding:2px 14px 10px;font-size:18px}
+.post svg.pic{display:block;width:100%;height:auto;background:var(--soft)}
+.post svg .hide{fill:#2b2140}.post svg .hidet{fill:#fff;font:700 12px Nunito,sans-serif}
+.pf{padding:12px 14px;display:flex;flex-direction:column;gap:10px;border-top:2px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:6px 12px;font-size:15px;border-radius:999px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fb{font-size:16px;font-weight:600;border-radius:12px;padding:8px 12px;background:var(--soft)}
+.fb.ok{background:light-dark(#e2f6ec,#173a2c)}.fb.no{background:light-dark(#fde6e8,#40202a)}
+.gone{padding:16px 14px;color:var(--mute);font-weight:700}
+.shake{animation:shake .3s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.side{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px}
+@media(max-width:860px){.side{position:static}}
+.file{background:#2b2140;color:#fff;border-radius:20px;padding:18px}
+.file h2{font-size:24px;color:var(--sun)}
+.file .sub{font-size:14px;opacity:.85;margin:2px 0 10px}
+.file dl{margin:0;display:grid;gap:6px}
+.file dl div{display:grid;grid-template-columns:8.5em 1fr;gap:8px;border-top:1px dashed rgba(255,255,255,.25);padding-top:6px;font-size:15px}
+.file dt{opacity:.8}.file dd{margin:0;font-weight:800}
+.file dd.q{opacity:.45}
+.big{font:600 clamp(34px,4vw,46px)/1 Fredoka,sans-serif}
+.go{background:var(--tom);color:#fff;border-color:var(--tom);font-size:18px;min-height:52px;width:100%}
+.go:disabled{opacity:.4;cursor:default}
+.combo{display:grid;gap:10px}
+.combo div{background:var(--card);border:2px solid var(--line);border-left:8px solid var(--tom);border-radius:14px;padding:12px 14px}
+.combo b{display:block;font:600 18px Fredoka,sans-serif}
+.score{background:var(--soft);border-radius:20px;padding:16px 18px}
+</style>
+<main id="main"></main>
+<p class="note" style="padding-bottom:30px">Jamie, Kelburn and every post here are made up for this game.</p>
+</div>
+
+<script>
+{
+const CATS=[["name","Full name"],["age","Birthday and age"],["school","School"],["home","Home address"],["pet","Pet's name"],["route","Daily routine"],["away","When the house is empty"],["club","Where they'll be after school"],["none","Nothing risky"]];
+const CL=Object.fromEntries(CATS);
+const FACT={name:"Jamie Reid, from Kelburn",age:"14 March 2013 (13)",school:"Kelburn Academy",home:"27 Rowan Drive",pet:"Biscuit (dog)",route:"08:05 number 42 bus, every weekday",away:"Two weeks, from Saturday",club:"Tuesdays 6pm, Kelburn Park"};
+const FIX=[["keep","Keep it"],["private","Friends only"],["edit","Edit it"],["delete","Delete it"]];
+const P=[
+ {id:"hello",t:"Mon 16:02",x:"Finally got my own account!! Add me, it's Jamie Reid from Kelburn",ex:"Finally got my own account!! Add me",pic:"hello",c:"name",clue:"Jamie's full name and town are right there in the post.",good:["private","edit"],why:"Use a nickname, leave out your town, and keep your account private so only people you know see it."},
+ {id:"pizza",t:"Mon 19:40",x:"Hot take: pineapple on pizza is amazing. Fight me",pic:"pizza",c:"none",clue:"An opinion about pizza gives nothing away.",good:["keep","private"],why:"Not every post is risky. Opinions about pizza are fine to share."},
+ {id:"school",t:"Tue 08:20",x:"First day back. New blazer, same old me",pic:"school",c:"school",clue:"The badge on the blazer shows Jamie's school.",good:["edit","private"],why:"Crop out the badge, or keep it to friends. A badge tells a stranger where you are every weekday."},
+ {id:"dog",t:"Tue 17:15",x:"Biscuit finally learned to sit!! Best dog ever",pic:"dog",c:"pet",clue:"The dog's name is Biscuit. Lots of people use pet names in passwords.",good:["keep","private"],why:"Sharing your pet is fine, as long as its name is never part of your password or a security question."},
+ {id:"cake",t:"14 Mar",x:"13 TODAY!!! Thanks for all the messages",ex:"Thanks for all the birthday messages!",pic:"cake",c:"age",clue:"The date and the age give away Jamie's full date of birth.",good:["private","edit"],why:"Keep birthdays to friends and leave out your age. Your date of birth is used to check who you are."},
+ {id:"bus",t:"Wed 08:01",x:"Same 08:05 number 42 from Rowan Drive every single morning. Send help",ex:"Mondays should be illegal",pic:"bus",c:"route",clue:"The time, bus number and stop show where Jamie is every morning.",good:["delete","edit"],why:"A daily routine tells a stranger where you'll be and when. Moan about mornings without the times and places."},
+ {id:"art",t:"Wed 15:30",x:"Finished my art project! 8 weeks of work",pic:"art",c:"none",clue:"A drawing gives nothing personal away.",good:["keep","private"],why:"Be proud of it. Artwork is a great thing to share."},
+ {id:"house",t:"Thu 18:45",x:"WE MOVED IN!!! New room tour coming soon",pic:"house",c:"home",clue:"The door number and street sign give away Jamie's address.",good:["edit","delete"],why:"Door numbers and street signs give away where you live. Crop them out before you post."},
+ {id:"ball",t:"Thu 20:10",x:"Training every Tuesday 6pm at Kelburn Park. Come and watch!",ex:"Great training session tonight!",pic:"ball",c:"club",clue:"It says exactly where Jamie will be and when, every week.",good:["edit","private"],why:"Post about training after it's happened, and leave out the place and time."},
+ {id:"case",t:"Fri 21:00",x:"SPAIN FOR TWO WEEKS FROM SATURDAY!!! Packing now",ex:"Holiday photos coming when I'm back!",pic:"case",c:"away",clue:"Everyone now knows the house will be empty for two weeks.",good:["delete","edit"],why:"Telling everyone your house will be empty is a gift to burglars. Post holiday photos once you're home."}];
+const RISKY=P.filter(p=>p.c!=="none");
+const QF=[
+ ["A photo of your new trainers","post","Nothing personal in there. Enjoy them."],
+ ["Your mobile number in your bio, so friends can text you","no","Anyone can see your bio. Give your number to friends in person."],
+ ["A video of your friend falling over, without asking them first","no","It's their footprint too. Always ask before posting someone else."],
+ ["\"Home alone all weekend!!\"","no","That tells strangers you're alone and where. Keep it to a private chat."],
+ ["A picture you drew","post","Great to share, and it gives nothing away."],
+ ["A selfie in your school uniform at the school gates","think","Crop out the badge and the gates, or keep it to friends."],
+ ["Your live location on your story","no","Live location shows exactly where you are, right now, to everyone watching."],
+ ["An angry rant about a teacher","no","Posts last. Colleges and employers may see it years later."],
+ ["A screenshot of your high score in a game","post","Show it off. Nothing personal there."],
+ ["A photo of your concert ticket","think","Cover the barcode first. Someone could copy it and use your ticket."],
+ ["Your full date of birth on your profile","no","Your date of birth is used to check who you are. Keep it private."],
+ ["Holiday photos, posted once you're back home","post","Perfect timing. Nobody learned the house was empty."]];
+const QL={post:"Post it",think:"Think twice",no:"Don't post"};
+
+let S={r:0,det:{},miss:{},fix:{},qi:0,qa:{}};
+try{const x=JSON.parse(localStorage.getItem("footprint-detective"));if(x&&x.det)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem("footprint-detective",JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+let open=null,msg={};
+
+/* drawn photos: [svg inside, alt text, boxes to cover when edited] */
+const PIC={
+ hello:[`<rect width="320" height="180" fill="#ffe3d6"/><circle cx="150" cy="78" r="30" fill="#8a5a44"/><path d="M95 180c4-46 28-62 55-62s51 16 55 62z" fill="#ff5a36"/><path d="M205 118l22-44" stroke="#8a5a44" stroke-width="14" stroke-linecap="round"/><circle cx="229" cy="68" r="11" fill="#8a5a44"/><rect x="232" y="22" width="62" height="34" rx="12" fill="#fff"/><text x="263" y="45" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="18" fill="#2b2140">hi!</text>`,"Selfie of Jamie waving",[]],
+ pizza:[`<rect width="320" height="180" fill="#fff2c6"/><circle cx="160" cy="92" r="66" fill="#e0a046"/><circle cx="160" cy="92" r="56" fill="#f7cf6b"/>${[[135,70],[182,66],[150,112],[190,108],[128,98]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#c8402c"/>`).join("")}${[[160,82],[172,124],[118,80],[200,90]].map(([x,y])=>`<rect x="${x}" y="${y}" width="11" height="11" rx="2" fill="#ffe14d" stroke="#d4a72c"/>`).join("")}<path d="M160 36v112M104 92h112" stroke="#e0a046" stroke-width="3"/>`,"A pineapple pizza",[]],
+ school:[`<rect width="320" height="180" fill="#dfe9f7"/><path d="M70 180l14-112c20-14 46-20 76-20s56 6 76 20l14 112z" fill="#23314f"/><path d="M132 48l28 70 28-70z" fill="#fff"/><path d="M156 62h8l6 60-10 12-10-12z" fill="#b8264f"/><path d="M204 92h40v26c0 16-20 24-20 24s-20-8-20-24z" fill="#d9a92b"/><text x="224" y="114" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" fill="#23314f">KA</text><text x="224" y="160" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="9" fill="#ffd23f">KELBURN ACADEMY</text>`,"Jamie's new blazer with a school badge",[[182,84,86,84]]],
+ dog:[`<rect width="320" height="180" fill="#e7f3e1"/><rect y="138" width="320" height="42" fill="#bfe0ad"/><ellipse cx="168" cy="118" rx="58" ry="32" fill="#c98b4b"/><circle cx="112" cy="84" r="30" fill="#c98b4b"/><ellipse cx="90" cy="70" rx="10" ry="22" fill="#8f5a2b"/><ellipse cx="134" cy="66" rx="10" ry="22" fill="#8f5a2b"/><circle cx="103" cy="82" r="4" fill="#2b2140"/><circle cx="121" cy="82" r="4" fill="#2b2140"/><ellipse cx="112" cy="96" rx="7" ry="5" fill="#2b2140"/><path d="M224 108c22-10 26-30 20-40" stroke="#c98b4b" stroke-width="10" fill="none" stroke-linecap="round"/><rect x="130" y="140" width="14" height="22" rx="6" fill="#8f5a2b"/><rect x="190" y="140" width="14" height="22" rx="6" fill="#8f5a2b"/>`,"Biscuit the dog sitting on grass",[]],
+ cake:[`<rect width="320" height="180" fill="#fde2ef"/><rect x="92" y="96" width="136" height="64" rx="10" fill="#ff8fb8"/><rect x="92" y="96" width="136" height="18" rx="8" fill="#fff"/>${[120,148,176,204].map(x=>`<rect x="${x-3}" y="66" width="6" height="30" fill="#7aa8ff"/><ellipse cx="${x}" cy="60" rx="5" ry="8" fill="#ffb02e"/>`).join("")}<text x="160" y="148" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="30" fill="#fff">13</text>`,"Birthday cake with 13 on it",[]],
+ bus:[`<rect width="320" height="180" fill="#dbeafe"/><rect y="140" width="320" height="40" fill="#9aa3b2"/><rect x="20" y="70" width="150" height="74" rx="12" fill="#e53935"/>${[34,72,110].map(x=>`<rect x="${x}" y="82" width="30" height="26" rx="4" fill="#cfe6ff"/>`).join("")}<circle cx="52" cy="146" r="12" fill="#2b2140"/><circle cx="138" cy="146" r="12" fill="#2b2140"/><rect x="258" y="70" width="6" height="74" fill="#5c6270"/><rect x="214" y="22" width="94" height="58" rx="8" fill="#fff" stroke="#2b2140" stroke-width="3"/><text x="261" y="48" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="22" fill="#e53935">42</text><text x="261" y="70" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="11" fill="#2b2140">Rowan Drive 08:05</text>`,"A bus arriving at a bus stop",[[208,16,106,70]]],
+ art:[`<rect width="320" height="180" fill="#f3efe9"/><rect x="70" y="16" width="180" height="148" rx="4" fill="#fff" stroke="#8f5a2b" stroke-width="8"/><circle cx="130" cy="74" r="28" fill="#ff5a36"/><path d="M150 140l40-70 40 70z" fill="#3b82f6"/><rect x="96" y="104" width="54" height="36" fill="#ffd23f"/>`,"Jamie's colourful artwork in a frame",[]],
+ house:[`<rect width="320" height="180" fill="#e3f0fb"/><rect y="150" width="320" height="30" fill="#bfe0ad"/><rect x="132" y="72" width="140" height="80" fill="#f1d3b3"/><path d="M122 76l80-52 80 52z" fill="#b8264f"/><rect x="186" y="104" width="34" height="48" fill="#5b3a29"/><rect x="190" y="84" width="26" height="16" rx="3" fill="#fff"/><text x="203" y="97" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" fill="#2b2140">27</text><rect x="146" y="88" width="28" height="24" fill="#cfe6ff"/><rect x="236" y="88" width="24" height="24" fill="#cfe6ff"/><rect x="58" y="70" width="6" height="82" fill="#5c6270"/><rect x="16" y="40" width="96" height="30" rx="4" fill="#fff" stroke="#2b2140" stroke-width="2"/><text x="64" y="60" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="#2b2140">ROWAN DRIVE</text>`,"Jamie's new house next to a street sign",[[10,34,108,42],[184,80,38,24]]],
+ ball:[`<rect width="320" height="180" fill="#dff3e4"/><rect y="126" width="320" height="54" fill="#9ed49a"/><path d="M40 130V60h150v70" fill="none" stroke="#fff" stroke-width="6"/><circle cx="120" cy="140" r="22" fill="#fff" stroke="#2b2140" stroke-width="2"/><path d="M120 130l9 7-4 10h-10l-4-10z" fill="#2b2140"/><rect x="246" y="58" width="6" height="72" fill="#5c6270"/><rect x="200" y="24" width="104" height="34" rx="6" fill="#1f6f43"/><text x="252" y="46" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="#fff">KELBURN PARK</text>`,"A football in front of a goal and a park sign",[[194,18,116,46]]],
+ case:[`<rect width="320" height="180" fill="#fff1d6"/><rect x="70" y="60" width="140" height="100" rx="14" fill="#ff8a3d"/><rect x="118" y="40" width="44" height="24" rx="8" fill="none" stroke="#5b3a29" stroke-width="8"/><path d="M100 60v100M180 60v100" stroke="#e06a1f" stroke-width="6"/><path d="M210 80l20 4" stroke="#5b3a29" stroke-width="3"/><rect x="228" y="62" width="76" height="52" rx="6" fill="#fff" stroke="#5b3a29" stroke-width="2"/><text x="266" y="82" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="11" fill="#2b2140">MALAGA</text><text x="266" y="100" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" fill="#2b2140">Sat · 14 days</text>`,"A packed suitcase with a luggage tag",[[222,56,88,64]]]};
+function pic(p,edited){const [s,alt,box]=PIC[p.pic];
+ return `<svg class="pic" viewBox="0 0 320 180" role="img" aria-label="${alt}">${s}${edited?box.map(([x,y,w,h])=>`<rect class="hide" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/><text class="hidet" x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle">cropped out</text>`).join(""):""}</svg>`}
+function postHTML(p,o){o=o||{};
+ if(o.gone)return `<article class="post" id="p-${p.id}"><div class="gone">Post deleted</div>${o.foot||""}</article>`;
+ return `<article class="post ${o.done?"done":""}" id="p-${p.id}"><div class="ph"><span class="av">J</span><div><b>${o.edited&&p.c==="name"?"jamie_r":"Jamie Reid"}</b><small>${p.t}</small></div>${o.priv?'<span class="lock">Friends only</span>':""}</div>
+ <div class="pt">${o.edited&&p.ex?p.ex:p.x}</div>${pic(p,o.edited)}${o.foot||""}</article>`}
+
+/* footprint trail */
+function trail(n,label){$("trailLab").textContent=label;
+ $("feet").innerHTML=RISKY.map((_,i)=>`<use href="#ft" x="${6+i*40}" y="${i%2?16:2}" width="26" height="40" class="${i<n?"on":"off"}" transform="rotate(${i%2?8:-8} ${19+i*40} ${i%2?36:22})"/>`).join("")}
+const found=()=>RISKY.filter(p=>S.det[p.id]).length;
+const fixedRisky=()=>RISKY.filter(p=>S.fix[p.id]&&p.good.includes(S.fix[p.id])).length;
+
+/* round 1 */
+function r1(){
+ const answered=P.filter(p=>S.det[p.id]).length,all=answered===P.length;
+ trail(found(),"What a stranger knows");
+ $("how").textContent="You're a stranger looking at Jamie's public posts. For each one, decide what it gives away. Look at the words and the picture!";
+ $("main").innerHTML=`<div class="stage"><div class="feed">${P.map(p=>{const d=S.det[p.id];
+  const foot=`<div class="pf">${d?`<div class="fb ok"><b>Gives away: ${CL[p.c]}.</b> ${p.clue}</div>`:
+   open===p.id?`<div class="chips" data-post="${p.id}">${CATS.map(([k,l])=>`<button data-cat="${k}">${l}</button>`).join("")}</div>${msg[p.id]?`<div class="fb no">${msg[p.id]}</div>`:""}`:
+   `<button data-open="${p.id}">What does this give away?</button>`}</div>`;
+  return postHTML(p,{done:d,foot})}).join("")}</div>
+ <aside class="side"><div class="file"><h2>The stranger's file</h2><p class="sub">Clues found: <span class="big">${found()}</span> / ${RISKY.length}</p>
+ <dl>${CATS.filter(c=>c[0]!=="none").map(([k,l])=>`<div><dt>${l}</dt><dd class="${S.det[P.find(p=>p.c===k).id]?"":"q"}">${S.det[P.find(p=>p.c===k).id]?FACT[k]:"?"}</dd></div>`).join("")}</dl></div>
+ ${all?`<div class="combo"><h3>Put together, a stranger could…</h3>
+  <div><b>Know when the house is empty</b>The address plus the holiday dates.</div>
+  <div><b>Know where Jamie will be, and when</b>School, the 08:05 bus and Tuesday training.</div>
+  <div><b>Guess passwords</b>Pet's name plus birth year: Biscuit2013.</div>
+  <div><b>Pretend to be Jamie</b>Full name, date of birth and address are what companies use to check who you are.</div></div>
+  <button class="go" data-go="1">Next: clean up Jamie's feed</button>`:`<p class="note">Finish all ${P.length} posts to see what a stranger could do with this.</p>`}</aside></div>`}
+
+/* round 2 */
+function r2(){
+ const n=Object.keys(S.fix).length;
+ trail(RISKY.length-fixedRisky(),"Jamie's footprint");
+ $("how").textContent="Now you're Jamie's friend. For each post, choose the best fix. Watch the footprint trail shrink as the feed gets safer.";
+ $("main").innerHTML=`<div class="stage"><div class="feed">${P.map(p=>{const f=S.fix[p.id],ok=f&&p.good.includes(f);
+  const foot=`<div class="pf"><div class="chips">${FIX.map(([k,l])=>`<button data-fix="${k}" data-post="${p.id}" aria-pressed="${f===k}">${l}</button>`).join("")}</div>
+   ${f?`<div class="fb ${ok?"ok":"no"}"><b>${ok?(p.c==="none"&&f==="keep"?"Good call.":"Good fix."):(p.c==="none"?"No need.":"Still risky.")}</b> ${ok?p.why:(p.c==="none"?"This one was fine to share. "+p.why:"Try another fix.")}</div>`:""}</div>`;
+  return postHTML(p,{gone:f==="delete",edited:f==="edit",priv:f==="private",done:ok,foot})}).join("")}</div>
+ <aside class="side"><div class="file"><h2>Feed check</h2><p class="sub">Good choices: <span class="big">${P.filter(p=>S.fix[p.id]&&p.good.includes(S.fix[p.id])).length}</span> / ${P.length}</p>
+ <dl><div><dt>Risky posts fixed</dt><dd>${fixedRisky()} of ${RISKY.length}</dd></div><div><dt>Posts checked</dt><dd>${n} of ${P.length}</dd></div></dl></div>
+ <div class="score"><h3>Remember</h3><p style="margin:6px 0 0">Editing means cropping out badges, signs and door numbers, and leaving out times and places. Deleting isn't always needed: some posts are fine!</p></div>
+ <button class="go" data-go="2" ${n<P.length?"disabled":""}>Next: post it or not?</button></aside></div>`}
+
+/* round 3 */
+function r3(){
+ trail(RISKY.length-fixedRisky(),"Jamie's footprint");
+ $("how").textContent="Quick-fire! Would you post this? Choose, then see why.";
+ const i=Math.min(S.qi,QF.length-1),q=QF[i],a=S.qa[i];
+ $("main").innerHTML=`<div class="stage"><div class="feed"><div class="post" style="padding:clamp(18px,3vw,30px)">
+  <p class="note" style="margin:0 0 8px">Question ${i+1} of ${QF.length}</p><h2 style="font-size:clamp(26px,3.4vw,38px)">${q[0]}</h2>
+  <div class="chips" style="margin-top:18px">${Object.entries(QL).map(([k,l])=>`<button data-qf="${k}" ${a?"disabled":""} aria-pressed="${a===k}" style="font-size:18px;min-height:52px;padding:8px 20px">${l}</button>`).join("")}</div>
+  ${a?`<div class="fb ${a===q[1]?"ok":"no"}" style="margin-top:14px"><b>${a===q[1]?"Yes!":"The answer: "+QL[q[1]]+"."}</b> ${q[2]}</div>
+  <div class="chips" style="margin-top:14px">${i<QF.length-1?`<button class="go" style="width:auto" data-next>Next question</button>`:`<button class="go" style="width:auto" data-go="3">See my results</button>`}</div>`:""}
+ </div></div><aside class="side"><div class="file"><h2>Score</h2><p class="sub"><span class="big">${QF.filter((q,k)=>S.qa[k]===q[1]).length}</span> right so far</p></div></aside></div>`}
+
+/* results */
+function r4(){
+ trail(RISKY.length-fixedRisky(),"Jamie's footprint");
+ $("how").textContent="";
+ const d=P.filter(p=>S.det[p.id]&&!S.miss[p.id]).length,f=P.filter(p=>S.fix[p.id]&&p.good.includes(S.fix[p.id])).length,q=QF.filter((x,k)=>S.qa[k]===x[1]).length,t=d+f+q,max=P.length*2+QF.length;
+ const rank=t>=max*.9?"Footprint Pro":t>=max*.7?"Sharp Detective":t>=max*.5?"Getting there":"Trainee: try again!";
+ $("main").innerHTML=`<div class="stage"><div class="feed">
+  <div class="score"><p class="note" style="margin:0">Your rank</p><h2 style="font-size:clamp(34px,5vw,54px);color:var(--tom)">${rank}</h2>
+  <p style="margin:8px 0 0">Detective, right first time: <b>${d} / ${P.length}</b><br>Clean-up, good choices: <b>${f} / ${P.length}</b><br>Post it or not: <b>${q} / ${QF.length}</b></p></div>
+  <div class="combo"><h3>Five rules for a smaller footprint</h3>
+   <div><b>Ask: who could see this?</b>If it's public, picture a stranger reading it.</div>
+   <div><b>Check the background</b>Badges, door numbers, street signs and tickets give a lot away.</div>
+   <div><b>Post holidays when you're home</b>Never announce that the house is empty.</div>
+   <div><b>Keep accounts private</b>Use a nickname and only accept people you know.</div>
+   <div><b>Keep pets and birthdays out of passwords</b>They're the first things someone will guess.</div></div>
+  <button data-again>Play again</button></div>
+ <aside class="side"><div class="score"><h3>Ask the class</h3><ul style="margin:8px 0 0;padding-left:1.2em">
+  <li>Which post surprised you most?</li><li>Each post was harmless on its own. Why did they add up?</li><li>Is it OK to post a photo of a friend without asking?</li><li>How would you check your own footprint?</li></ul></div></aside></div>`}
+
+const R=[r1,r2,r3,r4];
+function go(r){S.r=r;open=null;save();document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-selected",+b.dataset.r===r));R[r]();}
+$("nav").onclick=e=>{const b=e.target.closest("[data-r]");if(b){go(+b.dataset.r);window.scrollTo(0,0)}};
+$("main").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const keepY=()=>{const el=b.closest(".post");return el?el.id:null};
+ let anchor=null;
+ if(b.dataset.open){open=b.dataset.open;anchor="p-"+open;r1()}
+ else if(b.dataset.cat){const id=b.closest("[data-post]").dataset.post,p=P.find(x=>x.id===id);anchor="p-"+id;
+  if(b.dataset.cat===p.c){S.det[id]=true;open=null;delete msg[id];save();r1()}
+  else{S.miss[id]=true;msg[id]="Not quite. Look again at the words and the picture.";save();r1();const el=$(anchor);el.classList.add("shake")}}
+ else if(b.dataset.fix){S.fix[b.dataset.post]=b.dataset.fix;anchor="p-"+b.dataset.post;save();r2()}
+ else if(b.dataset.qf){S.qa[S.qi]=b.dataset.qf;save();r3()}
+ else if(b.dataset.next!==undefined){S.qi++;save();r3()}
+ else if(b.dataset.go){go(+b.dataset.go);window.scrollTo(0,0)}
+ else if(b.dataset.again!==undefined){S={r:0,det:{},miss:{},fix:{},qi:0,qa:{}};msg={};go(0);window.scrollTo(0,0)}
+ if(anchor){const el=$(anchor);if(el){const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight)el.scrollIntoView({block:"nearest"})}}
+});
+go(S.r||0);
+}
+</script>
+</body>
+</html>
