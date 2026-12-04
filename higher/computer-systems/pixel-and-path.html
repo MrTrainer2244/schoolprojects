@@ -1,0 +1,723 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pixel &amp; Path</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+/* Layout: header, tabs, then a two-column "workbench" (bitmap left in amber, vector right in cyan) that every tab reuses with different tools; game tab swaps in its own CRT stage. Lesson notes + exam answer below. Single dark phosphor theme shared with the other lessons. */
+:root{
+  --bg:#0c0b09; --panel:#14120e; --panel2:#0f0e0b; --line:#2c2820; --ink:#e9e2d0; --dim:#9a917c;
+  --amber:#ffb23e;  /* bitmap */
+  --cyan:#7fd6ff;   /* vector */
+  --green:#6dffa8; --bad:#ff6b5a;
+  --f-display:"VT323", "IBM Plex Mono", ui-monospace, monospace;
+  --f-body:"IBM Plex Sans", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", "DejaVu Sans Mono", Consolas, Menlo, monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:24px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(44px,7vw,76px);line-height:.85;margin:0;letter-spacing:.02em}
+h1 .b{color:var(--amber);text-shadow:0 0 18px rgba(255,178,62,.45)}
+h1 .v{color:var(--cyan);text-shadow:0 0 18px rgba(127,214,255,.45)}
+h1 .cur{color:var(--ink);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.sub{color:var(--dim);margin:6px 0 0;max-width:62ch}
+code{font-family:var(--f-mono);font-size:.88em;background:#0b0a08;padding:1px 4px;border-radius:3px;color:var(--ink)}
+button{font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{font-family:var(--f-display);font-size:22px;line-height:1;background:transparent;color:var(--dim);
+  border:1px solid var(--line);border-radius:4px;padding:7px 12px 6px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+nav button small{font-family:var(--f-mono);font-size:11px;opacity:.7}
+nav button:hover{color:var(--ink);border-color:var(--dim)}
+nav button[aria-selected="true"]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;font-family:var(--f-mono);font-size:12px;color:var(--dim)}
+.topbar label{display:flex;align-items:center;gap:8px}
+input[type=range]{accent-color:var(--ink);width:160px}
+select{font-family:var(--f-mono);font-size:12px;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:4px;padding:4px 6px}
+.btn{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:4px;padding:5px 10px;cursor:pointer;font-family:var(--f-mono);font-size:12px}
+.btn:hover{border-color:var(--c,var(--dim))}
+.btn[aria-pressed="true"]{background:var(--c,var(--ink));color:var(--bg);border-color:var(--c,var(--ink))}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+.bench{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.bench{grid-template-columns:1fr}}
+.side{--c:var(--amber);background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--c);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.side.vec{--c:var(--cyan)}
+.side .head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.side h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:32px;line-height:1;color:var(--c)}
+.side .what{font-family:var(--f-mono);font-size:11.5px;color:var(--dim)}
+.vp{position:relative;width:100%;aspect-ratio:16/10;max-width:100%;background:#000;border:1px solid var(--line);border-radius:4px;overflow:hidden;touch-action:none}
+.vp canvas,.vp svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vp .zl{position:absolute;right:6px;bottom:6px;font-family:var(--f-mono);font-size:11px;background:rgba(0,0,0,.7);color:var(--c);padding:1px 6px;border-radius:3px;pointer-events:none}
+.size{font-family:var(--f-mono);font-size:12px;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums}
+.size .big{font-size:20px;color:var(--c);font-weight:600}
+.size .calc{color:var(--dim);overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-family:var(--f-mono);font-size:12px;color:var(--dim)}
+.row label{display:flex;gap:6px;align-items:center}
+.tp{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.tp p{margin:0;max-width:62ch}
+.tp .k{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.swatch{display:inline-block;width:18px;height:18px;border:1px solid var(--line);border-radius:3px;vertical-align:middle}
+.bin{font-family:var(--f-mono);font-size:14px;letter-spacing:.06em;color:var(--c)}
+.dump{font-family:var(--f-mono);font-size:11.5px;color:var(--dim);background:#0a0907;border:1px solid var(--line);border-radius:4px;padding:8px 10px;overflow-x:auto;white-space:pre;max-height:180px}
+.dump b{color:var(--c);font-weight:400}
+.objs{display:flex;flex-wrap:wrap;gap:5px}
+.objs button{font-family:var(--f-mono);font-size:11.5px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:2px 10px;cursor:pointer}
+.objs button[aria-pressed="true"]{background:var(--cyan);color:var(--bg);border-color:var(--cyan)}
+.attrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px 10px}
+.attrs label{display:flex;flex-direction:column;gap:2px;font-family:var(--f-mono);font-size:11px;color:var(--dim)}
+.attrs input{font-family:var(--f-mono);font-size:13px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:4px;padding:3px 6px;width:100%;min-width:0}
+.attrs input[type=color]{padding:0;height:28px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chal{margin:0;padding-left:20px;font-size:14px}
+.chal li{margin-bottom:6px}
+.chal li span{color:var(--dim);font-size:13px}
+.msg{font-family:var(--f-mono);font-size:12px;color:var(--c);min-height:1.4em}
+
+/* game */
+.crt{position:relative;background:#060605;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:inset 0 0 80px rgba(0,0,0,.9)}
+.crt::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;
+  background:repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.2) 2px 3px),
+             radial-gradient(ellipse at center, rgba(0,0,0,0) 60%, rgba(0,0,0,.5) 100%)}
+.gstage{height:clamp(440px,66vh,640px)}
+.gstage:fullscreen{height:100%;border-radius:0;border:0}
+.ghud{position:absolute;top:10px;left:14px;right:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;z-index:6;font-family:var(--f-mono);font-size:12px}
+.ghud span{background:rgba(6,6,5,.75);padding:2px 8px;border-radius:3px;font-variant-numeric:tabular-nums}
+.ghud .lives{color:var(--bad);letter-spacing:.15em}
+.card-fall{position:absolute;left:50%;top:0;z-index:4;width:min(560px,78%);text-align:center;font-family:var(--f-display);font-size:clamp(26px,3.6vw,38px);line-height:1.05;
+  color:var(--ink);background:rgba(10,9,7,.9);border:1px solid var(--dim);border-radius:6px;padding:12px 16px;will-change:transform}
+.card-fall.good{border-color:var(--green);color:var(--green)}
+.card-fall.bad{border-color:var(--bad);color:var(--bad)}
+.fb{position:absolute;left:14px;right:14px;z-index:6;text-align:center;font-family:var(--f-mono);font-size:13px;min-height:2.6em;display:flex;align-items:center;justify-content:center}
+.fb span{background:rgba(6,6,5,.88);padding:4px 10px;border-radius:4px;max-width:72ch}
+.fb .ok{color:var(--green)} .fb .no{color:var(--bad)}
+.bins{position:absolute;left:12px;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;z-index:6}
+.binb{--c:var(--amber);background:rgba(6,6,5,.88);border:1px dashed var(--c);color:var(--c);border-radius:6px;padding:10px 8px;cursor:pointer;display:flex;flex-direction:column;gap:2px;align-items:center}
+.binb.v{--c:var(--cyan)}
+.binb .k{font-family:var(--f-display);font-size:30px;line-height:1}
+.binb .r{font-family:var(--f-mono);font-size:11px;color:var(--ink);opacity:.8}
+.binb:hover{border-style:solid}
+.binb.hit{background:var(--c);color:var(--bg)} .binb.hit .r{color:var(--bg)}
+.binb.miss{background:var(--bad);border-color:var(--bad);color:var(--bg)} .binb.miss .r{color:var(--bg)}
+.binb.show{border-style:solid;box-shadow:0 0 0 3px var(--c)}
+.ov{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,6,5,.72)}
+.box{border:2px double var(--ink);background:#0a0907;border-radius:4px;padding:18px 22px;max-width:580px;width:100%;display:flex;flex-direction:column;gap:10px;font-family:var(--f-mono);font-size:13px;max-height:100%;overflow:auto}
+.box h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:42px;line-height:1;letter-spacing:.04em}
+.box p{margin:0}
+.box .go{align-self:flex-start;font-family:var(--f-display);font-size:24px;background:var(--ink);color:var(--bg);border:0;border-radius:4px;padding:6px 16px 4px;cursor:pointer}
+.misses{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.misses div{border-left:2px solid var(--bad);padding-left:10px}
+.gfs{position:absolute;top:38px;right:14px;z-index:6}
+
+.notes{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+@media (max-width:760px){.notes{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;min-width:0}
+.card h2{font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1;margin:0 0 8px}
+.card h3{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 8px;font-weight:600}
+.card p{margin:0 0 10px;max-width:70ch}
+.card ul{margin:0;padding-left:18px}.card li{margin-bottom:6px}
+.exam{border-color:var(--ink)}
+.exam blockquote{margin:0 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:4px;background:var(--panel2);font-size:15px}
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;font-size:14px}
+@media (max-width:700px){.pairs{grid-template-columns:1fr}}
+.pair{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-width:0}
+.pair .t{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:4px}
+.pair .bm{color:var(--amber)} .pair .vc{color:var(--cyan)}
+@media (prefers-reduced-motion: reduce){h1 .cur{animation:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><span class="b">PIXEL</span> &amp; <span class="v">PATH</span><span class="cur">_</span></h1>
+    <p class="sub">One picture, stored two ways. On the left, a <b style="color:var(--amber)">bitmap</b>: a grid of pixels, each one a binary number. On the right, a <b style="color:var(--cyan)">vector</b>: a list of objects and their attributes. Zoom in, look inside, edit them, and see which one wins.</p>
+  </header>
+
+  <nav id="tabs" role="tablist" aria-label="Activities">
+    <button type="button" role="tab" data-v="zoom"><small>1</small>Zoom test</button>
+    <button type="button" role="tab" data-v="inspect"><small>2</small>What's stored?</button>
+    <button type="button" role="tab" data-v="edit"><small>3</small>Edit test</button>
+    <button type="button" role="tab" data-v="game"><small>4</small>Pixel or Path? game</button>
+  </nav>
+
+  <section id="benchView">
+    <div class="topbar" style="margin-bottom:12px">
+      <label for="zoom">Zoom <input id="zoom" type="range" min="1" max="24" step="0.5" value="1"> <span id="zoomVal">1×</span></label>
+      <button class="btn" id="zoomReset" type="button">Zoom out</button>
+      <button class="btn" id="resetAll" type="button">Reset picture</button>
+      <span id="hint"></span>
+    </div>
+    <div class="bench">
+      <!-- BITMAP -->
+      <div class="side bmp">
+        <div class="head"><h2>Bitmap</h2><span class="what">a grid of pixels · like Paint</span></div>
+        <div class="vp" id="bvp"><canvas id="bc"></canvas><span class="zl" id="bzl"></span></div>
+        <div class="row">
+          <label for="res">Resolution <select id="res">
+            <option value="32x20">32 × 20</option><option value="80x50">80 × 50</option><option value="160x100" selected>160 × 100</option><option value="320x200">320 × 200</option><option value="640x400">640 × 400</option><option value="1280x800">1280 × 800</option>
+          </select></label>
+          <label for="depth">Colour depth <select id="depth">
+            <option value="1">1 bit · 2 colours</option><option value="2">2 bits · 4 colours</option><option value="4">4 bits · 16 colours</option><option value="8">8 bits · 256 colours</option><option value="16">16 bits · 65,536 colours</option><option value="24" selected>24 bits · 16.7 million</option>
+          </select></label>
+        </div>
+        <div class="size"><span class="k" style="font-size:11px;color:var(--dim)">FILE SIZE (uncompressed)</span><span class="big" id="bSize"></span><span class="calc" id="bCalc"></span></div>
+        <div class="tp" data-t="zoom"><p>Zoom in on the sun or the door. The bitmap only stored the pixels it was saved with, so enlarging it just makes each pixel bigger. That's <b>pixelation</b>: bitmaps are <b>resolution dependent</b>. Zoom far enough and you can read each pixel's binary value.</p></div>
+        <div class="tp" data-t="inspect" hidden>
+          <span class="k">Click any pixel</span>
+          <div id="pxInfo"><p style="color:var(--dim)">Click a pixel in the bitmap above. Zoom in first to make it easier.</p></div>
+          <span class="k">What's actually in the file (from the selected row)</span>
+          <div class="dump" id="pxDump"></div>
+        </div>
+        <div class="tp" data-t="edit" hidden>
+          <div class="tools">
+            <button class="btn" style="--c:var(--amber)" data-bt="pencil" aria-pressed="true" type="button">✎ Pencil</button>
+            <button class="btn" style="--c:var(--amber)" data-bt="move" aria-pressed="false" type="button">⬚ Select &amp; move</button>
+            <label for="pen" class="row">Colour <input id="pen" type="color" value="#ffd400"></label>
+            <button class="btn" id="bRain" type="button">Paint 10 raindrops</button>
+          </div>
+          <div class="msg" id="bMsg">Pencil: click or drag to change individual pixels.</div>
+        </div>
+      </div>
+      <!-- VECTOR -->
+      <div class="side vec">
+        <div class="head"><h2>Vector</h2><span class="what">objects + attributes · like Word shapes, Affinity</span></div>
+        <div class="vp" id="vvp"><svg id="vs" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"></svg><span class="zl" id="vzl"></span></div>
+        <div class="row"><span id="vInfo"></span></div>
+        <div class="size"><span class="k" style="font-size:11px;color:var(--dim)">FILE SIZE</span><span class="big" id="vSize"></span><span class="calc" id="vCalc"></span></div>
+        <div class="tp" data-t="zoom"><p>Zoom the same amount. The vector file never stored pixels. It stores <i>"ellipse, centre (236, 62), radius 24, fill yellow"</i>, so the computer redraws it sharply at any size. Vectors are <b>resolution independent</b>.</p></div>
+        <div class="tp" data-t="inspect" hidden>
+          <span class="k">Objects (click one, or click it in the picture)</span>
+          <div class="objs" id="objList"></div>
+          <span class="k">Attributes of the selected object · change them</span>
+          <div class="attrs" id="attrForm"></div>
+          <span class="k">The whole file</span>
+          <div class="dump" id="svgDump"></div>
+        </div>
+        <div class="tp" data-t="edit" hidden>
+          <div class="tools">
+            <button class="btn" id="vFront" type="button">Bring to front</button>
+            <button class="btn" id="vBack" type="button">Send to back</button>
+            <button class="btn" id="vWide" type="button">Make 2× wider</button>
+            <button class="btn" id="vDel" type="button">Delete</button>
+            <button class="btn" id="vRain" type="button">Add 10 raindrops</button>
+          </div>
+          <div class="msg" id="vMsg">Drag any object to move it. There's no pencil: a vector has no pixels to edit.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="chalCard" hidden style="margin-top:14px">
+      <h3>Challenges · try each one on both pictures</h3>
+      <ol class="chal">
+        <li>Move the sun to the left. <span>What's left behind where it used to be?</span></li>
+        <li>Give the door a one-pixel yellow handle. <span>Which picture lets you?</span></li>
+        <li>Make the house twice as wide. <span>One button, or redraw by hand?</span></li>
+        <li>Add 10 raindrops to each. <span>Watch both file sizes.</span></li>
+        <li>Slide the hill in front of the house, then back behind it. <span>That's layering.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="crt gstage" id="gameView" hidden>
+    <div class="ghud"><span id="gScore">SCORE 0</span><span id="gLevel">LEVEL 1 · STREAK 0</span><span class="lives" id="gLives">♥♥♥</span></div>
+    <button class="btn gfs" id="gFs" type="button">Fullscreen</button>
+    <div class="card-fall" id="fall"></div>
+    <div class="fb" id="fb"></div>
+    <div class="bins">
+      <button class="binb" type="button" data-b="B"><span class="k">◀ BITMAP</span><span class="r">key ← or 1 · grid of pixels</span></button>
+      <button class="binb v" type="button" data-b="V"><span class="k">VECTOR ▶</span><span class="r">key → or 2 · objects &amp; attributes</span></button>
+    </div>
+    <div class="ov" id="ov"></div>
+  </section>
+
+  <div class="notes">
+    <section class="card"><h3>How it works</h3><h2 id="nTitle"></h2><div id="nHow"></div></section>
+    <section class="card"><h3>Ask the class</h3><ul id="nAsk"></ul></section>
+  </div>
+
+  <section class="card exam">
+    <h3>Exam-ready answer</h3>
+    <blockquote>Describe the relative advantages and disadvantages of bit-mapped graphics versus vector graphics.</blockquote>
+    <p>"Relative" means <b>compare</b>. Each point should say what one type does <b>and</b> what the other does instead, joined with <b>whereas</b>.</p>
+    <div class="pairs">
+      <div class="pair"><span class="t">Editing</span><span class="bm">Bitmaps can be edited at pixel level</span>, whereas <span class="vc">vectors can only be edited at object level, by changing attributes</span>.</div>
+      <div class="pair"><span class="t">Resizing</span><span class="vc">Vectors are resolution independent, so they stay sharp when scaled up</span>, whereas <span class="bm">bitmaps are resolution dependent and pixelate</span>.</div>
+      <div class="pair"><span class="t">File size</span><span class="bm">Bitmaps usually have larger files because every pixel is stored</span>, whereas <span class="vc">vectors only store each object's attributes</span>.</div>
+      <div class="pair"><span class="t">Realism</span><span class="bm">Bitmaps can be photo-realistic</span>, whereas <span class="vc">vectors are difficult to make photo-realistic</span>.</div>
+      <div class="pair"><span class="t">Layering</span><span class="vc">Vector objects can be layered and moved without affecting what's behind them</span>, whereas <span class="bm">moving part of a bitmap leaves a gap</span>.</div>
+      <div class="pair"><span class="t">Adding detail</span><span class="bm">Adding detail to a bitmap doesn't change its file size</span>, whereas <span class="vc">every new vector object makes the file bigger</span>.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const fmtN = n => n.toLocaleString('en-GB');
+const SW = 320, SH = 200;
+
+/* ================= The picture, as vector objects ================= */
+const SCENE0 = [
+  { id: 'sky',    type: 'rect',    x: 0, y: 0, w: 320, h: 200, fill: '#1f2f5a', fill2: '#e0825f', line: 'none', lw: 0 },
+  { id: 'sun',    type: 'ellipse', cx: 236, cy: 62, rx: 24, ry: 24, fill: '#ffc94a', line: 'none', lw: 0 },
+  { id: 'hill',   type: 'ellipse', cx: 120, cy: 228, rx: 230, ry: 84, fill: '#2f8f6b', line: 'none', lw: 0 },
+  { id: 'house',  type: 'rect',    x: 70, y: 118, w: 80, h: 58, fill: '#efe6d2', line: '#2a2118', lw: 2 },
+  { id: 'roof',   type: 'polygon', points: [[62, 120], [110, 84], [158, 120]], fill: '#c9503a', line: '#2a2118', lw: 2 },
+  { id: 'window', type: 'rect',    x: 80, y: 130, w: 16, h: 16, fill: '#7fd6ff', line: '#2a2118', lw: 1.5 },
+  { id: 'door',   type: 'rect',    x: 112, y: 144, w: 20, h: 32, fill: '#4a3424', line: 'none', lw: 0 },
+  { id: 'aerial', type: 'line',    x1: 140, y1: 106, x2: 140, y2: 74, line: '#e9e2d0', lw: 2 }
+];
+let scene = clone(SCENE0), selObj = 'sun', rainN = 0;
+
+/* ================= Bitmap storage ================= */
+const EGA = ['000000','0000AA','00AA00','00AAAA','AA0000','AA00AA','AA5500','AAAAAA','555555','5555FF','55FF55','55FFFF','FF5555','FF55FF','FFFF55','FFFFFF'].map(h => [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)));
+const GREY4 = [[0,0,0],[85,85,85],[170,170,170],[255,255,255]];
+function nearest(pal, r, g, b) { let bi = 0, bd = 1e9; pal.forEach((p, i) => { const d = (p[0]-r)**2 + (p[1]-g)**2 + (p[2]-b)**2; if (d < bd) { bd = d; bi = i; } }); return bi; }
+// Returns the colour a pixel really becomes at this depth, plus the bits that would be saved
+function quant(r, g, b, depth) {
+  if (depth === 1) { const on = (0.299*r + 0.587*g + 0.114*b) >= 110 ? 1 : 0; return { rgb: on ? [255,255,255] : [0,0,0], bits: String(on) }; }
+  if (depth === 2) { const i = nearest(GREY4, r, g, b); return { rgb: GREY4[i], bits: i.toString(2).padStart(2, '0') }; }
+  if (depth === 4) { const i = nearest(EGA, r, g, b); return { rgb: EGA[i], bits: i.toString(2).padStart(4, '0') }; }
+  if (depth === 8) { const R = Math.round(r/255*7), G = Math.round(g/255*7), B = Math.round(b/255*3);
+    return { rgb: [R*255/7, G*255/7, B*255/3].map(Math.round), bits: R.toString(2).padStart(3,'0') + G.toString(2).padStart(3,'0') + B.toString(2).padStart(2,'0') }; }
+  if (depth === 16) { const R = Math.round(r/255*31), G = Math.round(g/255*63), B = Math.round(b/255*31);
+    return { rgb: [R*255/31, G*255/63, B*255/31].map(Math.round), bits: R.toString(2).padStart(5,'0') + G.toString(2).padStart(6,'0') + B.toString(2).padStart(5,'0') }; }
+  return { rgb: [r, g, b], bits: [r, g, b].map(v => v.toString(2).padStart(8, '0')).join('') };
+}
+let bmp = null, srcC = document.createElement('canvas'), floatC = document.createElement('canvas');
+let depth = 24, resW = 160, resH = 100;
+function drawScene(g, objs) {
+  for (const o of objs) {
+    g.beginPath();
+    if (o.type === 'rect') g.rect(o.x, o.y, o.w, o.h);
+    else if (o.type === 'ellipse') g.ellipse(o.cx, o.cy, Math.max(0.1, o.rx), Math.max(0.1, o.ry), 0, 0, Math.PI * 2);
+    else if (o.type === 'polygon') { o.points.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); }
+    else if (o.type === 'line') { g.moveTo(o.x1, o.y1); g.lineTo(o.x2, o.y2); }
+    if (o.type !== 'line' && o.fill !== 'none') {
+      if (o.fill2) { const gr = g.createLinearGradient(0, o.y, 0, o.y + o.h); gr.addColorStop(0, o.fill); gr.addColorStop(1, o.fill2); g.fillStyle = gr; } else g.fillStyle = o.fill;
+      g.fill();
+    }
+    if (o.line !== 'none' && o.lw > 0) { g.strokeStyle = o.line; g.lineWidth = o.lw; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); }
+  }
+}
+function rasterise() {
+  const c = document.createElement('canvas'); c.width = resW; c.height = resH;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.fillStyle = '#fff'; g.fillRect(0, 0, resW, resH);
+  g.scale(resW / SW, resH / SH); drawScene(g, scene);
+  const img = g.getImageData(0, 0, resW, resH), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const q = quant(d[i], d[i+1], d[i+2], depth).rgb; d[i] = q[0]; d[i+1] = q[1]; d[i+2] = q[2]; d[i+3] = 255; }
+  bmp = { w: resW, h: resH, depth, img };
+  selPx = null; bSel = null; floating = null;
+  syncSrc();
+}
+function syncSrc() { srcC.width = bmp.w; srcC.height = bmp.h; srcC.getContext('2d').putImageData(bmp.img, 0, 0); }
+function getPx(x, y) { const i = (y * bmp.w + x) * 4, d = bmp.img.data; return [d[i], d[i+1], d[i+2]]; }
+function setPx(x, y, rgb) { if (x < 0 || y < 0 || x >= bmp.w || y >= bmp.h) return; const i = (y * bmp.w + x) * 4, d = bmp.img.data; d[i] = rgb[0]; d[i+1] = rgb[1]; d[i+2] = rgb[2]; d[i+3] = 255; }
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
+const rgbHex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+
+/* ================= View (shared zoom) ================= */
+let view = { z: 1, cx: 128, cy: 96 }; // roof peak + aerial: lots of edges to compare
+function vp() { const vw = SW / view.z, vh = SH / view.z; let vx = view.cx - vw / 2, vy = view.cy - vh / 2;
+  vx = Math.max(0, Math.min(SW - vw, vx)); vy = Math.max(0, Math.min(SH - vh, vy)); view.cx = vx + vw / 2; view.cy = vy + vh / 2; return { vx, vy, vw, vh }; }
+function setZoom(z) { view.z = z; $('#zoom').value = z; $('#zoomVal').textContent = (Math.round(z * 10) / 10) + '×'; drawAll(); }
+function evScene(e, el) { const r = el.getBoundingClientRect(), { vx, vy, vw, vh } = vp(); return [vx + (e.clientX - r.left) / r.width * vw, vy + (e.clientY - r.top) / r.height * vh]; }
+
+/* ================= Draw bitmap panel ================= */
+let selPx = null, bSel = null, floating = null;
+function drawBitmap() {
+  const cv = $('#bc'), r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  const W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr));
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const g = cv.getContext('2d'), { vx, vy, vw, vh } = vp(), kx = bmp.w / SW, ky = bmp.h / SH;
+  g.imageSmoothingEnabled = false; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  g.drawImage(srcC, vx * kx, vy * ky, vw * kx, vh * ky, 0, 0, W, H);
+  const cell = W / (vw * kx);
+  const b2d = (bx, by) => [(bx / kx - vx) / vw * W, (by / ky - vy) / vh * H];
+  if (floating) { const [dx, dy] = b2d(floating.x, floating.y); g.drawImage(floatC, dx, dy, floating.w * cell, floating.h * cell); }
+  const x0 = Math.floor(vx * kx), x1 = Math.ceil((vx + vw) * kx), y0 = Math.floor(vy * ky), y1 = Math.ceil((vy + vh) * ky);
+  if (cell >= 9) {
+    g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1; g.beginPath();
+    for (let x = x0; x <= x1; x++) { const [dx] = b2d(x, 0); g.moveTo(Math.round(dx) + .5, 0); g.lineTo(Math.round(dx) + .5, H); }
+    for (let y = y0; y <= y1; y++) { const [, dy] = b2d(0, y); g.moveTo(0, Math.round(dy) + .5); g.lineTo(W, Math.round(dy) + .5); }
+    g.stroke();
+  }
+  // binary written on each pixel when there's room
+  const lines = bmp.depth <= 8 ? 1 : bmp.depth === 16 ? 2 : 3, chars = bmp.depth <= 8 ? bmp.depth : 8;
+  const fs = Math.min(14 * dpr, cell * 0.82 / (chars * 0.62), cell * 0.8 / (lines * 1.15));
+  if (fs >= 7 * dpr && !floating) {
+    g.font = `${fs}px "IBM Plex Mono", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      if (x < 0 || y < 0 || x >= bmp.w || y >= bmp.h) continue;
+      const c = getPx(x, y), q = quant(c[0], c[1], c[2], bmp.depth), [dx, dy] = b2d(x + .5, y + .5);
+      g.fillStyle = (0.299*c[0] + 0.587*c[1] + 0.114*c[2]) > 140 ? 'rgba(0,0,0,.75)' : 'rgba(255,255,255,.8)';
+      const parts = lines === 1 ? [q.bits] : lines === 2 ? [q.bits.slice(0, 8), q.bits.slice(8)] : [q.bits.slice(0, 8), q.bits.slice(8, 16), q.bits.slice(16)];
+      parts.forEach((t, i) => g.fillText(t, dx, dy + (i - (parts.length - 1) / 2) * fs * 1.15));
+    }
+  }
+  if (selPx && tab === 'inspect') { const [dx, dy] = b2d(selPx[0], selPx[1]); g.strokeStyle = '#ffb23e'; g.lineWidth = 2 * dpr; g.strokeRect(dx, dy, Math.max(4, cell), Math.max(4, cell)); }
+  if (bSel && tab === 'edit') { const s = norm(bSel), [dx, dy] = b2d(s.x, s.y); g.setLineDash([5 * dpr, 4 * dpr]); g.strokeStyle = '#ffb23e'; g.lineWidth = 1.5 * dpr; g.strokeRect(dx, dy, s.w * cell, s.h * cell); g.setLineDash([]); }
+  $('#bzl').textContent = `${bmp.w}×${bmp.h} · ${view.z}×`;
+}
+const norm = s => ({ x: Math.min(s.x0, s.x1), y: Math.min(s.y0, s.y1), w: Math.abs(s.x1 - s.x0) + 1, h: Math.abs(s.y1 - s.y0) + 1 });
+
+/* ================= Draw vector panel ================= */
+const n1 = v => Math.round(v * 10) / 10;
+function shapeSvg(o, extra = '') {
+  const f = o.type === 'line' ? 'none' : (o.fill2 ? `url(#g-${o.id})` : o.fill);
+  const st = o.line !== 'none' && o.lw > 0 ? ` stroke="${o.line}" stroke-width="${n1(o.lw)}"` : '';
+  if (o.type === 'rect') return `<rect${extra} x="${n1(o.x)}" y="${n1(o.y)}" width="${n1(o.w)}" height="${n1(o.h)}" fill="${f}"${st}/>`;
+  if (o.type === 'ellipse') return `<ellipse${extra} cx="${n1(o.cx)}" cy="${n1(o.cy)}" rx="${n1(o.rx)}" ry="${n1(o.ry)}" fill="${f}"${st}/>`;
+  if (o.type === 'polygon') return `<polygon${extra} points="${o.points.map(p => n1(p[0]) + ',' + n1(p[1])).join(' ')}" fill="${f}"${st}/>`;
+  return `<line${extra} x1="${n1(o.x1)}" y1="${n1(o.y1)}" x2="${n1(o.x2)}" y2="${n1(o.y2)}"${st} stroke-linecap="round"/>`;
+}
+const defs = () => scene.filter(o => o.fill2).map(o => `<linearGradient id="g-${o.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.fill}"/><stop offset="1" stop-color="${o.fill2}"/></linearGradient>`).join('');
+function fileSvg() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200">\n  <defs>${defs()}</defs>\n` + scene.map(o => '  ' + shapeSvg(o)).join('\n') + '\n</svg>';
+}
+function drawVector() {
+  const { vx, vy, vw, vh } = vp(), svg = $('#vs');
+  svg.setAttribute('viewBox', `${vx} ${vy} ${vw} ${vh}`);
+  let sel = '';
+  const so = scene.find(o => o.id === selObj);
+  if (so && (tab === 'inspect' || tab === 'edit')) {
+    const b = bbox(so);
+    sel = `<rect x="${b.x - 3}" y="${b.y - 3}" width="${b.w + 6}" height="${b.h + 6}" fill="none" stroke="#7fd6ff" stroke-width="1.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
+  }
+  svg.innerHTML = `<defs>${defs()}</defs>` + scene.map(o => shapeSvg(o, ` data-id="${o.id}" style="cursor:${tab === 'zoom' ? 'zoom-in' : tab === 'edit' ? 'grab' : 'pointer'}"`)).join('') + sel;
+  $('#vzl').textContent = `${view.z}× · still sharp`;
+  $('#vInfo').textContent = `${scene.length} objects: ` + [...new Set(scene.map(o => o.type))].join(', ');
+}
+function bbox(o) {
+  if (o.type === 'rect') return { x: o.x, y: o.y, w: o.w, h: o.h };
+  if (o.type === 'ellipse') return { x: o.cx - o.rx, y: o.cy - o.ry, w: o.rx * 2, h: o.ry * 2 };
+  if (o.type === 'polygon') { const xs = o.points.map(p => p[0]), ys = o.points.map(p => p[1]); return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; }
+  return { x: Math.min(o.x1, o.x2), y: Math.min(o.y1, o.y2), w: Math.abs(o.x2 - o.x1), h: Math.abs(o.y2 - o.y1) };
+}
+
+/* ================= File sizes ================= */
+function sizeText(bytes) { return bytes < 1024 ? fmtN(bytes) + ' bytes' : bytes < 1048576 ? fmtN(Math.round(bytes / 1024 * 10) / 10) + ' KB' : fmtN(Math.round(bytes / 1048576 * 100) / 100) + ' MB'; }
+function drawSizes() {
+  const bits = bmp.w * bmp.h * bmp.depth, bytes = bits / 8;
+  $('#bSize').textContent = sizeText(bytes);
+  $('#bCalc').textContent = `${fmtN(bmp.w)} × ${fmtN(bmp.h)} pixels × ${bmp.depth} bits = ${fmtN(bits)} bits ÷ 8 = ${fmtN(bytes)} bytes${bytes >= 1024 ? ` ÷ 1024 = ${fmtN(Math.round(bytes / 1024 * 100) / 100)} KB` : ''}`;
+  const src = fileSvg(), vb = new TextEncoder().encode(src).length;
+  $('#vSize').textContent = sizeText(vb);
+  const ratio = bytes / vb;
+  $('#vCalc').textContent = `${scene.length} objects × their attributes, saved as text (SVG). ` + (ratio >= 1 ? `The bitmap is ${fmtN(Math.round(ratio * 10) / 10)}× bigger.` : `The vector is ${fmtN(Math.round(1 / ratio * 10) / 10)}× bigger!`);
+  if (tab === 'inspect') $('#svgDump').textContent = src;
+}
+
+/* ================= Inspect panels ================= */
+function drawPxInfo() {
+  if (!selPx) { $('#pxDump').innerHTML = rowDump(0, 0); return; }
+  const [x, y] = selPx, c = getPx(x, y), q = quant(c[0], c[1], c[2], bmp.depth);
+  const split = bmp.depth === 24 ? `<br><span style="color:var(--dim);font-size:12px">red ${q.bits.slice(0,8)} · green ${q.bits.slice(8,16)} · blue ${q.bits.slice(16)}</span>`
+    : bmp.depth === 16 ? `<br><span style="color:var(--dim);font-size:12px">5 bits red · 6 bits green · 5 bits blue</span>`
+    : bmp.depth === 8 ? `<br><span style="color:var(--dim);font-size:12px">3 bits red · 3 bits green · 2 bits blue</span>`
+    : `<br><span style="color:var(--dim);font-size:12px">colour number ${parseInt(q.bits, 2)} of ${2 ** bmp.depth} in the palette</span>`;
+  $('#pxInfo').innerHTML = `<p>Pixel (${x}, ${y}) <span class="swatch" style="background:${rgbHex(c)}"></span></p><p class="bin">${q.bits}</p><p>${bmp.depth} bit${bmp.depth > 1 ? 's' : ''} for this one pixel.${split}</p>`;
+  $('#pxDump').innerHTML = rowDump(x, y);
+}
+function rowDump(x, y) {
+  const start = Math.max(0, Math.min(bmp.w - 6, x - 2)), out = [];
+  for (let i = start; i < Math.min(bmp.w, start + 6); i++) { const c = getPx(i, y), q = quant(c[0], c[1], c[2], bmp.depth); out.push((selPx && i === x ? `<b>${q.bits}</b>` : q.bits)); }
+  const total = bmp.w * bmp.h;
+  return `row ${y}, pixels ${start}–${start + out.length - 1}:\n` + out.join('\n') + `\n… and ${fmtN(total - out.length)} more pixels, every one stored.`;
+}
+function drawObjPanel() {
+  $('#objList').innerHTML = scene.map(o => `<button type="button" data-id="${o.id}" aria-pressed="${o.id === selObj}">${o.id} · ${o.type}</button>`).join('');
+  $$('#objList button').forEach(b => b.onclick = () => { selObj = b.dataset.id; drawObjPanel(); drawVector(); });
+  const o = scene.find(s => s.id === selObj), f = $('#attrForm');
+  if (!o) { f.innerHTML = '<p style="color:var(--dim)">No object selected.</p>'; return; }
+  const num = (k, label, v) => `<label for="at-${k}">${label}<input id="at-${k}" data-k="${k}" type="number" step="1" value="${n1(v)}"></label>`;
+  let h = '';
+  if (o.type === 'rect') h = num('x', 'x', o.x) + num('y', 'y', o.y) + num('w', 'width', o.w) + num('h', 'height', o.h);
+  else if (o.type === 'ellipse') h = num('cx', 'centre x', o.cx) + num('cy', 'centre y', o.cy) + num('rx', 'radius x', o.rx) + num('ry', 'radius y', o.ry);
+  else if (o.type === 'line') h = num('x1', 'start x', o.x1) + num('y1', 'start y', o.y1) + num('x2', 'end x', o.x2) + num('y2', 'end y', o.y2);
+  else o.points.forEach((p, i) => { h += num('p' + i + 'x', `point ${i + 1} x`, p[0]) + num('p' + i + 'y', `point ${i + 1} y`, p[1]); });
+  if (o.type !== 'line') h += `<label for="at-fill">fill colour<input id="at-fill" data-k="fill" type="color" value="${o.fill}"></label>`;
+  h += `<label for="at-line">line colour<input id="at-line" data-k="line" type="color" value="${o.line === 'none' ? '#000000' : o.line}"></label>`;
+  h += `<label for="at-lw">line width<input id="at-lw" data-k="lw" type="number" min="0" step="0.5" value="${o.lw}"></label>`;
+  f.innerHTML = h;
+  f.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
+    const k = inp.dataset.k, v = inp.type === 'color' ? inp.value : parseFloat(inp.value);
+    if (inp.type !== 'color' && isNaN(v)) return;
+    const m = k.match(/^p(\d+)([xy])$/);
+    if (m) o.points[+m[1]][m[2] === 'x' ? 0 : 1] = v;
+    else if (k === 'line') { o.line = v; if (!o.lw) { o.lw = 2; const lw = $('#at-lw'); if (lw) lw.value = 2; } }
+    else if (k === 'fill') { o.fill = v; o.fill2 = undefined; }
+    else o[k] = v;
+    drawVector(); drawSizes();
+  }));
+}
+
+/* ================= Tabs ================= */
+let tab = 'zoom';
+const INFO = {
+  zoom: { title: 'Resolution dependent vs independent',
+    how: `<p>Both pictures start out looking almost the same. Drag the zoom slider, or click a spot to zoom in there.</p>
+<p>The <b>bitmap</b> stored a fixed grid of pixels when it was saved. Enlarging it can't invent detail that was never stored, so each pixel just becomes a bigger square. Zoom right in and the binary value of every pixel appears on top of it.</p>
+<p>The <b>vector</b> stored a description of each shape. When you zoom, the computer recalculates the shapes and draws them again at the new size, so the edges stay sharp.</p>
+<p>Now change the bitmap's <b>resolution</b> and <b>colour depth</b> and watch the file size calculation. Doubling the width and height makes the file <b>four</b> times bigger.</p>`,
+    ask: ['Why can\'t "Enhance!" like in crime dramas really add detail to a bitmap?', 'At 1280×800 and 24 bits, how many times bigger is the bitmap than the vector? Why?', 'Set colour depth to 1 bit. Why does the sky turn into one flat block?', 'A logo has to go on a pen and on a billboard. Which type, and why?'] },
+  inspect: { title: 'What\'s actually saved',
+    how: `<p><b>Bitmap:</b> the file is just a long list of binary numbers, one for each pixel, row by row. Colour depth is the number of bits per pixel. With 24 bits each pixel gets 8 bits of red, 8 of green and 8 of blue, which is 16,777,216 possible colours. Click a pixel to see its exact bits.</p>
+<p><b>Vector:</b> the file is a list of <b>objects</b> (rectangle, ellipse, line, polygon) and their <b>attributes</b> (coordinates, size, fill colour, line colour, line width). The "whole file" box below the vector is the real, complete SVG file. You could paste it into Notepad, save it as <code>picture.svg</code> and open it in a browser.</p>
+<p>Change an attribute, such as the sun's radius or the house's fill colour. The vector redraws, but the bitmap doesn't change. The bitmap never knew there was a "sun", only pixels.</p>`,
+    ask: ['How many bits does one pixel use at 8-bit colour depth? How many colours is that?', 'What attributes would you need to store a circle? A line?', 'Why does the bitmap not change when you edit the vector\'s sun?', 'Which file could you read and understand in Notepad?'] },
+  edit: { title: 'Editing: pixels vs objects',
+    how: `<p>Work through the challenges on both pictures.</p>
+<p><b>Bitmap:</b> you can change any single pixel, which is ideal for touching up photos. But "Select & move" leaves a <b>white hole</b>, because there's nothing stored behind those pixels. Painting raindrops doesn't change the file size, because the number of pixels is the same.</p>
+<p><b>Vector:</b> every object is still a separate object, so you can drag it, resize it or put it in front of or behind other objects (<b>layering</b>) without damaging anything. But you can't edit one pixel, and every raindrop you add is a new object, which makes the file bigger.</p>`,
+    ask: ['Why does moving the sun in the bitmap leave a hole, but not in the vector?', 'Adding 10 raindrops: which file grew, and by roughly how many bytes each?', 'Which would you use to remove red-eye from a photo? Why?', 'Name a program that edits bitmaps, and one that edits vectors.'] },
+  game: { title: 'Pixel or Path?',
+    how: `<p>A statement or scenario falls from the top. Decide whether it describes a <b>bitmap</b> or a <b>vector</b> graphic and sort it before it lands. Use <b>←</b> or <b>1</b> for bitmap, and <b>→</b> or <b>2</b> for vector, or tap the bins.</p>
+<p>Every answer comes with the reason, written the way an exam answer should be. The game-over screen lists the ones that caught you out, which makes a good starting point for the plenary.</p>`,
+    ask: ['Which statements did the class get wrong most? Why were they tricky?', 'Turn three of the statements into a "whereas" exam answer.', 'Is a font a bitmap or a vector? How can you tell?'] }
+};
+function show(v) {
+  tab = v;
+  $$('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
+  $('#benchView').hidden = v === 'game'; $('#gameView').hidden = v !== 'game';
+  $$('.tp').forEach(el => el.hidden = el.dataset.t !== v);
+  $('#chalCard').hidden = v !== 'edit';
+  $('#hint').textContent = v === 'zoom' ? 'Click either picture to zoom in on that spot.' : v === 'inspect' ? 'Click a pixel on the left, or an object on the right.' : v === 'edit' ? 'Try the challenges below on both pictures.' : '';
+  $('#nTitle').textContent = INFO[v].title; $('#nHow').innerHTML = INFO[v].how;
+  $('#nAsk').innerHTML = INFO[v].ask.map(q => `<li>${q}</li>`).join('');
+  if (v === 'inspect') { drawObjPanel(); drawPxInfo(); }
+  if (v !== 'game' && gs.state === 'play') pauseGame();
+  if (v !== 'game') drawAll();
+}
+$$('#tabs button').forEach(b => b.onclick = () => show(b.dataset.v));
+function drawAll() { drawBitmap(); drawVector(); drawSizes(); }
+
+/* ================= Controls ================= */
+$('#zoom').oninput = e => setZoom(+e.target.value);
+$('#zoomReset').onclick = () => { view.cx = 128; view.cy = 96; setZoom(1); };
+$('#res').onchange = e => { [resW, resH] = e.target.value.split('x').map(Number); rasterise(); drawAll(); if (tab === 'inspect') drawPxInfo(); };
+$('#depth').onchange = e => { depth = +e.target.value; rasterise(); drawAll(); if (tab === 'inspect') drawPxInfo(); };
+$('#resetAll').onclick = () => { scene = clone(SCENE0); rainN = 0; selObj = 'sun'; rasterise(); setZoom(1); if (tab === 'inspect') { drawObjPanel(); drawPxInfo(); } $('#bMsg').textContent = 'Picture reset.'; $('#vMsg').textContent = 'Picture reset.'; };
+
+/* ================= Pointer: bitmap ================= */
+let bTool = 'pencil', painting = false, moveStart = null;
+$$('[data-bt]').forEach(b => b.onclick = () => { bTool = b.dataset.bt; $$('[data-bt]').forEach(x => x.setAttribute('aria-pressed', x === b)); bSel = null; drawBitmap();
+  $('#bMsg').textContent = bTool === 'pencil' ? 'Pencil: click or drag to change individual pixels.' : 'Drag to select a rectangle of pixels, then drag inside it to move them.'; });
+const bvp = $('#bvp');
+function bPix(e) { const [sx, sy] = evScene(e, bvp); return [Math.floor(sx * bmp.w / SW), Math.floor(sy * bmp.h / SH)]; }
+function penRGB() { const c = hexRgb($('#pen').value); return quant(c[0], c[1], c[2], bmp.depth).rgb; }
+bvp.addEventListener('pointerdown', e => {
+  if (tab === 'zoom') { const [sx, sy] = evScene(e, bvp); view.cx = sx; view.cy = sy; setZoom(Math.min(24, view.z < 4 ? 6 : view.z * 2)); return; }
+  if (tab === 'inspect') { const [x, y] = bPix(e); if (x >= 0 && y >= 0 && x < bmp.w && y < bmp.h) { selPx = [x, y]; drawPxInfo(); drawBitmap(); } return; }
+  if (tab !== 'edit') return;
+  bvp.setPointerCapture(e.pointerId);
+  const [x, y] = bPix(e);
+  if (bTool === 'pencil') { painting = true; setPx(x, y, penRGB()); syncSrc(); drawBitmap(); $('#bMsg').textContent = `Pixel (${x}, ${y}) changed. File size: still ${sizeText(bmp.w * bmp.h * bmp.depth / 8)}.`; return; }
+  const s = bSel && norm(bSel);
+  if (s && x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h) {
+    floatC.width = s.w; floatC.height = s.h;
+    const part = new ImageData(s.w, s.h);
+    for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) { const c = getPx(s.x + i, s.y + j), k = (j * s.w + i) * 4; part.data[k] = c[0]; part.data[k+1] = c[1]; part.data[k+2] = c[2]; part.data[k+3] = 255; setPx(s.x + i, s.y + j, [255, 255, 255]); }
+    floatC.getContext('2d').putImageData(part, 0, 0);
+    floating = { x: s.x, y: s.y, w: s.w, h: s.h, part }; moveStart = { x, y, ox: s.x, oy: s.y };
+    syncSrc(); drawBitmap();
+  } else { bSel = { x0: x, y0: y, x1: x, y1: y }; moveStart = null; drawBitmap(); }
+});
+bvp.addEventListener('pointermove', e => {
+  if (tab !== 'edit' || !e.buttons) return;
+  const [x, y] = bPix(e);
+  if (bTool === 'pencil' && painting) { setPx(x, y, penRGB()); syncSrc(); drawBitmap(); }
+  else if (bTool === 'move') {
+    if (floating && moveStart) { floating.x = moveStart.ox + x - moveStart.x; floating.y = moveStart.oy + y - moveStart.y; drawBitmap(); }
+    else if (bSel) { bSel.x1 = Math.max(0, Math.min(bmp.w - 1, x)); bSel.y1 = Math.max(0, Math.min(bmp.h - 1, y)); drawBitmap(); }
+  }
+});
+bvp.addEventListener('pointerup', () => {
+  painting = false;
+  if (floating) {
+    const f = floating;
+    for (let j = 0; j < f.h; j++) for (let i = 0; i < f.w; i++) { const k = (j * f.w + i) * 4; setPx(f.x + i, f.y + j, [f.part.data[k], f.part.data[k+1], f.part.data[k+2]]); }
+    bSel = { x0: f.x, y0: f.y, x1: f.x + f.w - 1, y1: f.y + f.h - 1 };
+    floating = null; moveStart = null; syncSrc(); drawBitmap();
+    $('#bMsg').textContent = 'Moved. See the white hole? Nothing was stored behind those pixels.';
+  }
+});
+function bresen(x0, y0, x1, y1, rgb) { const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let err = dx + dy;
+  for (let n = 0; n < 2000; n++) { setPx(x0, y0, rgb); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } } }
+const drops = () => Array.from({ length: 10 }, () => { const x = 10 + Math.random() * 300, y = 6 + Math.random() * 150; return [x, y, x - 4, y + 14]; });
+$('#bRain').onclick = () => {
+  const c = quant(160, 220, 255, bmp.depth).rgb, kx = bmp.w / SW, ky = bmp.h / SH;
+  drops().forEach(([a, b, c2, d]) => bresen(Math.round(a * kx), Math.round(b * ky), Math.round(c2 * kx), Math.round(d * ky), c));
+  syncSrc(); drawBitmap(); drawSizes();
+  $('#bMsg').textContent = `10 raindrops painted. File size: still ${sizeText(bmp.w * bmp.h * bmp.depth / 8)}. Same pixels, different colours.`;
+};
+
+/* ================= Pointer: vector ================= */
+const vvp = $('#vvp'); let drag = null;
+vvp.addEventListener('pointerdown', e => {
+  const t = e.target.closest('[data-id]'), [sx, sy] = evScene(e, vvp);
+  if (tab === 'zoom') { view.cx = sx; view.cy = sy; setZoom(Math.min(24, view.z < 4 ? 6 : view.z * 2)); return; }
+  if (!t) return;
+  selObj = t.dataset.id;
+  if (tab === 'inspect') { drawObjPanel(); drawVector(); return; }
+  if (tab === 'edit') { vvp.setPointerCapture(e.pointerId); drag = { sx, sy, orig: clone(scene.find(o => o.id === selObj)) }; drawVector(); $('#vMsg').textContent = `Selected: ${selObj} (${drag.orig.type}).`; }
+});
+vvp.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const [sx, sy] = evScene(e, vvp), dx = sx - drag.sx, dy = sy - drag.sy, o = scene.find(s => s.id === selObj), g = drag.orig;
+  if (o.type === 'rect') { o.x = g.x + dx; o.y = g.y + dy; }
+  else if (o.type === 'ellipse') { o.cx = g.cx + dx; o.cy = g.cy + dy; }
+  else if (o.type === 'polygon') o.points = g.points.map(([x, y]) => [x + dx, y + dy]);
+  else { o.x1 = g.x1 + dx; o.y1 = g.y1 + dy; o.x2 = g.x2 + dx; o.y2 = g.y2 + dy; }
+  drawVector();
+});
+vvp.addEventListener('pointerup', () => { if (drag) { drag = null; drawSizes(); $('#vMsg').textContent = `Moved ${selObj}. Only its coordinates changed, and nothing behind it was damaged.`; } });
+const selIdx = () => scene.findIndex(o => o.id === selObj);
+$('#vFront').onclick = () => { const i = selIdx(); if (i < 0) return; scene.push(scene.splice(i, 1)[0]); drawVector(); drawSizes(); $('#vMsg').textContent = `${selObj} is now on the top layer.`; };
+$('#vBack').onclick = () => { const i = selIdx(); if (i < 0) return; scene.unshift(scene.splice(i, 1)[0]); drawVector(); drawSizes(); $('#vMsg').textContent = `${selObj} is now on the bottom layer.`; };
+$('#vDel').onclick = () => { const i = selIdx(); if (i < 0) return; scene.splice(i, 1); $('#vMsg').textContent = `Deleted ${selObj}. The file got smaller.`; selObj = scene[scene.length - 1]?.id; drawVector(); drawSizes(); };
+$('#vWide').onclick = () => {
+  const o = scene[selIdx()]; if (!o) return;
+  if (o.type === 'rect') o.w *= 2; else if (o.type === 'ellipse') o.rx *= 2;
+  else if (o.type === 'polygon') { const cx = o.points.reduce((a, p) => a + p[0], 0) / o.points.length; o.points = o.points.map(([x, y]) => [cx + (x - cx) * 2, y]); }
+  else o.x2 = o.x1 + (o.x2 - o.x1) * 2;
+  drawVector(); drawSizes(); $('#vMsg').textContent = `${o.id} is now twice as wide. One attribute changed, still perfectly sharp.`;
+};
+$('#vRain').onclick = () => {
+  const before = new TextEncoder().encode(fileSvg()).length;
+  drops().forEach(([x1, y1, x2, y2]) => scene.push({ id: 'rain' + (++rainN), type: 'line', x1, y1, x2, y2, line: '#a0dcff', lw: 1.5 }));
+  drawVector(); drawSizes();
+  const after = new TextEncoder().encode(fileSvg()).length;
+  $('#vMsg').textContent = `10 new line objects. The file grew by ${after - before} bytes (about ${Math.round((after - before) / 10)} each).`;
+};
+
+/* ================= GAME: Pixel or Path? ================= */
+const DECK = [
+  ['A holiday photo from your phone', 'B', 'Photos need every pixel to be a different colour: bitmaps can be photo-realistic, whereas vectors can\'t easily.'],
+  ['A school logo printed on a pen AND a 6 m banner', 'V', 'Vectors are resolution independent, so the logo scales up without pixelating.'],
+  ['Removing red-eye from a photo', 'B', 'You need to edit individual pixels, which only bitmaps allow.'],
+  ['Stored as a list of objects and their attributes', 'V', 'That is the definition of a vector graphic.'],
+  ['Stored as a grid of pixels, each with a binary value', 'B', 'That is the definition of a bitmap graphic.'],
+  ['Goes jagged when you enlarge it', 'B', 'Bitmaps are resolution dependent, so enlarging shows the pixels: pixelation.'],
+  ['File size depends on the number of objects', 'V', 'Each object\'s attributes are stored, so more objects means a bigger file.'],
+  ['File size = width × height × colour depth', 'B', 'Every pixel is stored using the same number of bits.'],
+  ['Adding more detail does NOT change the file size', 'B', 'The number of pixels stays the same, only their colours change.'],
+  ['Move an object without leaving a hole behind it', 'V', 'Vector objects are layered, so what\'s behind is still stored.'],
+  ['Drawn in Microsoft Paint', 'B', 'Paint edits pixels: it\'s a bitmap package.'],
+  ['Drawn with Word\'s shape tools', 'V', 'Word shapes are objects with attributes you can select and change later.'],
+  ['A map that people will zoom in and out of a lot', 'V', 'It must stay sharp at every zoom level: resolution independent.'],
+  ['A page scanned from a book', 'B', 'A scanner samples the page into a grid of pixels.'],
+  ['A font that must look sharp at every size', 'V', 'Fonts like TrueType store letter outlines as vector shapes.'],
+  ['A screenshot of your desktop', 'B', 'A screenshot copies the screen\'s pixels.'],
+  ['Attributes like fill colour, line colour and coordinates', 'V', 'Vector objects are described by their attributes.'],
+  ['Uses a colour depth of 24 bits', 'B', 'Colour depth is the number of bits per pixel: a bitmap idea.'],
+  ['A diagram of three rectangles that needs the smallest possible file', 'V', 'Three objects is only a few dozen bytes, whereas a bitmap stores every pixel.'],
+  ['Very hard to make look photo-realistic', 'V', 'Real photos have millions of slightly different colours, which is hard to describe as shapes.'],
+  ['Large file size because every pixel is stored', 'B', 'A 1920×1080 24-bit image is about 6 MB uncompressed.'],
+  ['Blur or smudge part of a face', 'B', 'Blurring changes individual pixels.'],
+  ['An app icon that must look sharp on a phone and a 4K TV', 'V', 'One vector file can be drawn crisply at any resolution.'],
+  ['A JPEG from a digital camera', 'B', 'JPEG, PNG, GIF and BMP are all bitmap formats.'],
+  ['An .svg file', 'V', 'SVG = Scalable Vector Graphics. It\'s text describing shapes.'],
+  ['A .png or .bmp file', 'B', 'These store a grid of pixels.'],
+  ['Resolution independent', 'V', 'It\'s redrawn from its attributes at whatever size you need.'],
+  ['Resolution dependent', 'B', 'Its detail is fixed by the resolution it was saved at.'],
+  ['Rotate a rectangle by changing its angle attribute', 'V', 'Changing an attribute is how you edit a vector object.'],
+  ['Edit at pixel level', 'B', 'Only bitmaps store individual pixels.'],
+  ['Objects can be brought to the front or sent to the back', 'V', 'Layering: each object is stored separately.'],
+  ['Making a coloured gradient sky look perfectly realistic in a photo', 'B', 'Subtle, natural colour changes need individual pixels.'],
+  ['A floor plan an architect keeps changing', 'V', 'Walls and doors stay editable as separate objects.'],
+  ['Each pixel uses 16 bits, so 65,536 colours', 'B', '16-bit colour depth describes how each pixel is stored.']
+];
+const gs = { state: 'title', score: 0, lives: 3, streak: 0, level: 1, right: 0, total: 0, misses: [], cur: null, y: 0, dur: 7, lock: false, deck: [] };
+const fall = $('#fall'), fb = $('#fb'), ov = $('#ov'), gstage = $('#gameView');
+function deal() { if (!gs.deck.length) gs.deck = DECK.slice().sort(() => Math.random() - 0.5); gs.cur = gs.deck.pop(); gs.y = 0; gs.lock = false; gs.dur = Math.max(3, 7.5 - (gs.level - 1) * 0.6); fall.textContent = gs.cur[0]; fall.className = 'card-fall'; }
+function hud() { $('#gScore').textContent = 'SCORE ' + gs.score; $('#gLevel').textContent = `LEVEL ${gs.level} · STREAK ${gs.streak}`; $('#gLives').textContent = '♥'.repeat(gs.lives) + '·'.repeat(3 - gs.lives); }
+function flashBin(b, cls) { const el = $(`.binb[data-b="${b}"]`); el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 450); }
+const NAME = { B: 'Bitmap', V: 'Vector' };
+function answer(b) {
+  if (gs.state !== 'play' || gs.lock || !gs.cur) return;
+  gs.lock = true; gs.total++;
+  const [, ans, why] = gs.cur, ok = b === ans;
+  if (ok) {
+    gs.right++; gs.streak++;
+    const pts = Math.round((10 + (1 - gs.y) * 10) * gs.level * (1 + Math.min(gs.streak, 10) / 10));
+    gs.score += pts; flashBin(b, 'hit'); fall.classList.add('good');
+    fb.innerHTML = `<span><span class="ok">+${pts} · ${NAME[ans]}.</span> ${esc(why)}</span>`;
+    if (gs.right % 5 === 0) gs.level++;
+  } else miss(b, b ? 'Wrong bin.' : 'Too slow!');
+  hud();
+  if (gs.state === 'play') setTimeout(() => { if (gs.state === 'play') deal(); }, ok ? 900 : 1900);
+}
+function miss(b, msg) {
+  const [text, ans, why] = gs.cur;
+  gs.lives--; gs.streak = 0;
+  if (b) flashBin(b, 'miss');
+  const cb = $(`.binb[data-b="${ans}"]`); cb.classList.add('show'); setTimeout(() => cb.classList.remove('show'), 1500);
+  fall.classList.add('bad');
+  fb.innerHTML = `<span><span class="no">${msg} It's ${NAME[ans]}.</span> ${esc(why)}</span>`;
+  if (!gs.misses.some(m => m[0] === text)) gs.misses.push(gs.cur);
+  if (gs.lives <= 0) setTimeout(gameOver, 1800);
+}
+function overlay(html, onGo) { ov.innerHTML = `<div class="box">${html}</div>`; ov.hidden = false; const go = ov.querySelector('.go'); if (go) go.onclick = onGo || startGame; }
+function titleScreen() {
+  gs.state = 'title'; fall.textContent = ''; fb.innerHTML = '';
+  const best = store.get('pixelpath-best');
+  overlay(`<h2>PIXEL OR PATH?</h2><p>Statements fall from the top. Is each one about a <b style="color:var(--amber)">bitmap</b> or a <b style="color:var(--cyan)">vector</b> graphic? Sort it before it lands.</p>
+  <p style="color:var(--dim)">← or 1 = Bitmap · → or 2 = Vector · or tap the bins. Three lives. It speeds up as you go.</p>
+  ${best ? `<p>Best on this device: <b>${best}</b></p>` : ''}<button class="go" type="button">START ▸</button>`);
+}
+function startGame() { Object.assign(gs, { state: 'play', score: 0, lives: 3, streak: 0, level: 1, right: 0, total: 0, misses: [], deck: [] }); ov.hidden = true; fb.innerHTML = '<span>← Bitmap · Vector →</span>'; hud(); deal(); }
+function pauseGame() { gs.state = 'paused'; overlay('<h2>PAUSED</h2><button class="go" type="button">RESUME ▸</button>', () => { ov.hidden = true; gs.state = 'play'; }); }
+function gameOver() {
+  gs.state = 'over'; fall.textContent = '';
+  const best = +(store.get('pixelpath-best') || 0), isBest = gs.score > best; if (isBest) store.set('pixelpath-best', gs.score);
+  const acc = gs.total ? Math.round(gs.right / gs.total * 100) : 0;
+  const ms = gs.misses.slice(-6).map(([t, a, w]) => `<div><b>${esc(t)}</b><br><span style="color:var(--${a === 'B' ? 'amber' : 'cyan'})">${NAME[a]}</span> · <span style="color:var(--dim)">${esc(w)}</span></div>`).join('');
+  overlay(`<h2>GAME OVER</h2><p>Score <b>${gs.score}</b>${isBest ? ' · <span style="color:var(--green)">new best!</span>' : ` · best ${Math.max(best, gs.score)}`} · level ${gs.level} · ${acc}% correct</p>
+  ${ms ? `<div class="misses"><p style="color:var(--dim)">The ones that caught you out:</p>${ms}</div>` : ''}<button class="go" type="button">PLAY AGAIN ▸</button>`);
+}
+$$('.binb').forEach(b => b.onclick = () => answer(b.dataset.b));
+$('#gFs').onclick = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else gstage.requestFullscreen?.().catch(() => {}); } catch (e) {} };
+window.addEventListener('keydown', e => {
+  if (tab !== 'game' || /INPUT|SELECT/.test(e.target.tagName)) return;
+  const m = { ArrowLeft: 'B', KeyA: 'B', Digit1: 'B', Numpad1: 'B', ArrowRight: 'V', KeyD: 'V', Digit2: 'V', Numpad2: 'V' };
+  if (m[e.code]) { e.preventDefault(); answer(m[e.code]); }
+  else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); if (gs.state === 'paused') { ov.hidden = true; gs.state = 'play'; } else if (gs.state !== 'play') startGame(); }
+  else if (e.code === 'KeyP' || e.code === 'Escape') { if (gs.state === 'play') pauseGame(); }
+  else if (e.code === 'KeyF') $('#gFs').click();
+});
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (tab === 'game') {
+    if (gs.state === 'play' && gs.cur && !gs.lock) { gs.y += dt / gs.dur; if (gs.y >= 1) { gs.y = 1; gs.lock = true; gs.total++; miss(null, 'Too slow!'); hud(); if (gs.state === 'play' && gs.lives > 0) setTimeout(() => { if (gs.state === 'play') deal(); }, 1900); } }
+    const binsTop = gstage.querySelector('.bins').offsetTop, gh = fall.offsetHeight || 80, top = 44, bottom = binsTop - gh - 58;
+    fall.style.transform = `translate(-50%, ${top + gs.y * Math.max(0, bottom - top)}px)`;
+    fb.style.top = (binsTop - 52) + 'px';
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ================= Boot ================= */
+rasterise();
+titleScreen();
+show('zoom');
+new ResizeObserver(() => { if (tab !== 'game') drawBitmap(); }).observe($('#bvp'));
+requestAnimationFrame(loop);
+})();
+</script>
+
+</body></html>

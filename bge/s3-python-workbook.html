@@ -1,0 +1,1061 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>S3 Python Workbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Lexend:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a menu of lesson tiles grouped by topic colour, each with a progress bar.
+   A lesson opens as one colour-coded sheet: swipeable 16:9 reference slides first,
+   then Predict Run Explain, task cards, challenge cards and a tick-off checklist. */
+:root {
+  --paper: #F3F6FA; --sheet: #FFFFFF; --ink: #1C2433; --muted: #576173; --line: #D9E0EA; --line-soft: #EAEFF5;
+  --g0: #4A5BD4; --g0-soft: #ECEFFD; --g0-ink: #3343B5;
+  --g1: #0E8A7E; --g1-soft: #E1F3F0; --g1-ink: #0A6D63;
+  --g2: #1F6FD1; --g2-soft: #E3EEFB; --g2-ink: #1656A6;
+  --g3: #C8366B; --g3-soft: #FBE7EE; --g3-ink: #A2234F;
+  --g4: #D4602A; --g4-soft: #FCEDE3; --g4-ink: #A8461A;
+  --g5: #9C3FA8; --g5-soft: #F6E9F8; --g5-ink: #7D2D88;
+  --g6: #3E4C6B; --g6-soft: #E8ECF3; --g6-ink: #2E3A55;
+  --chal: #B7791F; --chal-soft: #FDF3DA; --chal-ink: #855711;
+  --warn: #C62E2E; --warn-soft: #FDE8E8; --warn-ink: #9F1F1F;
+  --lib: #2F8A3E; --lib-soft: #E5F4E7; --lib-ink: #22692E;
+  --code-bg: #FFFFFF; --code-bar: #E8ECF2; --code-ink: #1C2433;
+  --kw: #D35F00; --str: #127A2B; --com: #C3242A; --bi: #8B1C9F;
+  --exam-bg: #F7F7F2; --exam-ink: #2A2F38;
+  --scrim: #141922;
+  --f-display: "Bricolage Grotesque", "Trebuchet MS", Arial, sans-serif;
+  --f-body: "Lexend", Verdana, Arial, sans-serif;
+  --f-code: "JetBrains Mono", "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #10141B; --sheet: #181E28; --ink: #E7EBF2; --muted: #A4AEBF; --line: #2C3545; --line-soft: #222A36;
+  --g0: #8D9BFF; --g0-soft: #222A4C; --g0-ink: #AEB9FF;
+  --g1: #3DC6B4; --g1-soft: #12332F; --g1-ink: #74DCCD;
+  --g2: #6AA8FF; --g2-soft: #18284A; --g2-ink: #98C2FF;
+  --g3: #FF7AA6; --g3-soft: #3A1A27; --g3-ink: #FF9DBD;
+  --g4: #FF8A55; --g4-soft: #3A2317; --g4-ink: #FFAA82;
+  --g5: #D98AE6; --g5-soft: #33193A; --g5-ink: #E6A9F0;
+  --g6: #9AACCF; --g6-soft: #222B3B; --g6-ink: #B8C6E0;
+  --chal: #F0BE4E; --chal-soft: #3A2F13; --chal-ink: #F5CF78;
+  --warn: #FF7D7D; --warn-soft: #3B1818; --warn-ink: #FF9C9C;
+  --lib: #6FCF7F; --lib-soft: #17301C; --lib-ink: #92DD9E;
+  --code-bg: #121822; --code-bar: #232B38; --code-ink: #E3E8F0;
+  --kw: #FF9E57; --str: #7DD88F; --com: #FF7D7D; --bi: #D59DED;
+  --exam-bg: #1D222B; --exam-ink: #DDE2EA;
+  --scrim: #07090D;
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --paper: #10141B; --sheet: #181E28; --ink: #E7EBF2; --muted: #A4AEBF; --line: #2C3545; --line-soft: #222A36;
+  --g0: #8D9BFF; --g0-soft: #222A4C; --g0-ink: #AEB9FF;
+  --g1: #3DC6B4; --g1-soft: #12332F; --g1-ink: #74DCCD;
+  --g2: #6AA8FF; --g2-soft: #18284A; --g2-ink: #98C2FF;
+  --g3: #FF7AA6; --g3-soft: #3A1A27; --g3-ink: #FF9DBD;
+  --g4: #FF8A55; --g4-soft: #3A2317; --g4-ink: #FFAA82;
+  --g5: #D98AE6; --g5-soft: #33193A; --g5-ink: #E6A9F0;
+  --g6: #9AACCF; --g6-soft: #222B3B; --g6-ink: #B8C6E0;
+  --chal: #F0BE4E; --chal-soft: #3A2F13; --chal-ink: #F5CF78;
+  --warn: #FF7D7D; --warn-soft: #3B1818; --warn-ink: #FF9C9C;
+  --lib: #6FCF7F; --lib-soft: #17301C; --lib-ink: #92DD9E;
+  --code-bg: #121822; --code-bar: #232B38; --code-ink: #E3E8F0;
+  --kw: #FF9E57; --str: #7DD88F; --com: #FF7D7D; --bi: #D59DED;
+  --exam-bg: #1D222B; --exam-ink: #DDE2EA;
+  --scrim: #07090D;
+  color-scheme: dark;
+}
+[data-g="0"] { --c: var(--g0); --c-soft: var(--g0-soft); --c-ink: var(--g0-ink); }
+[data-g="1"] { --c: var(--g1); --c-soft: var(--g1-soft); --c-ink: var(--g1-ink); }
+[data-g="2"] { --c: var(--g2); --c-soft: var(--g2-soft); --c-ink: var(--g2-ink); }
+[data-g="3"] { --c: var(--g3); --c-soft: var(--g3-soft); --c-ink: var(--g3-ink); }
+[data-g="4"] { --c: var(--g4); --c-soft: var(--g4-soft); --c-ink: var(--g4-ink); }
+[data-g="5"] { --c: var(--g5); --c-soft: var(--g5-soft); --c-ink: var(--g5-ink); }
+[data-g="6"] { --c: var(--g6); --c-soft: var(--g6-soft); --c-ink: var(--g6-ink); }
+[data-g="lib"] { --c: var(--lib); --c-soft: var(--lib-soft); --c-ink: var(--lib-ink); }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--f-body); font-size: 17px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+  -webkit-tap-highlight-color: transparent;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+h1, h2, h3, h4 { font-family: var(--f-display); margin: 0; text-wrap: balance; line-height: 1.15; }
+p { margin: 0; }
+code { font-family: var(--f-code); font-size: 0.9em; background: var(--line-soft); padding: 0.08em 0.35em; border-radius: 5px; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--g0); outline-offset: 2px; }
+
+.wrap { max-width: 980px; margin: 0 auto; padding-top: 24px; }
+
+/* Top bar */
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; background: var(--paper); padding-block: 10px; border-bottom: 1px solid var(--line); }
+.topbar-inner { max-width: 980px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.brand { font-family: var(--f-display); font-weight: 800; font-size: 18px; text-decoration: none; margin-right: auto; padding-block: 8px; }
+.btn { font-size: 15px; font-weight: 500; text-decoration: none; min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--sheet); color: var(--ink); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.btn:hover { border-color: var(--ink); }
+.crumb { font-size: 14px; font-weight: 500; padding: 6px 12px; border-radius: 999px; background: var(--c-soft); color: var(--c-ink); border: 1.5px solid var(--c); }
+
+/* Home / menu */
+.home { display: flex; flex-direction: column; gap: 34px; }
+.hero { display: flex; flex-direction: column; gap: 10px; }
+.hero .eyebrow { color: var(--g0-ink); }
+.hero h1 { font-size: clamp(36px, 6vw, 56px); font-weight: 800; letter-spacing: -0.02em; }
+.hero p { font-size: 18px; max-width: 60ch; color: var(--muted); }
+.group { display: flex; flex-direction: column; gap: 12px; }
+.group-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.group-head h2 { font-size: 22px; font-weight: 800; color: var(--c-ink); }
+.group-head span { font-size: 14px; color: var(--muted); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.tile { text-decoration: none; background: var(--sheet); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: start; transition: transform 0.15s ease, border-color 0.15s ease; }
+.tile:hover { transform: translateY(-2px); border-color: var(--c); }
+.tile-num { grid-row: span 4; font-family: var(--f-display); font-weight: 800; font-size: 54px; line-height: 0.9; color: var(--c); min-width: 1.2ch; }
+.tile h3 { font-size: 19px; font-weight: 700; }
+.tile p { font-size: 14.5px; color: var(--muted); }
+.tile-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.pill { font-size: 12px; font-weight: 500; padding: 2px 9px; border-radius: 999px; background: var(--c-soft); color: var(--c-ink); white-space: nowrap; }
+.pill.star { background: var(--g4-soft); color: var(--g4-ink); }
+.prog { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.prog-bar { flex: 1; height: 8px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
+.prog-bar i { display: block; height: 100%; width: 0; background: var(--c); border-radius: 999px; transition: width 0.3s ease; }
+.tile.libtile { background: var(--lib-soft); border-color: var(--lib); }
+
+/* Lesson sheet */
+.sec { background: var(--sheet); border-radius: 22px; border: 1px solid var(--line); overflow: hidden; }
+.sec-head { background: var(--c-soft); padding: 30px 36px 26px; display: grid; grid-template-columns: auto 1fr; gap: 6px 24px; align-items: start; }
+.sec-num { grid-row: span 3; font-family: var(--f-display); font-weight: 800; font-size: 100px; line-height: 0.85; color: var(--c); letter-spacing: -0.03em; }
+.eyebrow { font-family: var(--f-display); font-weight: 700; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-ink); }
+.sec-head h2 { font-size: clamp(28px, 4.4vw, 38px); font-weight: 800; }
+.sec-head .lead { font-size: 17px; max-width: 62ch; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 36px; border-bottom: 1px solid var(--line); background: var(--sheet); }
+.jump button { min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--sheet); font-size: 14px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.jump button:hover { border-color: var(--c); }
+.jump .n { font-family: var(--f-display); font-weight: 800; color: var(--c-ink); }
+.sec-body { padding: 30px 36px 36px; display: flex; flex-direction: column; gap: 36px; }
+.part { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 90px; }
+.part-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.part-head h3 { font-size: 23px; font-weight: 800; }
+.step { font-family: var(--f-display); font-weight: 800; font-size: 15px; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--c); color: var(--sheet); flex: none; }
+.part-head p { font-size: 14.5px; color: var(--muted); width: 100%; }
+.sec-foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 18px 36px; border-top: 1px solid var(--line); background: var(--paper); }
+
+/* ---------- Slides ---------- */
+.deck { display: flex; flex-direction: column; gap: 12px; }
+.stage { container-type: inline-size; container-name: stage; width: 100%; touch-action: pan-y; }
+.slide { aspect-ratio: 16 / 9; width: 100%; background: var(--c-soft); border-radius: 18px; padding: 4.5cqw 5.5cqw; font-size: 2.05cqw; line-height: 1.45; display: flex; flex-direction: column; gap: 0.9em; color: var(--ink); overflow: hidden; }
+.slide[hidden] { display: none; }
+.s-eye { font-family: var(--f-display); font-weight: 700; font-size: 0.7em; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c-ink); }
+.s-title { font-size: 1.95em; font-weight: 800; color: var(--ink); }
+.s-body { display: flex; flex-direction: column; gap: 0.8em; flex: 1; min-height: 0; justify-content: center; }
+.s-body p { max-width: 52ch; }
+.s-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1em; align-items: start; }
+.s-tiles { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 0.7em; }
+.s-tile { background: var(--sheet); border-radius: 0.6em; padding: 0.8em 0.9em; display: flex; flex-direction: column; gap: 0.25em; min-width: 0; }
+.s-tile b.h { font-family: var(--f-display); font-size: 1.05em; }
+.s-tile .big { font-family: var(--f-display); font-weight: 800; font-size: 1.7em; line-height: 1; color: var(--c); }
+.s-tile span { font-size: 0.85em; color: var(--muted); }
+.s-key { background: var(--sheet); border-left: 0.3em solid var(--c); border-radius: 0.5em; padding: 0.7em 0.9em; }
+.s-warn { background: var(--warn-soft); border-radius: 0.5em; padding: 0.7em 0.9em; }
+.s-warn b { color: var(--warn-ink); }
+.slide table { font-size: 0.82em; background: var(--sheet); border-radius: 0.5em; overflow: hidden; }
+.slide th { font-size: 0.95em; background: var(--c); color: var(--sheet); padding: 0.45em 0.7em; }
+.slide td { padding: 0.45em 0.7em; }
+.slide .idle { border-radius: 0.55em; }
+.slide .idle figcaption { font-size: 0.6em; padding: 0.4em 0.8em; }
+.slide .idle pre { font-size: 0.78em; padding: 0.7em 0.9em; line-height: 1.5; }
+.slide .shell { font-size: 0.72em; padding: 0.5em 0.9em 0.7em; }
+.slide .exam { font-size: 0.75em; padding: 0.6em 0.9em; }
+.slide code { font-size: 0.88em; }
+.s-array { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4em; }
+.s-array div { display: flex; flex-direction: column; align-items: center; gap: 0.2em; }
+.s-array .v { width: 100%; text-align: center; font-family: var(--f-code); font-weight: 600; font-size: 1.2em; background: var(--sheet); border: 0.12em solid var(--c); border-radius: 0.4em; padding: 0.35em 0; }
+.s-array .i { font-family: var(--f-code); font-size: 0.75em; color: var(--c-ink); font-weight: 600; }
+.deck-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.navbtn { width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--sheet); display: grid; place-items: center; font-size: 20px; cursor: pointer; flex: none; }
+.navbtn:hover:not(:disabled) { border-color: var(--c); }
+.navbtn:disabled { opacity: 0.35; cursor: default; }
+.dots { display: flex; gap: 4px; flex: 1; justify-content: center; flex-wrap: wrap; }
+.dot { width: 28px; height: 28px; border: none; background: transparent; padding: 0; cursor: pointer; display: grid; place-items: center; }
+.dot::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--line); transition: background 0.2s, transform 0.2s; }
+.dot[aria-current="true"]::before { background: var(--c); transform: scale(1.3); }
+.count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 4ch; }
+.present { min-height: 44px; }
+
+@container stage (max-width: 620px) {
+  .slide { aspect-ratio: auto; font-size: 15.5px; padding: 22px 20px; min-height: 320px; }
+  .s-cols, .s-tiles { grid-template-columns: 1fr; }
+  .s-body { justify-content: flex-start; }
+}
+
+/* Present mode: the deck fills the screen */
+.deck.presenting { position: fixed; inset: 0; z-index: 50; background: var(--scrim); padding: calc(68px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); justify-content: safe center; align-items: center; overflow-y: auto; overscroll-behavior: contain; }
+.deck.presenting .stage { width: min(100%, calc((100vh - 170px) * 16 / 9)); width: min(100%, calc((100dvh - 170px) * 16 / 9)); }
+.deck.presenting .present { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); z-index: 51; }
+.deck.presenting .deck-bar { width: min(100%, 900px); }
+.deck.presenting .count { color: #C9D3E3; }
+.deck.presenting .dot::before { background: #5A6478; }
+.deck.presenting .dot[aria-current="true"]::before { background: var(--c); }
+body.locked { overflow: hidden; }
+
+/* Callouts & tables (lesson body) */
+.key { background: var(--c-soft); border-radius: var(--radius); padding: 18px 22px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.key strong.k { font-family: var(--f-display); font-size: 17px; color: var(--c-ink); }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+th { text-align: left; font-family: var(--f-display); font-weight: 700; font-size: 14px; letter-spacing: 0.02em; background: var(--c-soft); color: var(--c-ink); padding: 10px 14px; }
+td { padding: 10px 14px; border-top: 1px solid var(--line-soft); vertical-align: top; }
+td code { white-space: nowrap; }
+td.cell { padding: 6px 8px; min-width: 130px; }
+.cellin { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 40px; }
+
+/* IDLE-style code window */
+.idle { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--code-bg); min-width: 0; }
+.idle figcaption { background: var(--code-bar); padding: 8px 14px; font-family: var(--f-code); font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.wdots { display: inline-flex; gap: 5px; }
+.wdots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); display: block; }
+.slide .wdots i { width: 0.5em; height: 0.5em; }
+.idle pre { margin: 0; padding: 16px 18px; overflow-x: auto; font-family: var(--f-code); font-size: 14.5px; line-height: 1.6; color: var(--code-ink); }
+.k-kw { color: var(--kw); font-weight: 600; } .k-str { color: var(--str); } .k-com { color: var(--com); font-style: italic; } .k-bi { color: var(--bi); }
+.shell { border-top: 1px dashed var(--line); padding: 10px 18px 14px; font-family: var(--f-code); font-size: 13.5px; color: var(--muted); white-space: pre; overflow-x: auto; }
+.shell b { font-family: var(--f-body); font-weight: 600; font-size: 0.85em; letter-spacing: 0.08em; text-transform: uppercase; display: block; }
+.exam { margin: 0; background: var(--exam-bg); border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 18px; font-family: var(--f-code); font-size: 14px; color: var(--exam-ink); overflow-x: auto; line-height: 1.6; }
+.exam-label { font-size: 13.5px; font-weight: 600; color: var(--muted); }
+
+/* Predict, Run, Explain */
+.try { border: 2px solid var(--g0); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+.pre-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pre-step { background: var(--g0-soft); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pre-step h4 { font-size: 18px; color: var(--g0-ink); }
+.pre-step p { font-size: 15px; }
+.write { width: 100%; min-height: 96px; resize: vertical; font: inherit; font-size: 16px; color: var(--ink); border: none; border-radius: 6px; padding: 2px 6px; line-height: 30px; background: var(--sheet) repeating-linear-gradient(to bottom, transparent 0 29px, var(--line) 29px 30px); background-attachment: local; }
+.write:focus { outline: 2px solid var(--g0); }
+
+/* Task cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+.card { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; background: var(--sheet); min-width: 0; }
+.card-top { display: flex; align-items: center; gap: 12px; }
+.badge { flex: none; min-width: 46px; height: 46px; padding: 0 6px; border-radius: 12px; background: var(--c); color: var(--sheet); font-family: var(--f-display); font-weight: 800; font-size: 16px; display: grid; place-items: center; }
+.card h4 { font-size: 19px; font-weight: 700; flex: 1; }
+.file { align-self: flex-start; font-family: var(--f-code); font-size: 12.5px; padding: 3px 9px; border-radius: 6px; background: var(--line-soft); color: var(--muted); overflow-wrap: anywhere; }
+.card p, .card li { font-size: 15.5px; }
+.card ul { margin: 0; padding-left: 20px; }
+.hint { font-size: 14px; color: var(--muted); }
+.card.wide { grid-column: 1 / -1; }
+.card.reuse { border: 2px solid var(--c); }
+.card.chal { background: var(--chal-soft); border: 1.5px dashed var(--chal); }
+.card.chal .badge { background: var(--chal); }
+.card .done { margin-top: auto; padding-top: 6px; }
+.card.is-done { border-color: var(--lib); }
+
+/* Ticks */
+.tick { display: flex; align-items: center; gap: 12px; font-size: 15.5px; cursor: pointer; min-height: 44px; }
+.tick input { width: 24px; height: 24px; accent-color: var(--lib); cursor: pointer; flex: none; margin: 0; }
+.checklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.cl-box { background: var(--lib-soft); border-radius: var(--radius); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cl-box h4 { font-size: 16px; color: var(--lib-ink); margin-bottom: 4px; }
+.cl-box .tick { border-bottom: 1px solid color-mix(in srgb, var(--lib) 20%, transparent); }
+.cl-box .tick:last-child { border-bottom: none; }
+.cl-sum { font-family: var(--f-display); font-weight: 700; font-size: 18px; color: var(--lib-ink); display: flex; align-items: center; gap: 12px; }
+.cl-sum .prog-bar { max-width: 280px; }
+.cl-sum .prog-bar i { background: var(--lib); }
+
+/* Lists of steps */
+.pattern { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; padding: 0; margin: 0; counter-reset: pt; }
+.pattern li { list-style: none; background: var(--c-soft); border-radius: 12px; padding: 14px; font-size: 15px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pattern li::before { counter-increment: pt; content: counter(pt); font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1; color: var(--c); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.kbd { font-family: var(--f-code); font-size: 0.85em; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 6px; padding: 1px 7px; background: var(--sheet); white-space: nowrap; }
+
+.note { font-size: 14px; color: var(--muted); }
+
+@media (max-width: 760px) {
+  .sec-head { padding: 24px 20px; grid-template-columns: 1fr; }
+  .sec-num { grid-row: auto; font-size: 72px; }
+  .jump { padding: 12px 20px; }
+  .sec-body { padding: 24px 20px; }
+  .sec-foot { padding: 16px 20px; }
+  .pre-steps, .two, .checklist { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .tile, .prog-bar i, .dot::before { transition: none; } .tile:hover { transform: none; } }
+@media print {
+  body { background: #FFFFFF; padding: 0; }
+  .topbar, .sec-foot, .jump, .deck-bar { display: none; }
+  .slide[hidden] { display: flex; }
+  .slide { break-inside: avoid; margin-bottom: 12px; }
+  .card, .try, .key, .idle, .tbl { break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#home">S3 Python Workbook</a>
+    <span class="crumb" id="crumb" hidden></span>
+    <a class="btn" id="menuBtn" href="#home" hidden>&#9776; Menu</a>
+  </div>
+</div>
+
+<div class="wrap" id="app"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- small helpers for writing content ---------- */
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function tidy(src) { return src.replace(/^\n/, "").replace(/\s+$/, ""); }
+  // an IDLE-style code window
+  function code(src, name, shell) {
+    return '<figure class="idle"><figcaption><span class="wdots"><i></i><i></i><i></i></span>' + esc(name || "program.py") +
+      '</figcaption><pre data-py>' + esc(tidy(src)) + "</pre>" +
+      (shell ? '<div class="shell"><b>Shell</b>' + esc(tidy(shell)) + "</div>" : "") + "</figure>";
+  }
+  function shellOnly(out) {
+    return '<figure class="idle"><figcaption><span class="wdots"><i></i><i></i><i></i></span>Shell</figcaption><div class="shell" style="border-top:none">' + esc(tidy(out)) + "</div></figure>";
+  }
+  function exam(src) { return '<pre class="exam">' + esc(tidy(src)) + "</pre>"; }
+  function table(head, rows) {
+    return "<table><tr>" + head.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr>" +
+      rows.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>"; }).join("") + "</table>";
+  }
+  function tiles(items, n) {
+    return '<div class="s-tiles" style="--n:' + (n || items.length) + '">' + items.map(function (t) {
+      return '<div class="s-tile">' + (t.big ? '<span class="big">' + t.big + "</span>" : "") + '<b class="h">' + t.h + "</b><span>" + t.p + "</span></div>";
+    }).join("") + "</div>";
+  }
+
+  /* ---------- the course ---------- */
+  var GROUPS = [
+    { g: "0", name: "Start here", sub: "", nums: [0], library: true },
+    { g: "1", name: "Storing and calculating", sub: "Sections 1 to 4", nums: [1, 2, 3, 4] },
+    { g: "2", name: "Making decisions", sub: "Sections 5 and 6", nums: [5, 6] },
+    { g: "3", name: "Repeating", sub: "Sections 7 and 8", nums: [7, 8] },
+    { g: "4", name: "Standard algorithms", sub: "Sections 9 and 10 · needed for the exam", nums: [9, 10] },
+    { g: "5", name: "Arrays", sub: "Sections 11 and 12", nums: [11, 12] },
+    { g: "6", name: "Projects", sub: "Section 13", nums: [13] }
+  ];
+
+  var S = [];
+
+  S[0] = { title: "Getting started", tile: "IDLE, saving, naming files and how each lesson works", g: "0",
+    lead: "This workbook covers all the programming you need for National 5. Every program you save goes into your <b>Code Library</b>, and you're allowed to use it in the N5 assignment in S4.",
+    slides: [
+      { k: "How it works", t: "Every lesson has five parts", b: tiles([
+        { big: "1", h: "Slides", p: "The idea and a worked example" },
+        { big: "2", h: "Predict, Run, Explain", p: "Guess what code does, then test it" },
+        { big: "3", h: "Tasks", p: "Everyone does these" },
+        { big: "4", h: "Challenges", p: "For when you finish early" },
+        { big: "5", h: "Checklist", p: "Tick off what you've done" }], 5) },
+      { k: "Learn it", t: "Working in IDLE", b: tiles([
+        { big: "1", h: "File › New File", p: "Type programs here, not in the Shell window with >>>" },
+        { big: "2", h: "Save first", p: "File › Save As, into your S3 Python Library folder" },
+        { big: "3", h: "Press F5", p: "Runs your program. Output appears in the Shell window." }], 3) },
+      { k: "Learn it", t: "Naming your files", b:
+        '<div class="s-key"><b>Section number + task letter + a name that says what it does.</b> No spaces.</div>' +
+        table(["File name", "What it is"], [["<code>05C_CinemaTicket.py</code>", "Section 5, task C"], ["<code>05E1_HigherOrLower.py</code>", "Section 5, challenge 1"], ["<code>09A_ValidateAge.py</code>", "Section 9, task A"]]) +
+        "<p>In S4 you'll search your folder for “Validate” and find working code in seconds.</p>" },
+      { k: "Learn it", t: "Write code other people can read", b:
+        code("# Task 05C - Cinema Ticket\n# Purpose: Uses if / elif / else to choose a ticket price based on age", "05C_CinemaTicket.py") +
+        tiles([{ h: "Meaningful names", p: "totalCost, not x" }, { h: "camelCase", p: "firstName, like the exam" }, { h: "Comments", p: "Explain tricky bits with #" }, { h: "Neat layout", p: "Blank lines and indentation" }], 4) }
+    ],
+    tasks: [
+      { id: "0A", t: "About Me", f: "00A_AboutMe.py", b: "<p>Write a program with a header comment that displays three facts about you.</p>" },
+      { id: "0B", t: "Greeting", f: "00B_Greeting.py", b: "<p>Ask the user for their name, then greet them and welcome them to S3 Computing Science.</p>" }
+    ],
+    chals: [
+      { id: "0E1", t: "Conversation", f: "00E1_Conversation.py", b: "<p>Ask three questions (name, favourite food, where they live) and reply to each answer using what they typed.</p>" }
+    ],
+    ican: ["create, save and run a program in IDLE", "name files with the section, task and a meaningful name", "start every program with a header comment"],
+    lib: []
+  };
+
+  S[1] = { title: "Data types", tile: "String, character, integer, real and Boolean", g: "1",
+    lead: "A <b>variable</b> is a named box that holds one value. Every value has a <b>data type</b>, and the type decides what you can do with it.",
+    slides: [
+      { k: "Learn it", t: "The five N5 data types", b: table(["Data type", "What it stores", "Python example"], [
+        ["<b>String</b>", "Text: letters, numbers and symbols", '<code>town = "Perth"</code>'],
+        ["<b>Character</b>", "One letter, digit or symbol", '<code>grade = "A"</code>'],
+        ["<b>Integer</b>", "A whole number", "<code>age = 14</code>"],
+        ["<b>Real</b>", "A number with a decimal point", "<code>height = 1.62</code>"],
+        ["<b>Boolean</b>", "Only True or False", "<code>isPrefect = False</code>"]]) },
+      { k: "Learn it", t: "input() always gives you a string", b:
+        "<p>Even if the user types a number, Python stores what they type as text. Convert it straight away.</p>" +
+        tiles([{ h: "int(input(...))", p: "Turns the input into an integer" }, { h: "float(input(...))", p: "Turns the input into a real number" }], 2) },
+      { k: "Worked example", t: "One variable for each piece of data", b: code(
+        '# Worked example - storing details about a pupil\n\nfirstName = "Morag"        # string\ninitial = "M"              # character\nage = 14                   # integer\nheight = 1.62              # real\nisPrefect = False          # Boolean\n\nprint("Name:", firstName)\nprint("Height:", height, "m")', "worked_example.py", "Name: Morag\nHeight: 1.62 m") }
+    ],
+    predict: { t: "The user enters 5, then 5", code: 'number1 = input("Enter a number: ")\nnumber2 = input("Enter another number: ")\nprint(number1 + number2)',
+      q: ["What will be displayed?", "Were you right?", "Why? How would you make it show 10?"] },
+    tasks: [
+      { id: "1A", t: "Pupil Profile", f: "01A_PupilProfile.py", b: "<p>Ask for a first name, the first letter of a surname, age and height in metres. Display them under the heading <code>--- Pupil Profile ---</code>.</p><p class=\"hint\">Add a comment beside each variable saying its data type.</p>" },
+      { id: "1B", t: "Pet Record", f: "01B_PetRecord.py", b: "<p>Store a pet's name, type, size (S, M or L), number of legs, weight in kg, and whether it's microchipped. Use <b>all five</b> data types.</p><p class=\"hint\">The Boolean can be set in code: <code>isMicrochipped = True</code></p>" },
+      { id: "1C", t: "Type Sorter", f: "Written task", wide: true, b: "<p>Type the best data type beside each item.</p>" + '<div class="tbl">' + table(["Item", "Data type"], [
+        ["Number of pupils in a class", "@t1-1"], ["Price of a bag of crisps", "@t1-2"], ["Whether a door is locked", "@t1-3"], ["A pupil's surname", "@t1-4"],
+        ["The answer to a yes/no question (y or n)", "@t1-5"], ["A temperature such as 18.5 degrees", "@t1-6"], ["A mobile phone number", "@t1-7"]]) + "</div>" }
+    ],
+    chals: [
+      { id: "1E1", t: "Library Card", f: "01E1_LibraryCard.py", wide: true, b: "<p>Store a library member's name, membership number (like 00427), postcode, fine owed, books allowed (6) and whether they're a junior member. Display them as a library card.</p><p class=\"hint\"><b>Think about it:</b> why should a membership number be a string, not an integer? Try storing 00427 as an integer and see what happens.</p>" }
+    ],
+    ican: ["name the five N5 data types", "choose the right data type for a value", "convert input with int() and float()"],
+    lib: [{ key: "lib-01a", label: "<code>01A_PupilProfile.py</code> saved, commented and working" }]
+  };
+
+  S[2] = { title: "Arithmetic", tile: "Assigning values and doing calculations", g: "1",
+    lead: "Programs do calculations with <b>arithmetic expressions</b> and store the answer in a variable using <b>assignment</b> (<code>=</code>).",
+    slides: [
+      { k: "Learn it", t: "Arithmetic operators", b: table(["Operation", "Python", "Example", "Result"], [
+        ["Addition", "<code>+</code>", "<code>7 + 2</code>", "9"], ["Subtraction", "<code>-</code>", "<code>7 - 2</code>", "5"],
+        ["Multiplication", "<code>*</code>", "<code>7 * 2</code>", "14"], ["Division", "<code>/</code>", "<code>7 / 2</code>", "3.5"],
+        ["Exponentiation (to the power of)", "<code>**</code>", "<code>2 ** 3</code>", "8"]]) },
+      { k: "Learn it", t: "Two things to remember", b: tiles([
+        { h: "BODMAS still applies", p: "Brackets, then powers, then × and ÷, then + and −. Division with / always gives a real number." },
+        { h: "Assignment works right to left", p: "In total = price * 2, Python works out price * 2, then stores it in total." }], 2) },
+      { k: "Worked example", t: "Volume of a swimming pool", b: code(
+        '# Worked example - volume of a swimming pool\n\nlength = float(input("Enter the length of the pool in metres: "))\nwidth = float(input("Enter the width of the pool in metres: "))\ndepth = float(input("Enter the depth of the pool in metres: "))\n\nvolume = length * width * depth\n\nprint("The volume of the pool is", volume, "cubic metres")', "worked_example.py") }
+    ],
+    predict: { t: "Four lines of output", code: "a = 7\nb = 2\nprint(a + b * 3)\nprint((a + b) * 3)\nprint(a / b)\nprint(b ** 3)",
+      q: ["Write all four lines.", "Were you right?", "Why are the first two answers different?"] },
+    tasks: [
+      { id: "2A", t: "Pool Volume", f: "02A_PoolVolume.py", b: "<p>Type in the worked example. Then extend it to also show how many <b>litres</b> the pool holds.</p><p class=\"hint\">1 cubic metre = 1000 litres</p>" },
+      { id: "2B", t: "Weekly Pay", f: "02B_WeeklyPay.py", b: "<p>Ask for an hourly rate and the hours worked Monday to Friday, on Saturday and on Sunday. Saturday is time and a half (× 1.5), Sunday is double time (× 2). Show the total pay.</p><p class=\"hint\">Test it: £12 an hour, 10 weekday hours, 4 Saturday, 3 Sunday should give £264.</p>" },
+      { id: "2C", t: "Power Calculator", f: "02C_PowerCalculator.py", b: "<p>Ask for a whole number and show its square and cube using <code>**</code>. Then ask for any power and show the answer.</p>" }
+    ],
+    chals: [
+      { id: "2E1", t: "Savings Calculator", f: "02E1_Savings.py", b: "<p>Ask for a deposit, yearly interest rate (%) and number of years. Use <code>finalAmount = deposit * (1 + interestRate / 100) ** years</code> and show the interest earned too.</p>" },
+      { id: "2E2", t: "Circle Calculator", f: "02E2_CircleCalculator.py", b: "<p>Use <code>pi = 3.14159</code>. Ask for a radius and show the area (pi × r²), circumference (2 × pi × r) and volume of a sphere (4/3 × pi × r³).</p><p class=\"hint\">Lots of decimal places? You'll learn to round in Section 4.</p>" }
+    ],
+    ican: ["use + − * / and ** in Python", "explain the order Python works out a calculation", "store the answer to a calculation in a variable"],
+    lib: [{ key: "lib-02b", label: "<code>02B_WeeklyPay.py</code> saved, commented and working" }]
+  };
+
+  S[3] = { title: "Joining strings", tile: "Concatenation with + and str()", g: "1",
+    lead: "<b>Concatenation</b> means joining strings together to make a longer string. In Python you do it with <code>+</code>.",
+    slides: [
+      { k: "Learn it", t: "Concatenation joins strings with +", b: tiles([
+        { h: "Add your own spaces", p: '"Loch" + " " + "Lomond" gives "Loch Lomond"' },
+        { h: "Numbers need str()", p: 'Only strings can be joined: "Score: " + str(10)' },
+        { h: "+ makes a new string", p: "Commas in print() only display values. + makes a string you can store." }], 3) },
+      { k: "Worked example", t: "Building a full name", b: code(
+        '# Worked example - building a full name\n\nfirstName = input("Enter your first name: ")\nsurname = input("Enter your surname: ")\n\nfullName = firstName + " " + surname\n\nprint("Welcome, " + fullName + "!")', "worked_example.py", "Enter your first name: Jamie\nEnter your surname: Murray\nWelcome, Jamie Murray!") }
+    ],
+    predict: { t: "What happens when this runs?", code: 'score = 10\nprint("Your score is " + score)',
+      q: ["What will happen?", "What actually happened?", "What went wrong? Fix it with str()."] },
+    tasks: [
+      { id: "3A", t: "Username Creator", f: "03A_Username.py", b: "<p>Ask for a first name, surname and year of birth. Show a welcome message with the full name, then make a username from surname + first name + year, like <code>MurrayJamie2012</code>.</p>" },
+      { id: "3B", t: "Train Ticket", f: "03B_TrainTicket.py", b: '<p>An adult ticket costs £12.50. Ask for the starting station, destination and number of adults. Store the journey as <code>journey = "From " + startStation + " to " + endStation</code> and display a ticket.</p>' +
+        shellOnly("==============================\n         TRAIN TICKET\nFrom Glasgow Queen Street to Edinburgh Waverley\nAdults: 2\nTotal cost: £25.0\n==============================") }
+    ],
+    chals: [
+      { id: "3E1", t: "School Email", f: "03E1_SchoolEmail.py", b: "<p>Ask for a first name, surname and year group. Build an email like <code>firstname.surname@school.sch.uk</code> and store a welcome message that includes it in one variable.</p>" },
+      { id: "3E2", t: "Story Generator", f: "03E2_StoryGenerator.py", b: "<p>Ask for a name, a place in Scotland, an object, a verb ending in -ed and a day. Build a funny story in one variable, a sentence at a time, with <code>story = story + ...</code></p>" }
+    ],
+    ican: ["join strings together with +", "join a number into a string using str()"],
+    lib: [{ key: "lib-03b", label: "<code>03B_TrainTicket.py</code> saved, commented and working" }]
+  };
+
+  S[4] = { title: "random, round, len", tile: "Three predefined functions", g: "1",
+    lead: "A <b>predefined function</b> is code already built into Python. You give it values in brackets, called <b>parameters</b>, and it gives you back an answer.",
+    slides: [
+      { k: "Learn it", t: "Three predefined functions", b: table(["Function", "What it does", "Example", "Result"], [
+        ["<b>random</b>", "A random whole number between two values (both included)", "<code>random.randint(1, 6)</code>", "1 to 6"],
+        ["<b>round</b>", "Rounds to a number of decimal places", "<code>round(3.14159, 2)</code>", "3.14"],
+        ["<b>length</b>", "Counts the characters in a string", '<code>len("Perth")</code>', "5"]]) },
+      { k: "Learn it", t: "Watch out for these", b: tiles([
+        { h: "random needs importing", p: "Put import random at the top of your program" },
+        { h: "round with one parameter", p: "round(7.6) rounds to a whole number: 8" },
+        { h: "len counts spaces too", p: 'len("Isla Fraser") is 11' }], 3) },
+      { k: "Worked example", t: "Rolling a dice", b: code('# Worked example - rolling a dice\nimport random\n\ndice = random.randint(1, 6)\nprint("You rolled a " + str(dice))', "worked_example.py", "You rolled a 4") +
+        "<p>Run it a few times. Every run can give a different number.</p>" }
+    ],
+    predict: { t: "Three lines of output", code: 'word = "Edinburgh"\nprint(len(word))\nprint(round(7.456, 1))\nprint(round(7.456))',
+      q: ["Write all three lines.", "Were you right?", "What does the second parameter in round do?"] },
+    tasks: [
+      { id: "4A", t: "Dice Roller", f: "04A_DiceRoller.py", b: "<p>Roll two dice. Show each dice and the total. Run it a few times.</p>" },
+      { id: "4B", t: "Average Mark", f: "04B_AverageMark.py", b: "<p>Ask for three test marks. Show the average exactly and rounded to 1 decimal place.</p>" },
+      { id: "4C", t: "Name Length", f: "04C_NameLength.py", b: "<p>Ask for a full name and show how many characters it has.</p>" }
+    ],
+    chals: [
+      { id: "4E1", t: "Maths Quiz Question", f: "04E1_MathsQuiz.py", b: "<p>Pick two random numbers from 1 to 12. Ask the user to multiply them, then show their answer and the correct one.</p>" },
+      { id: "4E2", t: "Bill Splitter", f: "04E2_BillSplitter.py", b: "<p>Ask for a restaurant bill and the number of people. Show what each person pays, rounded to 2 decimal places.</p><p class=\"hint\"><b>Investigate:</b> try <code>round(2.5)</code>, <code>round(3.5)</code> and <code>round(4.5)</code>. What do you notice?</p>" }
+    ],
+    ican: ["use random, round and len", "explain what a parameter is"],
+    lib: [{ key: "lib-04", label: "<code>04A</code>, <code>04B</code> and <code>04C</code> saved, commented and working" }]
+  };
+
+  S[5] = { title: "Simple selection", tile: "if, elif and else with comparison operators", g: "2",
+    lead: "<b>Selection</b> lets a program choose what to do. A <b>condition</b> compares two values and is either True or False.",
+    slides: [
+      { k: "Learn it", t: "Comparison operators", b: table(["Meaning", "Maths", "Python"], [
+        ["Less than", "&lt;", "<code>&lt;</code>"], ["Greater than", "&gt;", "<code>&gt;</code>"],
+        ["Less than or equal to", "≤", "<code>&lt;=</code>"], ["Greater than or equal to", "≥", "<code>&gt;=</code>"],
+        ["Equal to", "=", "<code>==</code>"], ["Not equal to", "≠", "<code>!=</code>"]]) },
+      { k: "Learn it", t: "Four rules for if", b: tiles([
+        { h: "== compares", p: "A single = only assigns a value" },
+        { h: "Colon, then indent", p: "The if line ends with : and the code inside is indented" },
+        { h: "else", p: "Runs when the condition is False" },
+        { h: "elif", p: "Checks another condition. Python stops at the first True one." }], 2) },
+      { k: "Worked example", t: "Can you watch a 12A film alone?", b: code(
+        '# Worked example - can you watch a 12A film alone?\n\nage = int(input("Enter your age: "))\n\nif age >= 12:\n    print("You can watch a 12A film on your own")\nelse:\n    print("You need an adult with you")', "worked_example.py") }
+    ],
+    predict: { t: "Pass or fail?", code: 'score = 50\nif score > 50:\n    print("Pass")\nelse:\n    print("Fail")',
+      q: ["What will be displayed?", "Were you right?", "Why? Which one symbol would you change so 50 passes?"] },
+    tasks: [
+      { id: "5A", t: "Pass or Fail", f: "05A_PassOrFail.py", b: "<p>Ask for a mark out of 100. Show a pass message for 50 or more, otherwise a fail message.</p><p class=\"hint\">Test it with 49, 50 and 51.</p>" },
+      { id: "5B", t: "Password Check", f: "05B_PasswordCheck.py", b: "<p>Store the password <code>Nessie2026</code>. Ask the user to enter it and show “Access granted” or “Access denied”.</p>" },
+      { id: "5C", t: "Cinema Ticket", f: "05C_CinemaTicket.py", wide: true, b: "<p>Use <code>if</code>, <code>elif</code> and <code>else</code> to set the ticket type and price, then show both. Think carefully about the <b>order</b> of your conditions.</p>" +
+        '<div class="tbl">' + table(["Age", "Ticket", "Price"], [["Under 5", "Free", "£0.00"], ["5 to 15", "Child", "£6.50"], ["65 and over", "Senior", "£7.00"], ["Everyone else", "Adult", "£10.50"]]) + "</div>" }
+    ],
+    chals: [
+      { id: "5E1", t: "Higher or Lower", f: "05E1_HigherOrLower.py", b: "<p>The computer picks a random number from 1 to 10. The user gets one guess. Say if it was too high, too low or correct, then reveal the number.</p>" },
+      { id: "5E2", t: "Parcel Postage", f: "05E2_ParcelPostage.py", b: "<p>Ask for a parcel's weight in kg and show the cost.</p><ul><li>Up to 1 kg: £3.20</li><li>Over 1 kg up to 2 kg: £4.50</li><li>Over 2 kg up to 5 kg: £7.80</li><li>Over 5 kg: too heavy to post</li></ul>" }
+    ],
+    ican: ["use all six comparison operators", "use if, elif and else", "put conditions in the right order"],
+    lib: [{ key: "lib-05c", label: "<code>05C_CinemaTicket.py</code> saved, commented and working" }]
+  };
+
+  S[6] = { title: "Complex conditions", tile: "and, or and not", g: "2",
+    lead: "A <b>complex condition</b> joins simple conditions together with the <b>logical operators</b> <code>and</code>, <code>or</code> and <code>not</code>.",
+    slides: [
+      { k: "Learn it", t: "and, or and not", b: table(["Operator", "True when...", "Example"], [
+        ["<code>and</code>", "<b>both</b> conditions are True", "<code>age &gt;= 25 and licenceYears &gt;= 2</code>"],
+        ["<code>or</code>", "<b>at least one</b> is True", '<code>day == "Saturday" or day == "Sunday"</code>'],
+        ["<code>not</code>", "the condition is <b>False</b>", '<code>not(day == "Saturday")</code>']]) },
+      { k: "Learn it", t: "Range checks", b: '<div class="s-key"><b>Is a value between two limits?</b><br><code>mark &gt;= 0 and mark &lt;= 100</code></div>' +
+        '<div class="s-warn"><b>Watch out:</b> <code>day == "Saturday" or "Sunday"</code> looks right but doesn\'t work. Each side needs a full condition.</div>' },
+      { k: "Worked example", t: "Can this person hire a van?", b: code(
+        '# Worked example - can this person hire a van?\n\nage = int(input("Enter your age: "))\nlicenceYears = int(input("How many years have you held a full driving licence? "))\n\nif age >= 25 and licenceYears >= 2:\n    print("You can hire a van")\nelse:\n    print("Sorry, you cannot hire a van")', "worked_example.py") }
+    ],
+    predict: { t: "True or False?", code: "x = 5\ny = 3\nprint(x > 4 and y > 4)\nprint(x > 4 or y > 4)\nprint(not(x > 4))",
+      q: ["True or False for each line?", "Were you right?", "Why are the first two lines different?"] },
+    tasks: [
+      { id: "6A", t: "Van Hire", f: "06A_VanHire.py", b: "<p>Type in the worked example, then add a third question: “Is your licence clean? (y/n)”. They can only hire a van if all three conditions are met.</p>" },
+      { id: "6D", t: "Weekend Checker", f: "06D_WeekendChecker.py", b: "<p>Ask for a day. Use <code>or</code> to show “It's the weekend!” for Saturday or Sunday. Then add a second <code>if</code> using <code>not</code> to show “It's a school day.”</p>" },
+      { id: "6BC", t: "Grade Calculator, two ways", f: "06B_GradeSeparateIfs.py · 06C_GradeElif.py", wide: true, b:
+        '<div class="tbl">' + table(["Mark", "Grade"], [["70 and over", "A"], ["60 to 69", "B"], ["50 to 59", "C"], ["Under 50", "D"]]) + "</div>" +
+        "<p><b>6B:</b> use four <b>separate</b> <code>if</code> statements, with complex conditions for B and C. <b>6C:</b> use <code>if</code>, <code>elif</code> and <code>else</code>.</p>" +
+        '<p class="hint">For a mark of 75, how many comparisons does each version make? Which is more <b>efficient</b>?</p>@@w6-eff' }
+    ],
+    chals: [
+      { id: "6E1", t: "Quadrant Finder", f: "06E1_Quadrant.py", b: "<p>Ask for an x and y co-ordinate. Use <code>and</code> to say which quadrant (1 to 4) the point is in, or that it's on an axis.</p>" },
+      { id: "6E2", t: "Roller Coaster", f: "06E2_RollerCoaster.py", b: "<p>To ride you must be between 1.2 m and 1.95 m tall, <b>and</b> be at least 8 years old <b>or</b> be with an adult. Write it as one condition. You'll need brackets.</p>" }
+    ],
+    ican: ["use and, or and not", "write a range check", "explain why elif can be more efficient than separate ifs"],
+    lib: [{ key: "lib-06a", label: "<code>06A_VanHire.py</code> saved, commented and working" }]
+  };
+
+  S[7] = { title: "Fixed loops", tile: "for loops that repeat a set number of times", g: "3",
+    lead: "A <b>fixed loop</b> repeats code a set number of times. You know how many times before the loop starts. In Python it's a <code>for</code> loop.",
+    slides: [
+      { k: "Learn it", t: "How range works", b: table(["Code", "The counter takes the values"], [
+        ["<code>for counter in range(5):</code>", "0, 1, 2, 3, 4 (five times)"],
+        ["<code>for counter in range(1, 11):</code>", "1, 2, 3 ... 10 (stops <b>before</b> 11)"],
+        ["<code>for counter in range(numberOfPupils):</code>", "as many times as the variable holds"]]) },
+      { k: "Learn it", t: "Two things to remember", b: tiles([
+        { h: "Indent what repeats", p: "Everything indented under the for line is repeated. The counter is a variable you can use inside the loop." },
+        { h: "Loops are efficient", p: "Ten lines that do the same thing become one loop." }], 2) },
+      { k: "Worked example", t: "Times table", b: code(
+        '# Worked example - times table\n\nnumber = int(input("Which times table do you want? "))\n\nfor counter in range(1, 11):\n    answer = counter * number\n    print(str(counter) + " x " + str(number) + " = " + str(answer))', "worked_example.py", "1 x 7 = 7\n2 x 7 = 14\n...\n10 x 7 = 70") }
+    ],
+    predict: { t: "How many times?", code: 'for counter in range(3):\n    print("Hello")\nprint("Done")\n\nfor counter in range(1, 6):\n    print(counter)',
+      q: ["How many times is “Hello” shown? And “Done”? Which numbers come next?", "Were you right?", "Why isn't “Done” repeated?"] },
+    tasks: [
+      { id: "7A", t: "Times Table", f: "07A_TimesTable.py", b: "<p>Type in and run the worked example. Test it with three different times tables.</p>" },
+      { id: "7B", t: "Countdown", f: "07B_Countdown.py", b: "<p>Ask for a starting number, count down to 1, then show “Lift off!”.</p><p class=\"hint\">Hint: use <code>range(start)</code> and show <code>start - counter</code>.</p>" },
+      { id: "7C", t: "Register", f: "07C_Register.py", b: "<p>Ask how many pupils are in the group. Loop that many times, asking for each name and saying “Good morning, ...!”.</p><p class=\"hint\">Show the pupil number in the question: “Enter the name of pupil 1:”</p>" }
+    ],
+    chals: [
+      { id: "7E1", t: "Dice Simulator", f: "07E1_DiceSimulator.py", b: "<p>Roll a dice 10 times. Show each roll with its number, and add “SIX!” beside any 6.</p>" },
+      { id: "7E2", t: "Star Triangle", f: "07E2_StarTriangle.py", b: '<p>Ask for a number of rows and draw a triangle. Start with <code>line = ""</code> and add a star each time with <code>line = line + "*"</code>.</p>' + shellOnly("*\n**\n***\n****") }
+    ],
+    ican: ["repeat code with a for loop", "use the loop counter inside the loop"],
+    lib: [{ key: "lib-07a", label: "<code>07A_TimesTable.py</code> saved, commented and working" }]
+  };
+
+  S[8] = { title: "Conditional loops", tile: "while loops that repeat until something changes", g: "3",
+    lead: "A <b>conditional loop</b> keeps repeating while a condition is True. Use one when you <b>don't know</b> how many times it will run. In Python it's a <code>while</code> loop.",
+    slides: [
+      { k: "Learn it", t: "How while works", b: tiles([
+        { h: "Checked before every repeat", p: "When the condition becomes False, the loop stops" },
+        { h: "Something must change", p: "Code inside the loop has to be able to make the condition False" },
+        { h: "Stuck forever?", p: "Press Ctrl + C to stop the program" }], 3) },
+      { k: "Learn it", t: "Reading the exam version", b: table(["SQA reference language", "Python"], [
+        ["<code>WHILE guess ≠ secret DO</code>", "<code>while guess != secret:</code>"],
+        ["<code>REPEAT ... UNTIL guess = secret</code>", "<code>while guess != secret:</code>"]]) +
+        '<div class="s-key">Python has no UNTIL, so write the <b>opposite</b> condition with while.</div>' },
+      { k: "Worked example", t: "Guess the number", b: code(
+        '# Worked example - guess the number\nimport random\n\nsecretNumber = random.randint(1, 20)\nguess = int(input("Guess my number between 1 and 20: "))\n\nwhile guess != secretNumber:\n    if guess < secretNumber:\n        print("Too low")\n    else:\n        print("Too high")\n    guess = int(input("Guess again: "))\n\nprint("Correct! My number was " + str(secretNumber))', "worked_example.py") }
+    ],
+    predict: { t: "Which numbers are displayed?", code: "number = 1\nwhile number < 20:\n    print(number)\n    number = number * 2",
+      q: ["Every number displayed.", "Were you right?", "Why isn't 32 displayed?"] },
+    tasks: [
+      { id: "8A", t: "Guess the Number", f: "08A_GuessTheNumber.py", b: "<p>Type in and run the worked example.</p><p class=\"hint\">Why does it ask for the first guess <b>before</b> the loop?</p>" },
+      { id: "8B", t: "Password Loop", f: "08B_PasswordLoop.py", b: "<p>Improve 5B: keep asking for the password until it's right, showing “Incorrect password - try again” each time.</p>" },
+      { id: "8C", t: "Doubling Money", f: "08C_DoublingMoney.py", b: "<p>You get £1 on day 1, and it doubles every day. Ask for a target and find the first day the amount reaches it.</p><p class=\"hint\">A target of £1000 should give day 11 and £1024.</p>" }
+    ],
+    chals: [
+      { id: "8E1", t: "Guess with a Limit", f: "08E1_GuessWithLimit.py", b: "<p>Change 8A so the user only gets <b>5 guesses</b>. Count them in a variable. You'll need a complex condition. Show a different message for winning and losing.</p>" },
+      { id: "8E2", t: "Quick-fire Quiz", f: "08E2_QuickFireQuiz.py", b: "<p>Ask random times-table questions until the user gets one wrong. Control the loop with <code>stillCorrect = True</code>, then show how many they got in a row.</p>" }
+    ],
+    ican: ["repeat code with a while loop", "explain when a while loop stops", "turn REPEAT ... UNTIL into a while condition"],
+    lib: [{ key: "lib-08a", label: "<code>08A_GuessTheNumber.py</code> saved, commented and working" }]
+  };
+
+  S[9] = { title: "Input validation", tile: "Keep asking until the input is acceptable", g: "4", star: true,
+    lead: "<b>Input validation</b> checks that what the user types is acceptable, and keeps asking until it is. It's one of the three standard algorithms you need for the N5 exam.",
+    slides: [
+      { k: "Standard algorithm 1", t: "Input validation: the pattern", b: tiles([
+        { big: "1", h: "Ask", p: "Get the input" },
+        { big: "2", h: "While not valid...", p: "The loop condition describes a bad value" },
+        { big: "3", h: "...error, ask again", p: "Show a message and get the input again" },
+        { big: "4", h: "Done", p: "After the loop, the input must be valid" }], 4) +
+        code('mark = int(input("Enter a mark (0-100): "))\n\nwhile mark < 0 or mark > 100:\n    print("Error - mark must be between 0 and 100")\n    mark = int(input("Enter a mark (0-100): "))', "validation_pattern.py") },
+      { k: "Learn it", t: "Three kinds of check", b: table(["Check", "Use it for", "Loop condition (input is invalid)"], [
+        ["<b>Range</b>", "A number between two limits", "<code>while age &lt; 11 or age &gt; 18:</code>"],
+        ["<b>Restricted choice</b>", "Only certain answers", '<code>while answer != "y" and answer != "n":</code>'],
+        ["<b>Length</b>", "A string of the right length", "<code>while len(username) &lt; 6 or len(username) &gt; 12:</code>"]]) +
+        '<div class="s-warn"><b>Watch out:</b> restricted choice uses <code>and</code>. With <code>or</code>, every answer is invalid and the loop never ends.</div>' },
+      { k: "In the exam", t: "The same algorithm in SQA reference language", b: exam('REPEAT\n    RECEIVE number FROM KEYBOARD\n    IF number < 10 OR number > 20 THEN\n        SEND "Error, please enter again" TO DISPLAY\n    END IF\nUNTIL number >= 10 AND number <= 20') +
+        "<p>In Python you write it with <code>while</code>, using the pattern from the first slide.</p>" }
+    ],
+    predict: { t: "Which inputs show the error?", custom:
+      "<p>Use the mark validation code from the slides. Predict first, then run it to check.</p>" +
+      '<div class="tbl" data-g="0">' + table(["Input", "Error message? (predict)", "Error message? (actual)"], [
+        ["-5", "@t9-1p", "@t9-1a"], ["0", "@t9-2p", "@t9-2a"], ["100", "@t9-3p", "@t9-3a"], ["101", "@t9-4p", "@t9-4a"]]) + "</div>" +
+      '<div class="pre-step"><h4>Explain</h4><p>Why are 0 and 100 accepted?</p>@@w9-e</div>' },
+    tasks: [
+      { id: "9A", t: "Validate Age", f: "09A_ValidateAge.py", b: "<p><b>Range check.</b> Ask for an age between 11 and 18. Keep asking until it's valid, then show “Thank you. Age ... accepted”.</p>" },
+      { id: "9B", t: "Validate Choice", f: "09B_ValidateChoice.py", b: "<p><b>Restricted choice.</b> Ask “Do you want to continue? (y/n)” until the user enters <code>y</code> or <code>n</code>.</p><p class=\"hint\">Test it with a capital <code>Y</code>. What happens, and why?</p>" },
+      { id: "9C", t: "Validate Username", f: "09C_ValidateUsername.py", b: "<p><b>Length check.</b> Ask for a username between 6 and 12 characters long. Use <code>len()</code> in your condition.</p>" },
+      { id: "9D", t: "Validated Cinema Ticket", f: "09D_ValidatedCinema.py", reuse: true, b: "<p><b>Reuse your library!</b> Open <code>05C_CinemaTicket.py</code>, save a copy as <code>09D_ValidatedCinema.py</code>, and copy in the pattern from 9A so the age must be 0 to 120.</p><p class=\"hint\">This is how you'll build programs in S4.</p>" }
+    ],
+    chals: [
+      { id: "9E1", t: "Strong Password", f: "09E1_StrongPassword.py", b: "<p>Ask for a username, then a password. It's invalid if it's shorter than 8 characters, <b>or</b> is the word <code>password</code>, <b>or</b> matches the username.</p>" },
+      { id: "9E2", t: "Validate a Date", f: "09E2_ValidateDate.py", b: "<p>Validate a month (1 to 12). Set the maximum day for that month: 29 for February, 30 for April, June, September and November, 31 for the rest. Then validate the day.</p>" }
+    ],
+    ican: ["write input validation for a range, a choice and a length", "explain why a restricted choice check uses and", "read validation written in SQA reference language"],
+    lib: [{ key: "lib-09a", label: "<code>09A_ValidateAge.py</code> (range) &#9733;" }, { key: "lib-09b", label: "<code>09B_ValidateChoice.py</code> (choice) &#9733;" }, { key: "lib-09c", label: "<code>09C_ValidateUsername.py</code> (length) &#9733;" }]
+  };
+
+  S[10] = { title: "Running total", tile: "Adding up values inside a loop", g: "4", star: true,
+    lead: "A <b>running total</b> adds up values one at a time inside a loop. It's the second N5 standard algorithm.",
+    slides: [
+      { k: "Standard algorithm 2", t: "Running total: the pattern", b: tiles([
+        { big: "1", h: "Before the loop", p: "Set the total to 0" },
+        { big: "2", h: "Inside the loop", p: "Get a value and add it on: total = total + value" },
+        { big: "3", h: "After the loop", p: "Use the total" }], 3) +
+        '<div class="s-warn"><b>Watch out:</b> if <code>total = 0</code> goes <b>inside</b> the loop, the total resets every time round.</div>' },
+      { k: "Worked example", t: "With a fixed loop", b: code('total = 0\n\nfor counter in range(5):\n    price = float(input("Enter a price: £"))\n    total = total + price\n\nprint("Total: £" + str(round(total, 2)))', "fixed_loop.py") +
+        "<p>Use this when you know how many values there are.</p>" },
+      { k: "Worked example", t: "With a conditional loop", b: code('total = 0\nanother = "y"\n\nwhile another == "y":\n    amount = float(input("Enter an amount: £"))\n    total = total + amount\n    another = input("Another? (y/n): ")\n\nprint("Total: £" + str(round(total, 2)))', "conditional_loop.py") +
+        "<p>Use this when you don't know how many values there will be.</p>" }
+    ],
+    predict: { t: "Trace the total", custom:
+      "<p>The fixed loop runs for three prices: 4, 7 and 2. Fill in the total after each time round, then run it to check.</p>" +
+      '<div class="tbl" data-g="0">' + table(["Time round the loop", "price", "total after this time round"], [
+        ["Before the loop", "–", "0"], ["1", "4", "@t10-1"], ["2", "7", "@t10-2"], ["3", "2", "@t10-3"]]) + "</div>" },
+    tasks: [
+      { id: "10A", t: "Shopping Basket", f: "10A_ShoppingBasket.py", b: "<p><b>Fixed loop.</b> Ask how many items there are, then ask for each price. Show the total, rounded to 2 decimal places.</p>" },
+      { id: "10B", t: "Average of Ten", f: "10B_AverageOfTen.py", b: "<p><b>Fixed loop.</b> Ask for 10 numbers. Show the total and the average to 1 decimal place.</p><p class=\"hint\">Why is a loop more efficient than ten input lines?</p>" },
+      { id: "10C", t: "Sponsored Walk", f: "10C_SponsoredWalk.py", b: "<p><b>Conditional loop.</b> Keep asking for sponsor amounts until there are no more sponsors. Show the total raised.</p>" }
+    ],
+    chals: [
+      { id: "10E1", t: "Album Totaliser", f: "10E1_AlbumTotaliser.py", b: "<p>Ask for the number of tracks and <b>validate</b> it (1 to 20) with your Section 9 pattern. Then ask for each track's length in minutes and show the album's total length.</p>" },
+      { id: "10E2", t: "Judges' Scores", f: "10E2_JudgesScores.py", b: "<p>Five judges each give a score from 0 to 10. Validate <b>each</b> score inside the loop before adding it on. Show the total and average.</p><p class=\"hint\">Also: improve 10C so the “another?” answer must be y or n.</p>" }
+    ],
+    ican: ["keep a running total in a fixed loop", "keep a running total in a conditional loop", "fill in a trace table"],
+    lib: [{ key: "lib-10a", label: "<code>10A_ShoppingBasket.py</code> (fixed loop) &#9733;" }, { key: "lib-10c", label: "<code>10C_SponsoredWalk.py</code> (conditional loop) &#9733;" }]
+  };
+
+  S[11] = { title: "1-D arrays", tile: "Many values stored under one name", g: "5",
+    lead: "A <b>1-D array</b> stores a list of values of the same type under <b>one</b> name. Each value sits in a numbered position called an <b>index</b>, and the index starts at <b>0</b>.",
+    slides: [
+      { k: "Learn it", t: "Many values, one name", b:
+        '<div class="s-array" aria-label="An array called marks holding 72, 45, 88, 61 and 53 at indexes 0 to 4">' +
+        [72, 45, 88, 61, 53].map(function (v, i) { return '<div><span class="v">' + v + '</span><span class="i">marks[' + i + "]</span></div>"; }).join("") + "</div>" +
+        table(["Array of", "Declare it like this", "It holds"], [
+          ["5 strings", '<code>names = [""] * 5</code>', "five empty strings"], ["5 integers", "<code>marks = [0] * 5</code>", "five zeros"],
+          ["Known values", '<code>days = ["Mon", "Tue", "Wed"]</code>', "the values given"]]) },
+      { k: "Learn it", t: "Using an array", b: tiles([
+        { h: "Position 1 is index 0", p: "So you'll see counter + 1 in messages and position - 1 when looking something up" },
+        { h: "len() counts elements", p: "len(marks) gives 5" },
+        { h: "Parallel arrays", p: "Same index, same thing: names[2] and marks[2] belong to the same pupil" }], 3) },
+      { k: "Worked example", t: "Filling an array with a fixed loop", b: code(
+        '# Worked example - storing five names\n\nnames = [""] * 5\n\nfor counter in range(5):\n    names[counter] = input("Enter name " + str(counter + 1) + ": ")\n\nprint("The first name entered was " + names[0])\nprint("The last name entered was " + names[4])', "worked_example.py") }
+    ],
+    predict: { t: "Three lines of output", code: "scores = [12, 34, 23, 54, 32]\nprint(scores[1])\nprint(scores[0] + scores[4])\nprint(len(scores))",
+      q: ["Write all three lines.", "Were you right?", "Why isn't scores[1] 12? What happens with scores[5]?"] },
+    tasks: [
+      { id: "11A", t: "Store Names", f: "11A_StoreNames.py", b: "<p>Type in the worked example and add a line that shows the <b>third</b> name entered.</p>" },
+      { id: "11B", t: "Top Five Films", f: "11B_TopFiveFilms.py", b: "<p>Store your top five films. Ask which position (1 to 5) to show, <b>validate</b> it, and show that film.</p><p class=\"hint\">Remember to subtract 1 to get the index.</p>" },
+      { id: "11C", t: "Pupil Marks", f: "11C_PupilMarks.py", b: "<p><b>Parallel arrays.</b> Store names and marks for 5 pupils. Ask which pupil (1 to 5) to look up, validate it, and show something like “Cara scored 88”.</p>" }
+    ],
+    chals: [
+      { id: "11E1", t: "Homework Excuse Generator", f: "11E1_ExcuseGenerator.py", b: "<p>Make three arrays with values: 5 people (“My dog”...), 5 actions (“ate”...) and 5 items (“my homework”...). Pick one from each with <code>random.randint(0, len(people) - 1)</code> and join them into an excuse.</p>" },
+      { id: "11E2", t: "Validated Marks", f: "11E2_ValidatedMarks.py", b: "<p>Fill an array of 5 marks, validating each one (0 to 100) <b>before</b> storing it.</p>" }
+    ],
+    ican: ["declare an array at a fixed size", "fill an array using a fixed loop", "use parallel arrays"],
+    lib: [{ key: "lib-11a", label: "<code>11A_StoreNames.py</code> (fill an array)" }, { key: "lib-11c", label: "<code>11C_PupilMarks.py</code> (parallel arrays)" }]
+  };
+
+  S[12] = { title: "Traversing an array", tile: "Visiting every element, first to last", g: "5", star: true,
+    lead: "<b>Traversing</b> an array means visiting every element from first to last, so you can show it, check it or use it in a calculation. It's the third N5 standard algorithm.",
+    slides: [
+      { k: "Standard algorithm 3", t: "Fixed loop with the index", b: code('scores = [12, 34, 23, 54, 32, 67]\n\nfor counter in range(len(scores)):\n    if scores[counter] >= 50:\n        print("Great score: " + str(scores[counter]))', "traverse.py", "Great score: 54\nGreat score: 67") +
+        "<p>Use this when you need the position, or a parallel array.</p>" },
+      { k: "Learn it", t: "The “for each” loop", b: '<div class="s-cols">' + code("for score in scores:\n    print(score)", "for_each.py") +
+        '<div class="s-key">Python gives you each element in turn, but you don\'t get the index.</div></div>' },
+      { k: "Learn it", t: "Two tips", b: tiles([
+        { h: "range(len(scores)), not range(6)", p: "Your loop keeps working if the array changes size" },
+        { h: "Combine algorithms", p: "Traversal plus a running total gives you an average" }], 2) }
+    ],
+    predict: { t: "Four lines of output", code: 'numbers = [4, 9, 2, 7]\ntotal = 0\nfor counter in range(len(numbers)):\n    total = total + numbers[counter]\n    print(str(counter) + " " + str(total))',
+      q: ["Write all four lines.", "Were you right?", "Why does the first number on each line start at 0?"] },
+    tasks: [
+      { id: "12A", t: "Scottish Cities", f: "12A_ScottishCities.py", b: "<p>Make an array of 8 Scottish cities. Traverse it with a fixed loop to show a numbered list. Then traverse it with a “for each” loop, showing “... is a Scottish city”.</p>" },
+      { id: "12B", t: "Class Results", f: "12B_ClassResults.py", b: "<p>Fill parallel arrays with names and marks for 6 pupils. Traverse them to show each name, mark and “Pass” (50+) or “Fail”, keeping a running total. Then show the class average.</p>" },
+      { id: "12C", t: "Frost Warnings", f: "12C_Temperatures.py", wide: true, b: "<p>Use these arrays. Show a frost warning for each day below 0 degrees, and work out the average temperature.</p>" +
+        code('days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]\ntemperatures = [2, -1, 4, -3, 0, 5, -2]', "starting arrays") }
+    ],
+    chals: [
+      { id: "12E1", t: "Price Increase", f: "12E1_PriceIncrease.py", b: "<p>Store 5 tuck shop items and prices in parallel arrays. Traverse the prices, increase each by 10% (× 1.1, rounded to 2 decimal places), show old and new, and store the new price back.</p>" },
+      { id: "12E2", t: "Reverse Order", f: "12E2_ReverseOrder.py", b: "<p>Fill an array with 5 words, then show them in <b>reverse</b> using a fixed loop.</p><p class=\"hint\">The index you need is <code>len(words) - 1 - counter</code>.</p>" }
+    ],
+    ican: ["traverse an array with range(len())", "combine traversal with selection", "combine traversal with a running total"],
+    lib: [{ key: "lib-12b", label: "<code>12B_ClassResults.py</code> (traversal) &#9733;" }]
+  };
+
+  S[13] = { title: "Projects", tile: "Highland Games, ski hire and rail journeys, built from a design", g: "6",
+    lead: "Each project gives you a <b>design</b> to follow. Your job is to build it in Python, reusing code from your Code Library wherever you can. This is good practice for the N5 assignment.",
+    slides: [
+      { k: "Projects", t: "Three projects", b: tiles([
+        { big: "13A", h: "Highland Games", p: "Six hammer throwers: results, average and who qualifies" },
+        { big: "13B", h: "Ski Hire", p: "Group booking with prices, a discount and a receipt" },
+        { big: "13C", h: "Rail Journeys", p: "Destinations, child fares, returns and a running total" }], 3) },
+      { k: "How to work", t: "Building from a design", b: tiles([
+        { big: "1", h: "Read the design", p: "Every numbered step is something your code must do" },
+        { big: "2", h: "Find your code", p: "List the library files you can copy from" },
+        { big: "3", h: "Build a step at a time", p: "Run it after each step works" },
+        { big: "4", h: "Test it", p: "Try good data, bad data and the limits" }], 4) }
+    ],
+    tasks: [
+      { id: "13A", t: "Highland Games Hammer Throw", f: "13A_HighlandGames.py", wide: true, b:
+        "<p>Six competitors take part. Store each name and distance, then show the results, the average distance and who qualifies for the final (30 m or more).</p>" +
+        '<p class="exam-label">Design (pseudocode)</p>' + exam("1  Get and store valid names and distances for 6 competitors\n2  Display all results and calculate the average distance\n3  Display the names of competitors who qualify for the final\n\n1.1  Start fixed loop for 6 competitors\n1.2    Get name, repeat until it is not blank (length is not 0)\n1.3    Store name in names array\n1.4    Get distance, repeat until it is between 0 and 50\n1.5    Store distance in distances array\n1.6  End fixed loop\n2.1  Set total to 0\n2.2  Start fixed loop for each competitor\n2.3    Display name and distance\n2.4    Add distance to total\n2.5  End fixed loop\n2.6  Calculate average as total / 6\n2.7  Display average rounded to 2 decimal places\n3.1  Start fixed loop for each competitor\n3.2    If distance is 30 or more, display name\n3.3  End fixed loop") +
+        '<p class="hint">Which of your saved files will you copy code from?</p>@@w13-a' },
+      { id: "13B", t: "Ski Centre Equipment Hire", f: "13B_SkiHire.py", wide: true, b:
+        "<p>A ski centre hires equipment to groups of 1 to 8 people.</p>" +
+        '<div class="tbl">' + table(["Rule", "Price"], [["Under 16", "£18.00"], ["16 and over", "£25.00"], ["Snowboard instead of skis", "add £5.00"], ["Group of 5 or more", "10% off the total"]]) + "</div>" +
+        '<div class="two"><div style="display:flex;flex-direction:column;gap:8px;min-width:0"><p class="exam-label">Design (pseudocode)</p>' +
+        exam('1  Get a valid group size (1 to 8)\n2  For each person, get details and work out price\n3  Work out any group discount\n4  Display the receipt\n\n2.1  Set total to 0\n2.2  Start fixed loop for group size\n2.3    Get name, store in names array\n2.4    Get age, repeat until 3 to 90\n2.5    Get equipment, repeat until "s" or "b"\n2.6    If age < 16, price is 18.00\n       else price is 25.00\n2.7    If equipment is "b", add 5.00\n2.8    Store price in prices array\n2.9    Add price to total\n2.10 End fixed loop\n3.1  If group size >= 5, discount is\n     total * 0.1, else discount is 0\n4.1  Traverse the arrays, displaying\n     each name and price\n4.2  Display subtotal, discount, total') +
+        '</div><div style="display:flex;flex-direction:column;gap:8px;min-width:0"><p class="exam-label">User interface design</p>' +
+        exam("How many people are in your group (1-8)? __\nEnter the name of person 1: ____\nEnter Mia's age (3-90): __\nSkis or snowboard? (s/b): _\n...\n--- Ski Hire Receipt ---\nMia: £18.0\n...\nSubtotal: £____\nGroup discount: £____\nTotal to pay: £____") + "</div></div>" +
+        '<p class="hint">Which of your saved files will you copy code from?</p>@@w13-b' },
+      { id: "13C", t: "Rail Journey Planner", f: "13C_RailFares.py", wide: true, b:
+        "<p>Book journeys from Glasgow. Children travel at half price and a return costs double. The user can book as many journeys as they like, and the program keeps a total for all of them.</p>" +
+        code('stations = ["Stirling", "Perth", "Dundee", "Aberdeen", "Inverness", "Oban"]\nfares = [9.80, 16.50, 24.10, 45.60, 52.30, 28.70]', "starting arrays") +
+        '<p class="exam-label">Design (pseudocode)</p>' + exam("1  Set grand total to 0\n2  Repeat until the user does not want to book another journey\n3    Display the numbered list of destinations and fares\n4    Get a valid destination number, number of adults (1-9),\n     number of children (0-9) and return journey (y/n)\n5    Calculate the journey cost\n6    Display the journey cost and add it to the grand total\n7    Ask if the user wants to book another journey (y/n, validated)\n8  Display the grand total\n\n5.1  Fare is the element of fares at position (destination - 1)\n5.2  Cost is adults * fare + children * fare / 2\n5.3  If return journey is \"y\", cost is cost * 2") +
+        '<p class="hint">Which of your saved files will you copy code from?</p>@@w13-c' }
+    ],
+    chals: [
+      { id: "13E-A", t: "Highland Games extras", f: "13A_HighlandGames.py", b: "<ul><li>Also show the competitors who threw <b>above the average</b>.</li><li>Show “(qualified)” beside each qualifying distance in the results.</li></ul>" },
+      { id: "13E-B", t: "Ski Hire extras", f: "13B_SkiHire.py", b: "<ul><li>Children under 5 hire for free.</li><li>Ask if the group wants a lesson (y/n, validated). Lessons cost £15 per person, added before the discount.</li></ul>" },
+      { id: "13E-C", t: "Rail Journey extras", f: "13C_RailFares.py", b: "<ul><li>Add a 7th destination by changing <b>only</b> the two arrays. Does everything still work? If not, use <code>len(stations)</code> to fix it.</li><li>Groups of 4 or more people get 20% off the journey cost.</li></ul>" }
+    ],
+    ican: ["build a program from a design", "reuse code from my Code Library", "use all three standard algorithms in one program"],
+    lib: []
+  };
+
+  var LIBRARY = [
+    [1, "Converting input to integer and real", "01A_PupilProfile.py", "lib-01a"],
+    [2, "Arithmetic calculation", "02B_WeeklyPay.py", "lib-02b"],
+    [3, "Concatenation with str()", "03B_TrainTicket.py", "lib-03b"],
+    [4, "random, round and len", "04A, 04B, 04C", "lib-04"],
+    [5, "if / elif / else", "05C_CinemaTicket.py", "lib-05c"],
+    [6, "Complex condition with and / or", "06A_VanHire.py", "lib-06a"],
+    [7, "Fixed loop", "07A_TimesTable.py", "lib-07a"],
+    [8, "Conditional loop", "08A_GuessTheNumber.py", "lib-08a"],
+    [9, "&#9733; Input validation: range", "09A_ValidateAge.py", "lib-09a"],
+    [9, "&#9733; Input validation: restricted choice", "09B_ValidateChoice.py", "lib-09b"],
+    [9, "&#9733; Input validation: length", "09C_ValidateUsername.py", "lib-09c"],
+    [10, "&#9733; Running total, fixed loop", "10A_ShoppingBasket.py", "lib-10a"],
+    [10, "&#9733; Running total, conditional loop", "10C_SponsoredWalk.py", "lib-10c"],
+    [11, "Declare and fill an array", "11A_StoreNames.py", "lib-11a"],
+    [11, "Parallel arrays", "11C_PupilMarks.py", "lib-11c"],
+    [12, "&#9733; Traversing an array", "12B_ClassResults.py", "lib-12b"]
+  ];
+
+  /* ---------- building the pages ---------- */
+  function tickHTML(key, label) {
+    return '<label class="tick"><input type="checkbox" data-key="' + key + '"> <span>' + label + "</span></label>";
+  }
+  // "@id" in a table cell becomes a typeable cell; "@@id" anywhere becomes a lined answer box
+  function fillInputs(html) {
+    return html
+      .replace(/<td>@([\w-]+)<\/td>/g, '<td class="cell"><input class="cellin" data-save="$1" aria-label="Your answer" autocomplete="off"></td>')
+      .replace(/@@([\w-]+)/g, '<textarea class="write" data-save="$1" aria-label="Your answer"></textarea>');
+  }
+  function cardHTML(n, t, isChal) {
+    var cls = "card" + (isChal ? " chal" : "") + (t.wide ? " wide" : "") + (t.reuse ? " reuse" : "");
+    var badge = isChal ? (t.id.indexOf("13E") === 0 ? "+" : t.id.replace(/^\d+/, "")) : t.id.replace(/^6BC$/, "6B 6C");
+    return '<article class="' + cls + '" data-card="task-' + t.id + '"><div class="card-top"><span class="badge">' + badge + "</span><h4>" + t.t + "</h4></div>" +
+      '<span class="file">' + t.f + "</span>" + fillInputs(t.b) +
+      '<div class="done">' + tickHTML("task-" + t.id, "Done") + "</div></article>";
+  }
+  function keysFor(n) {
+    var s = S[n], keys = [];
+    s.ican.forEach(function (_, i) { keys.push("ican-" + n + "-" + i); });
+    s.tasks.forEach(function (t) { keys.push("task-" + t.id); });
+    s.chals.forEach(function (t) { keys.push("task-" + t.id); });
+    s.lib.forEach(function (l) { keys.push(l.key); });
+    return keys;
+  }
+
+  function buildSection(n) {
+    var s = S[n], h = "", step = 0;
+    var parts = [];
+    parts.push(["slides", "Slides"]);
+    if (s.predict) parts.push(["predict", "Predict, Run, Explain"]);
+    parts.push(["tasks", "Tasks"], ["chals", "Challenges"], ["check", "Checklist"]);
+
+    h += '<section class="sec" data-view="section-' + n + '" data-g="' + s.g + '" hidden>';
+    h += '<header class="sec-head"><div class="sec-num">' + n + '</div><p class="eyebrow">Section ' + n + (s.star ? " · &#9733; Standard algorithm" : "") + "</p><h2>" + s.title + '</h2><p class="lead">' + s.lead + "</p></header>";
+    h += '<nav class="jump" aria-label="Parts of this lesson">' + parts.map(function (p, i) {
+      return '<button type="button" data-jump="' + n + "-" + p[0] + '"><span class="n">' + (i + 1) + "</span>" + p[1] + "</button>";
+    }).join("") + "</nav>";
+    h += '<div class="sec-body">';
+
+    // Slides
+    step++;
+    h += '<div class="part" id="p' + n + '-slides"><div class="part-head"><span class="step">' + step + "</span><h3>Slides</h3><p>Swipe, use the arrows, or press Present to fill the screen.</p></div>";
+    h += '<div class="deck" data-deck><div class="stage">' + s.slides.map(function (sl, i) {
+      return '<div class="slide"' + (i ? " hidden" : "") + ' role="group" aria-roledescription="slide" aria-label="Slide ' + (i + 1) + " of " + s.slides.length + '"><p class="s-eye">' + sl.k + '</p><h4 class="s-title">' + sl.t + '</h4><div class="s-body">' + sl.b + "</div></div>";
+    }).join("") + "</div>";
+    h += '<div class="deck-bar"><button type="button" class="navbtn" data-prev aria-label="Previous slide">&larr;</button><div class="dots">' +
+      s.slides.map(function (_, i) { return '<button type="button" class="dot" data-dot="' + i + '" aria-label="Go to slide ' + (i + 1) + '"></button>'; }).join("") +
+      '</div><span class="count" data-count></span><button type="button" class="navbtn" data-next aria-label="Next slide">&rarr;</button><button type="button" class="btn present" data-present>&#x26F6; Present</button></div></div></div>';
+
+    // Predict
+    if (s.predict) {
+      step++;
+      var p = s.predict;
+      h += '<div class="part" id="p' + n + '-predict"><div class="part-head"><span class="step" style="background:var(--g0)">' + step + "</span><h3>Predict, Run, Explain</h3></div>";
+      h += '<div class="try"><h4 style="font-size:20px">' + p.t + "</h4>";
+      if (p.custom) h += fillInputs(p.custom);
+      else {
+        h += code(p.code, "predict.py") + '<div class="pre-steps">' + ["Predict", "Run", "Explain"].map(function (lab, i) {
+          return '<div class="pre-step"><h4>' + lab + "</h4><p>" + esc(p.q[i]) + '</p><textarea class="write" data-save="w' + n + "-" + i + '" aria-label="' + lab + '"></textarea></div>';
+        }).join("") + "</div>";
+      }
+      h += "</div></div>";
+    }
+
+    // Tasks and challenges
+    step++;
+    h += '<div class="part" id="p' + n + '-tasks"><div class="part-head"><span class="step">' + step + "</span><h3>Tasks</h3><p>Everyone does these. Save each one with the file name shown.</p></div>";
+    h += '<div class="cards">' + s.tasks.map(function (t) { return cardHTML(n, t, false); }).join("") + "</div></div>";
+    step++;
+    h += '<div class="part" id="p' + n + '-chals"><div class="part-head"><span class="step" style="background:var(--chal)">' + step + "</span><h3>Challenges</h3><p>Finished the tasks? Try these.</p></div>";
+    h += '<div class="cards">' + s.chals.map(function (t) { return cardHTML(n, t, true); }).join("") + "</div></div>";
+
+    // Checklist
+    step++;
+    h += '<div class="part" id="p' + n + '-check"><div class="part-head"><span class="step" style="background:var(--lib)">' + step + '</span><h3>Checklist</h3></div>';
+    h += '<p class="cl-sum"><span data-sum="' + n + '">0 of 0 done</span><span class="prog-bar"><i data-bar="' + n + '"></i></span></p>';
+    h += '<div class="checklist"><div class="cl-box"><h4>I can...</h4>' + s.ican.map(function (c, i) { return tickHTML("ican-" + n + "-" + i, c); }).join("") + "</div>";
+    h += '<div class="cl-box"><h4>I have done...</h4>' + s.tasks.concat(s.chals).map(function (t) {
+      var lab = (t.id.indexOf("13E") === 0 ? "Challenge: " + t.t : t.id.replace("6BC", "6B and 6C") + " " + t.t);
+      return tickHTML("task-" + t.id, lab);
+    }).join("") + "</div>";
+    if (s.lib.length) h += '<div class="cl-box"><h4>Code Library</h4>' + s.lib.map(function (l) { return tickHTML(l.key, l.label); }).join("") + "</div>";
+    h += "</div></div>";
+
+    h += "</div>"; // sec-body
+    var prev = n > 0 ? n - 1 : null, next = n < 13 ? n + 1 : null;
+    h += '<div class="sec-foot">' + (prev !== null ? '<a class="btn" href="#section-' + prev + '">&larr; ' + prev + " · " + S[prev].title + "</a>" : '<a class="btn" href="#home">&#9776; Menu</a>') +
+      (next !== null ? '<a class="btn" href="#section-' + next + '">' + next + " · " + S[next].title + " &rarr;</a>" : '<a class="btn" href="#library">My Code Library &rarr;</a>') + "</div>";
+    h += "</section>";
+    return h;
+  }
+
+  function buildHome() {
+    var h = '<div class="home" data-view="home"><div class="hero"><p class="eyebrow">National 5 Computing Science · S3</p><h1>S3 Python Workbook</h1>' +
+      "<p>Every N5 programming skill, one lesson at a time. Open today's section to find the slides, a starter, your tasks and a checklist. Every program you save goes into your Code Library for S4.</p></div>";
+    GROUPS.forEach(function (grp) {
+      h += '<div class="group" data-g="' + grp.g + '"><div class="group-head"><h2>' + grp.name + "</h2>" + (grp.sub ? "<span>" + grp.sub + "</span>" : "") + '</div><div class="tiles">';
+      grp.nums.forEach(function (n) {
+        var s = S[n];
+        h += '<a class="tile" href="#section-' + n + '" data-g="' + s.g + '"><span class="tile-num">' + n + "</span><h3>" + s.title + "</h3><p>" + s.tile + "</p>" +
+          '<div class="tile-meta">' + (s.star ? '<span class="pill star">&#9733; Standard algorithm</span>' : "") + '<span class="pill">' + s.slides.length + " slides · " + s.tasks.length + " tasks · " + s.chals.length + " challenges</span></div>" +
+          '<div class="prog"><span class="prog-bar"><i data-bar="' + n + '"></i></span><span data-tilesum="' + n + '"></span></div></a>';
+      });
+      if (grp.library) {
+        h += '<a class="tile libtile" href="#library" data-g="lib"><span class="tile-num">&#10003;</span><h3>My Code Library</h3><p>The key programs you\'ll reuse in S4</p>' +
+          '<div class="prog"><span class="prog-bar"><i data-bar="lib"></i></span><span data-tilesum="lib"></span></div></a>';
+      }
+      h += "</div></div>";
+    });
+    return h + "</div>";
+  }
+
+  function buildLibrary() {
+    var h = '<section class="sec" data-view="library" data-g="lib" hidden><header class="sec-head"><div class="sec-num">&#10003;</div><p class="eyebrow">Your Code Library</p><h2>My Code Library</h2>' +
+      '<p class="lead">These are the programs you\'ll reuse most in S4. Tick each one when it\'s saved, commented and working. Starred files are the three <b>standard algorithms</b> you need for the exam.</p></header><div class="sec-body">';
+    h += '<p class="cl-sum"><span data-sum="lib">0 of 0 done</span><span class="prog-bar"><i data-bar="lib"></i></span></p>';
+    h += '<div class="tbl"><table><tr><th>Section</th><th>Pattern</th><th>File</th><th>Done</th></tr>' + LIBRARY.map(function (r) {
+      return '<tr><td><a href="#section-' + r[0] + '">' + r[0] + "</a></td><td>" + r[1] + "</td><td><code>" + r[2] + '</code></td><td><input type="checkbox" data-key="' + r[3] + '" aria-label="' + r[2] + ' done" style="width:24px;height:24px;accent-color:var(--lib)"></td></tr>';
+    }).join("") + "</table></div>";
+    h += '<p class="note">Ticks and typed answers are saved in this browser on this device.</p></div>';
+    h += '<div class="sec-foot"><a class="btn" href="#home">&#9776; Menu</a><a class="btn" href="#section-0">0 · Getting started &rarr;</a></div></section>';
+    return h;
+  }
+
+  var app = document.getElementById("app");
+  var html = buildHome() + buildLibrary();
+  for (var i = 0; i <= 13; i++) html += buildSection(i);
+  app.innerHTML = html;
+
+  /* ---------- Python colouring in IDLE's style ---------- */
+  var KW = "if|elif|else|while|for|in|and|or|not|import|True|False";
+  var BI = "print|input|int|float|str|len|round|range";
+  var re = new RegExp('(#.*$)|("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\')|\\b(' + KW + ')\\b|\\b(' + BI + ')\\b', "gm");
+  document.querySelectorAll("pre[data-py]").forEach(function (pre) {
+    var src = pre.textContent, out = "", last = 0, m;
+    re.lastIndex = 0;
+    while ((m = re.exec(src)) !== null) {
+      out += esc(src.slice(last, m.index));
+      var cls = m[1] ? "k-com" : m[2] ? "k-str" : m[3] ? "k-kw" : "k-bi";
+      out += '<span class="' + cls + '">' + esc(m[0]) + "</span>";
+      last = re.lastIndex;
+      if (m[0].length === 0) re.lastIndex++;
+    }
+    pre.innerHTML = out + esc(src.slice(last));
+  });
+
+  /* ---------- saving on this device ---------- */
+  function load(k) { try { return localStorage.getItem("wb-" + k); } catch (e) { return null; } }
+  function save(k, v) { try { localStorage.setItem("wb-" + k, v); } catch (e) {} }
+
+  var boxes = Array.prototype.slice.call(document.querySelectorAll("input[data-key]"));
+  boxes.forEach(function (b) { if (load(b.dataset.key) === "1") b.checked = true; });
+  document.querySelectorAll("[data-save]").forEach(function (el) {
+    var v = load(el.dataset.save); if (v) el.value = v;
+    el.addEventListener("input", function () { save(el.dataset.save, el.value); });
+  });
+
+  function isDone(k) { return load(k) === "1"; }
+  function refresh() {
+    for (var n = 0; n <= 13; n++) {
+      var keys = keysFor(n), done = keys.filter(isDone).length;
+      var pct = keys.length ? Math.round(done / keys.length * 100) : 0;
+      document.querySelectorAll('[data-bar="' + n + '"]').forEach(function (el) { el.style.width = pct + "%"; });
+      document.querySelectorAll('[data-sum="' + n + '"]').forEach(function (el) { el.textContent = done + " of " + keys.length + " done"; });
+      document.querySelectorAll('[data-tilesum="' + n + '"]').forEach(function (el) { el.textContent = done + "/" + keys.length; });
+    }
+    var lk = LIBRARY.map(function (r) { return r[3]; }), ld = lk.filter(isDone).length;
+    document.querySelectorAll('[data-bar="lib"]').forEach(function (el) { el.style.width = Math.round(ld / lk.length * 100) + "%"; });
+    document.querySelectorAll('[data-sum="lib"]').forEach(function (el) { el.textContent = ld + " of " + lk.length + " programs ticked"; });
+    document.querySelectorAll('[data-tilesum="lib"]').forEach(function (el) { el.textContent = ld + "/" + lk.length; });
+    document.querySelectorAll("[data-card]").forEach(function (c) { c.classList.toggle("is-done", isDone(c.dataset.card)); });
+  }
+  boxes.forEach(function (b) {
+    b.addEventListener("change", function () {
+      boxes.forEach(function (o) { if (o.dataset.key === b.dataset.key) o.checked = b.checked; });
+      save(b.dataset.key, b.checked ? "1" : "0");
+      refresh();
+    });
+  });
+  refresh();
+
+  /* ---------- slides ---------- */
+  var openDeck = null;
+  document.querySelectorAll("[data-deck]").forEach(function (deck) {
+    var slides = deck.querySelectorAll(".slide"), dots = deck.querySelectorAll("[data-dot]");
+    var prev = deck.querySelector("[data-prev]"), next = deck.querySelector("[data-next]");
+    var count = deck.querySelector("[data-count]"), present = deck.querySelector("[data-present]");
+    var cur = 0;
+    function go(i) {
+      cur = Math.max(0, Math.min(slides.length - 1, i));
+      slides.forEach(function (s, j) { s.hidden = j !== cur; });
+      dots.forEach(function (d, j) { d.setAttribute("aria-current", j === cur ? "true" : "false"); });
+      prev.disabled = cur === 0; next.disabled = cur === slides.length - 1;
+      count.textContent = (cur + 1) + " / " + slides.length;
+    }
+    deck.go = go; deck.cur = function () { return cur; };
+    prev.addEventListener("click", function () { go(cur - 1); });
+    next.addEventListener("click", function () { go(cur + 1); });
+    dots.forEach(function (d) { d.addEventListener("click", function () { go(+d.dataset.dot); }); });
+
+    // swipe on touch screens
+    var stage = deck.querySelector(".stage"), sx = null, sy = null;
+    stage.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse") return; sx = e.clientX; sy = e.clientY; });
+    stage.addEventListener("pointerup", function (e) {
+      if (sx === null) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(cur + (dx < 0 ? 1 : -1));
+    });
+    stage.addEventListener("pointercancel", function () { sx = null; });
+
+    function setPresent(on) {
+      deck.classList.toggle("presenting", on);
+      document.body.classList.toggle("locked", on);
+      present.innerHTML = on ? "&#x2715; Close" : "&#x26F6; Present";
+      openDeck = on ? deck : null;
+    }
+    deck.setPresent = setPresent;
+    present.addEventListener("click", function () { setPresent(!deck.classList.contains("presenting")); });
+    go(0);
+  });
+  document.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT")) return;
+    var deck = openDeck;
+    if (!deck) {
+      var v = document.querySelector(".sec:not([hidden]) [data-deck]");
+      if (!v) return;
+      var r = v.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      deck = v;
+    }
+    if (e.key === "ArrowRight" || e.key === "PageDown") { deck.go(deck.cur() + 1); e.preventDefault(); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { deck.go(deck.cur() - 1); e.preventDefault(); }
+    else if (e.key === "Escape" && openDeck) openDeck.setPresent(false);
+  });
+
+  /* ---------- jump buttons inside a lesson ---------- */
+  document.querySelectorAll("[data-jump]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var el = document.getElementById("p" + b.dataset.jump);
+      if (el) el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    });
+  });
+
+  /* ---------- menu / lesson routing ---------- */
+  var views = document.querySelectorAll("[data-view]");
+  var crumb = document.getElementById("crumb"), menuBtn = document.getElementById("menuBtn");
+  function show() {
+    if (openDeck) openDeck.setPresent(false);
+    var h = location.hash.slice(1);
+    var target = document.querySelector('[data-view="' + h + '"]') ? h : "home";
+    var active = null;
+    views.forEach(function (v) { var on = v.dataset.view === target; v.hidden = !on; if (on) active = v; });
+    var inLesson = target !== "home";
+    menuBtn.hidden = !inLesson; crumb.hidden = !inLesson;
+    if (inLesson && active) {
+      crumb.setAttribute("data-g", active.dataset.g);
+      if (target === "library") crumb.textContent = "My Code Library";
+      else { var n = +target.split("-")[1]; crumb.textContent = "Section " + n + " · " + S[n].title; }
+    }
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", show);
+  show();
+})();
+</script>
+
+</body></html>

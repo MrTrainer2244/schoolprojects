@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DoS Attack Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a teacher's live demo on a projector, clear from the back row
+   IDEA a network operations centre wall: a live map of the network, gauges and trend lines
+   PICTURE the network diagram with requests flowing as dots, turning grey and falling where they are dropped
+   COLOUR control-room dark, customer green, attack red, fake-login amber, DNS blue, alarm states
+   TYPE Inter Tight for readouts, Inter for text, large sizes for projection
+   LAYOUT laptop: controls across the top, diagram left with gauges right, explanation and charts across the bottom; phone: stacked */
+:root{color-scheme:dark;--bg:#16191c;--panel:#22272c;--panel2:#2c3238;--line:#3a4249;--ink:#eef2f4;--mute:#a7b1ba;--good:#2fbf71;--bad:#e8251a;--warn:#f2a900;--blue:#4aa3ff;--field:#0e1114}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;font-weight:700;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px;padding:6px 12px}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink)}
+.app{min-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:8px;padding:8px max(1.2vw,10px)}
+.bar1{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+h1{font:800 clamp(19px,1.7vw,24px)/1 "Inter Tight",sans-serif;margin:0 8px 0 0;letter-spacing:-.02em}
+h1 span{color:var(--bad)}
+.modes{display:flex;flex-wrap:wrap;gap:6px}
+.modes button[data-m]{font-size:14px;padding:6px 10px}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}
+.slider{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 10px;min-height:44px}
+.slider label{font-size:14px;color:var(--mute);font-weight:600;white-space:nowrap}
+.slider b{font:800 16px "Inter Tight",sans-serif;min-width:3.2ch;text-align:right}
+input[type=range]{width:100px;accent-color:var(--bad);height:28px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:8px;min-height:0}
+.diag{position:relative;background:var(--field);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:330px}
+.diag canvas{position:absolute;inset:0;width:100%;height:100%}
+.side{display:flex;flex-direction:column;gap:8px;min-height:0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.lamps{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lamp{background:var(--panel2);border-radius:10px;padding:6px 8px}
+.lamp small{display:block;font-size:12px;color:var(--mute)}
+.lamp b{font:800 17px "Inter Tight",sans-serif;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.lamp b::before{content:"";width:11px;height:11px;border-radius:50%;flex:none;background:var(--c,var(--good));box-shadow:0 0 10px var(--c,var(--good))}
+.g{margin-top:4px}
+.g .t{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.g .t b{color:var(--ink);font-variant-numeric:tabular-nums}
+.g .t b.over{color:#ff8a80}
+.gb{height:12px;border-radius:6px;background:var(--panel2);overflow:hidden;margin-top:3px}
+.gb div{height:100%;width:0;background:var(--good)}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.big div{background:var(--panel2);border-radius:10px;padding:6px 8px}
+.big small{display:block;font-size:12px;color:var(--mute)}
+.big b{font:800 22px/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.neck{font-size:15px;font-weight:700;margin-top:8px;color:var(--warn)}
+.defs{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(34,39,44,.92);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.defs h3{margin:0;font-size:13px;color:var(--mute);font-weight:600;max-width:9em;line-height:1.2}
+.defs.none{display:none}
+.def .db{display:flex;gap:6px}
+.def button{text-align:left;font-size:14px;padding:5px 10px;display:flex;flex-direction:column;gap:0;line-height:1.2;white-space:nowrap}
+.def button span{font-weight:600;opacity:.75;font-size:12px}
+.def button[hidden]{display:none}
+.bot{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px}
+.ex{background:#f4f6f7;color:#14181b;border-radius:12px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:6px 16px}
+.ex h2{grid-column:1/-1;margin:0;font:800 20px/1.1 "Inter Tight",sans-serif}
+.ex p{margin:0;font-size:15px}
+.tags{display:grid;gap:4px;font-size:13px;align-content:start}
+.tags div{background:#e3e8ec;border-radius:8px;padding:4px 8px}
+.tags b{color:#5f6a73;font-size:12px;display:block}
+.ask{grid-column:1/-1;background:#fff3cc;border-radius:8px;padding:6px 10px;font-weight:600}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ch{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}
+.ch .t{font-size:14px;color:var(--mute);display:flex;justify-content:space-between}
+.ch .t b{color:var(--ink)}
+.cv{position:relative;flex:1;min-height:100px}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%}
+.keys{font-size:12px;color:var(--mute)}
+@media(min-width:1001px){.app{height:100%}.side{overflow:auto}}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}.side{display:grid;grid-template-columns:1fr 1fr}.bot{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.defs h3{display:none}.diag{min-height:380px}.side{grid-template-columns:1fr}.ex{grid-template-columns:1fr}.charts{grid-template-columns:1fr}.ctl{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar1">
+    <h1>DoS <span>Simulator</span></h1>
+    <div class="modes" id="modes">
+      <button data-m="normal" aria-pressed="true">1 Normal day</button>
+      <button data-m="sale" aria-pressed="false">2 Busy sale</button>
+      <button data-m="dos" aria-pressed="false">3 DoS</button>
+      <button data-m="ddos" aria-pressed="false">4 DDoS</button>
+      <button data-m="starve" aria-pressed="false">5 Resource starvation</button>
+      <button data-m="dns" aria-pressed="false">6 DNS attack</button>
+    </div>
+    <div class="ctl">
+      <div class="slider" id="sl"><label for="inten">Strength</label><input type="range" id="inten" min="0" max="100" value="60"><b id="intenV">60%</b></div>
+      <button id="play" aria-pressed="false">Pause</button>
+      <button id="spd">1×</button>
+      <button id="reset">Reset</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="diag" id="diag"><canvas id="cv" aria-label="Network diagram with requests flowing from customers and attackers to the web server"></canvas><div class="defs def" id="defs"><h3>Try a defence (extra, not in the exam)</h3><div class="db">
+          <button data-d="fw" aria-pressed="false">Block attacker's IP <span>Firewall rule, free</span></button>
+          <button data-d="scrub" aria-pressed="false">DDoS protection <span>Service, £300/min</span></button>
+          <button data-d="limit" aria-pressed="false">Limit logins <span>Server setting, free</span></button>
+          <button data-d="bdns" aria-pressed="false">Backup DNS <span>Provider, £100/min</span></button>
+        </div></div></div>
+    <aside class="side">
+      <div class="box">
+        <div class="lamps">
+          <div class="lamp" id="lS"><small>Web server</small><b id="tS">Fine</b></div>
+          <div class="lamp" id="lC"><small>Customers' view</small><b id="tC">Fast</b></div>
+        </div>
+        <div class="g"><div class="t"><span>DNS server</span><b id="vD">0%</b></div><div class="gb"><div id="gD"></div></div></div>
+        <div class="g"><div class="t"><span>Connection bandwidth</span><b id="vL">0%</b></div><div class="gb"><div id="gL"></div></div></div>
+        <div class="g"><div class="t"><span>Server processor</span><b id="vP">0%</b></div><div class="gb"><div id="gP"></div></div></div>
+        <div class="g"><div class="t"><span>Server memory</span><b id="vM">0%</b></div><div class="gb"><div id="gM"></div></div></div>
+        <div class="neck" id="neck"></div>
+      </div>
+      <div class="box">
+        <div class="big">
+          <div><small>Response time</small><b id="bR">0.2s</b></div>
+          <div><small>Customers served</small><b id="bS">100%</b></div>
+          <div><small>Lost revenue</small><b id="bL">£0</b></div>
+          <div><small>Labour cost</small><b id="bW">£0</b></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="bot">
+    <div class="ex" id="ex"></div>
+    <div class="charts">
+      <div class="ch"><div class="t"><span>Response time (last 60s)</span><b id="cR"></b></div><div class="cv"><canvas id="c1"></canvas></div></div>
+      <div class="ch"><div class="t"><span>Customers served (last 60s)</span><b id="cS"></b></div><div class="cv"><canvas id="c2"></canvas></div></div>
+    </div>
+  </div>
+  <div class="keys">Keys: 1 to 6 choose a scenario · Space pause · R reset · arrow keys change attack strength. Lost revenue assumes every failed request costs £1.25 in sales. Simulated figures for teaching.</div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const COL={g:"#2fbf71",a:"#e8251a",f:"#f2a900",d:"#4aa3ff",grey:"#5b646d",ink:"#eef2f4",mute:"#a7b1ba",line:"#3a4249",panel:"#22272c"};
+const CAP={D:250,L:150,C:160,M:250};
+const MODES={
+ normal:{t:"A normal day",G:40,att:0,
+  what:"Customers' requests flow through the DNS server, across the internet and the connection to the web server. Every resource has spare capacity, so pages load quickly.",
+  sym:"None: pages load quickly",fault:"None",reason:"None",ask:"Point to each part of the diagram. What job does it do?"},
+ sale:{t:"Busy sale: overloaded, but not an attack",G:175,att:0,
+  what:"Four times as many genuine customers as normal arrive at once. The connection fills up and the processor is under strain, so some customers time out. The symptoms look just like a DoS attack.",
+  sym:"Slow performance, some customers cannot get in",fault:"Not a fault: genuine demand",reason:"None: no attacker",ask:"The symptoms look like a DoS attack. So what makes something a DoS attack?"},
+ dos:{t:"DoS attack from one computer",G:40,att:1,
+  what:"One computer floods the website with requests. The connection fills up, so genuine requests cannot get through. Try the firewall: because every attack request comes from one IP address, it can be blocked.",
+  sym:"Slow performance, inability to access",fault:"Bandwidth consumption",reason:"Example: personal, such as revenge by a sacked employee",ask:"Why does blocking one IP address work here?"},
+ ddos:{t:"DDoS attack from a botnet",G:40,att:1,
+  what:"Thousands of infected computers attack at once. The connection is swamped. The firewall can only block a few addresses, so it barely helps. A specialist protection service can filter most of it, at a cost.",
+  sym:"Slow performance, inability to access",fault:"Bandwidth consumption",reason:"Example: financial, such as blackmail (\"pay us and the attack stops\")",ask:"Turn the firewall on. Why does it hardly help? What does the protection service cost?"},
+ starve:{t:"Resource starvation: fake logins",G:40,att:1,
+  what:"A small number of fake login requests each hold on to server memory for a long time. Bandwidth is fine, but the memory fills up, so the server cannot handle real customers.",
+  sym:"Slow performance, inability to access",fault:"Resource starvation",reason:"Any: financial, political or personal",ask:"Bandwidth is low. So why can customers not get in?"},
+ dns:{t:"DNS attack",G:40,att:1,
+  what:"The attack floods the DNS server, which turns the web address into an IP address. The web server is idle and healthy, but customers' browsers cannot find it.",
+  sym:"Inability to access: \"site not found\"",fault:"Domain Name Service (DNS)",reason:"Example: political, such as hacktivists protesting",ask:"The web server lamp is green. Why can customers not reach the site?"}
+};
+let mode="normal",inten=.6,paused=false,speed=1,simT=0,lostRev=0,labour=0;
+const def={fw:false,scrub:false,limit:false,bdns:false};
+let A=0,Gs=40; // smoothed attack rate, smoothed genuine rate
+let M={};
+const hist=[];let histT=0;
+
+function targetAttack(){const i=inten;switch(mode){case"dos":return 300*i;case"ddos":return 900*i;case"starve":return 40*i;case"dns":return 800*i;default:return 0}}
+function model(){
+ const G=Gs,m=mode;let aDNS=0,aNet=0,w=1,cpuW=1,fake=0,fScrub=0,fFw=0;
+ if(m==="dns"){aDNS=A*(def.bdns?.2:1)}
+ else if(m==="dos"||m==="ddos"){fScrub=def.scrub?.92:0;fFw=def.fw?(m==="dos"?1:.03):0;aNet=A*(1-fScrub)*(1-fFw)}
+ else if(m==="starve"){fFw=def.limit?.85:0;aNet=A*(1-fFw);w=.2;cpuW=.5;fake=1}
+ const D=CAP.D*(def.bdns?4:1);
+ const uD=(G+aDNS)/D,sD=Math.min(1,1/uD||1);
+ const gD=G*sD;
+ const lt=gD+aNet*w,uL=lt/CAP.L,sL=Math.min(1,1/uL||1);
+ const gL=gD*sL,aL=aNet*sL;
+ const cpu=gL+aL*cpuW,uP=cpu/CAP.C,sP=Math.min(1,1/uP||1);
+ const mem=gL*1+(fake?aL*12:0),uM=mem/CAP.M,sM=Math.min(1,1/uM||1);
+ const served=gL*sP*sM,succ=G?served/G:1;
+ const rho=Math.max(uD,uL,uP,uM);
+ const resp=rho<1?(.08+.12/(1-Math.min(rho,.97))):Math.min(12,1.5+(rho-1)*8);
+ const names=[["DNS server",uD],["Connection bandwidth",uL],["Server processor",uP],["Server memory",uM]].sort((x,y)=>y[1]-x[1]);
+ return{uD,uL,uP,uM,sD,sL,sP,sM,succ,resp,fScrub,fFw,neck:names[0],G}}
+
+// ---------- canvas ----------
+const cv=$("cv"),ctx=cv.getContext("2d"),diag=$("diag");let W=0,H=0,N={},bots=[];
+function layout(){const r=diag.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+ N={users:[...Array(5)].map((_,i)=>({x:W*.07,y:H*(.12+i*.085)})),att:{x:W*.07,y:H*.8},dns:{x:W*.33,y:H*.17},cloud:{x:W*.33,y:H*.55},fw:{x:W*.5,y:H*.55},p0:{x:W*.55,y:H*.55},p1:{x:W*.76,y:H*.55},srv:{x:W*.88,y:H*.55}};
+ bots=[];let s=7;for(let i=0;i<16;i++){s=s*16807%2147483647;const rx=(s%1000)/1000;s=s*16807%2147483647;const ry=(s%1000)/1000;bots.push({x:W*(.03+rx*.15),y:H*(.67+ry*.27)})}}
+const ro=new ResizeObserver(()=>{layout();drawCharts()});ro.observe(diag);
+
+let pk=[],acc={g:0,a:0};
+function pathFor(src,kind){
+ if(kind==="dnsatk")return[src,N.dns];
+ if(kind==="g")return[src,N.dns,N.cloud,N.fw,N.p0,N.p1,N.srv];
+ return[src,N.cloud,N.fw,N.p0,N.p1,N.srv]}
+function spawn(kind){
+ const src=kind==="g"?N.users[Math.random()*5|0]:(mode==="dos"?N.att:bots[Math.random()*bots.length|0]);
+ const path=pathFor(src,kind==="g"?"g":mode==="dns"?"dnsatk":"a").map(p=>({x:p.x+(Math.random()-.5)*10,y:p.y+(Math.random()-.5)*10}));
+ let drop=-1,why="";const r=Math.random;
+ if(kind==="g"){if(r()>M.sD){drop=1;why="dns"}else if(r()>M.sL){drop=4;why="link"}else if(r()>M.sP*M.sM){drop=6;why="srv"}}
+ else if(mode==="dns"){drop=1;why="end"}
+ else{if(r()<M.fScrub){drop=1;why="scrub"}else if(r()<M.fFw){drop=2;why="fw"}else if(r()>M.sL){drop=3;why="link"}else{drop=path.length-1;why="end"}}
+ const col=kind==="g"?COL.g:mode==="starve"?COL.f:COL.a;
+ pk.push({path,seg:0,t:0,drop,why,col,fall:0,dead:false,spd:(W*.28)*(.85+Math.random()*.3)})}
+function step(dt){
+ for(const p of pk){
+  if(p.fall){p.fall+=dt;p.y+=dt*90;p.x+=dt*14;if(p.fall>1.2)p.dead=true;continue}
+  const a=p.path[p.seg],b=p.path[p.seg+1];if(!b){p.dead=true;continue}
+  const len=Math.hypot(b.x-a.x,b.y-a.y)||1;p.t+=p.spd*dt/len;
+  if(p.t>=1){p.seg++;p.t=0;
+   if(p.seg===p.drop){if(p.why==="end"){p.dead=true}else{p.fall=.01;p.x=p.path[p.seg].x;p.y=p.path[p.seg].y;p.col=COL.grey}continue}
+   if(p.seg>=p.path.length-1){p.dead=true;continue}}
+  const A2=p.path[p.seg],B2=p.path[p.seg+1];p.x=A2.x+(B2.x-A2.x)*p.t;p.y=A2.y+(B2.y-A2.y)*p.t}
+ pk=pk.filter(p=>!p.dead);if(pk.length>900)pk.splice(0,pk.length-900)}
+
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function label(t,x,y,c,sz,al){ctx.font=`700 ${sz||15}px Inter,sans-serif`;ctx.fillStyle=c||COL.mute;ctx.textAlign=al||"center";ctx.fillText(t,x,y)}
+function uCol(u){return u>=1?COL.a:u>.75?"#f2a900":COL.g}
+function person(x,y,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y-8,7,0,7);ctx.fill();ctx.beginPath();ctx.arc(x,y+10,12,Math.PI,0);ctx.fill()}
+function laptop(x,y,c,s){s=s||1;ctx.fillStyle=c;rr(x-11*s,y-9*s,22*s,14*s,2);ctx.fill();ctx.fillRect(x-14*s,y+6*s,28*s,3*s)}
+function draw(){
+ if(!W)return;ctx.clearRect(0,0,W,H);
+ // links
+ ctx.lineWidth=2;ctx.strokeStyle=COL.line;ctx.setLineDash([5,6]);
+ const L=(a,b)=>{ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()};
+ N.users.forEach(u=>L(u,N.dns));L(N.dns,N.cloud);L(N.cloud,N.fw);L(N.fw,N.p0);L(N.p1,N.srv);
+ const att=MODES[mode].att;
+ if(att){if(mode==="dos")L(N.att,mode==="dns"?N.dns:N.cloud);else bots.forEach(b=>L(b,mode==="dns"?N.dns:N.cloud))}
+ ctx.setLineDash([]);
+ // users
+ N.users.forEach(u=>person(u.x,u.y,COL.g));label("Customers",N.users[0].x,N.users[0].y-24,COL.ink,15);
+ // attackers
+ if(att){if(mode==="dos"){laptop(N.att.x,N.att.y,COL.a,1.6);label("Attacker (one IP)",N.att.x+6,N.att.y+34,"#ff8a80",14)}
+  else{bots.forEach(b=>laptop(b.x,b.y,mode==="starve"?COL.f:COL.a,.8));label("Botnet",W*.1,H*.66,"#ff8a80",14)}}
+ // DNS
+ const dn=N.dns,uD=M.uD||0;ctx.fillStyle="#2a3138";ctx.strokeStyle=uCol(uD);ctx.lineWidth=3;rr(dn.x-30,dn.y-30,60,60,8);ctx.fill();ctx.stroke();
+ ctx.strokeStyle="#9fb0bf";ctx.lineWidth=3;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(dn.x-16,dn.y-16+i*10);ctx.lineTo(dn.x+(i===3?4:16),dn.y-16+i*10);ctx.stroke()}
+ label("DNS server",dn.x,dn.y+50,COL.ink);if(def.bdns&&mode==="dns")label("+ backup",dn.x,dn.y+68,COL.d,13);
+ // cloud
+ const c=N.cloud;ctx.fillStyle="#2a3138";[[-26,6,22],[0,-6,28],[26,6,22],[0,12,24]].forEach(([dx,dy,r])=>{ctx.beginPath();ctx.arc(c.x+dx,c.y+dy,r,0,7);ctx.fill()});
+ label("Internet",c.x,c.y+8,COL.ink,14);if(def.scrub&&mode==="ddos")label("Protection service filtering",c.x,c.y+60,COL.d,13);
+ // firewall
+ const f=N.fw;ctx.fillStyle="#7a2e22";rr(f.x-10,f.y-62,20,124,4);ctx.fill();ctx.strokeStyle="#c76450";ctx.lineWidth=1;
+ for(let y=f.y-62;y<f.y+62;y+=12){ctx.beginPath();ctx.moveTo(f.x-10,y);ctx.lineTo(f.x+10,y);ctx.stroke()}
+ label("Firewall",f.x,f.y-72,COL.ink,14);if((def.fw&&(mode==="dos"||mode==="ddos"))||(def.limit&&mode==="starve"))label("Rule on",f.x,f.y+82,COL.d,13);
+ // pipe
+ const p0=N.p0,p1=N.p1,uL=M.uL||0,pw=p1.x-p0.x;ctx.fillStyle="#2a3138";rr(p0.x,p0.y-20,pw,40,20);ctx.fill();
+ ctx.fillStyle=uCol(uL);ctx.globalAlpha=.55;rr(p0.x,p0.y-20,Math.max(8,pw*Math.min(1,uL)),40,20);ctx.fill();ctx.globalAlpha=1;
+ label("Connection bandwidth",(p0.x+p1.x)/2,p0.y-30,COL.ink,14);label(Math.min(999,Math.round(uL*100))+"%",(p0.x+p1.x)/2,p0.y+44,uCol(uL),15);
+ // server
+ const s=N.srv,bad=(M.uP>=1||M.uM>=1);ctx.fillStyle="#2a3138";ctx.strokeStyle=bad?COL.a:"#7d8a96";ctx.lineWidth=3;rr(s.x-34,s.y-56,68,112,8);ctx.fill();ctx.stroke();
+ for(let i=0;i<3;i++){ctx.fillStyle="#39424b";rr(s.x-24,s.y-44+i*34,48,22,4);ctx.fill();ctx.fillStyle=bad?COL.a:COL.g;ctx.beginPath();ctx.arc(s.x-14,s.y-33+i*34,4,0,7);ctx.fill()}
+ label("Web server",s.x,s.y+76,COL.ink);
+ // packets
+ for(const p of pk){ctx.globalAlpha=p.fall?Math.max(0,1-p.fall):1;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,4.5,0,7);ctx.fill()}
+ ctx.globalAlpha=1;
+ // legend
+ const lg=[[COL.g,"Customer request"],[mode==="starve"?COL.f:COL.a,mode==="starve"?"Fake login":"Attack request"],[COL.grey,"Dropped"]];
+ ctx.textAlign="left";lg.forEach((l,i)=>{const x=W-170,y=H-62+i*20;ctx.fillStyle=l[0];ctx.beginPath();ctx.arc(x,y-5,5,0,7);ctx.fill();ctx.font="600 13px Inter,sans-serif";ctx.fillStyle=COL.mute;ctx.fillText(l[1],x+12,y)})}
+
+// ---------- charts ----------
+function chart(id,key,max,fmt,col){
+ const el=$(id),box=el.parentElement,d=devicePixelRatio||1,w=box.clientWidth,h=box.clientHeight;if(!w)return;
+ el.width=w*d;el.height=h*d;const g=el.getContext("2d");g.setTransform(d,0,0,d,0,0);
+ const l=40,r=8,t=8,b=18,cw=w-l-r,chh=h-t-b;
+ g.font="12px Inter,sans-serif";g.fillStyle=COL.mute;g.strokeStyle=COL.line;g.lineWidth=1;g.textAlign="right";
+ [0,.5,1].forEach(f=>{const y=t+chh*(1-f);g.beginPath();g.moveTo(l,y);g.lineTo(w-r,y);g.stroke();g.fillText(fmt(max*f),l-6,y+4)});
+ g.textAlign="center";g.fillText("60s ago",l+20,h-3);g.fillText("now",w-r-12,h-3);
+ if(hist.length<2)return;g.strokeStyle=col;g.lineWidth=3;g.beginPath();
+ hist.forEach((p,i)=>{const x=l+cw*(i/(120-1))+cw*((120-hist.length)/(120-1)),y=t+chh*(1-Math.min(1,p[key]/max));i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}
+function drawCharts(){chart("c1","r",6,v=>v+"s","#f2a900");chart("c2","s",100,v=>v+"%","#2fbf71")}
+
+// ---------- UI ----------
+function setLamp(id,tid,txt,c){$(tid).textContent=txt;$(id).style.setProperty("--c",c)}
+function gauge(v,g,u){$(v).textContent=u>=1?"Overloaded":Math.round(u*100)+"%";$(v).classList.toggle("over",u>=1);const e=$(g);e.style.width=Math.min(100,u*100)+"%";e.style.background=uCol(u)}
+function panel(){
+ gauge("vD","gD",M.uD);gauge("vL","gL",M.uL);gauge("vP","gP",M.uP);gauge("vM","gM",M.uM);
+ const srvBad=M.uP>=1||M.uM>=1,srvBusy=Math.max(M.uP,M.uM)>.75;
+ setLamp("lS","tS",srvBad?"Overloaded":srvBusy?"Busy":mode==="dns"&&M.uP<.5?"Fine, but idle":"Fine",srvBad?"var(--bad)":srvBusy?"var(--warn)":"var(--good)");
+ const cv2=M.succ<.85?"Can't access":M.resp>1?"Slow":"Fast";setLamp("lC","tC",cv2,M.succ<.85?"var(--bad)":M.resp>1?"var(--warn)":"var(--good)");
+ $("bR").textContent=M.resp>=12?"Time-out":M.resp.toFixed(1)+"s";$("bS").textContent=Math.round(M.succ*100)+"%";
+ $("bL").textContent="£"+Math.round(lostRev).toLocaleString("en-GB");$("bW").textContent="£"+Math.round(labour).toLocaleString("en-GB");
+ $("neck").textContent=M.neck[1]>=1?"Bottleneck: "+M.neck[0]:M.neck[1]>.75?"Under strain: "+M.neck[0]:"";
+ const h=hist[hist.length-1];if(h){$("cR").textContent=h.r.toFixed(1)+"s";$("cS").textContent=Math.round(h.s)+"%"}}
+function explain(){const m=MODES[mode];
+ $("ex").innerHTML=`<h2>${m.t}</h2><p>${m.what}</p><div class="tags"><div><b>Symptoms</b>${m.sym}</div><div><b>Type of fault</b>${m.fault}</div><div><b>Reason</b>${m.reason}</div></div><div class="ask">Ask the class: ${m.ask}</div>`;
+ $("sl").style.visibility=m.att?"visible":"hidden";
+ document.querySelectorAll("[data-d]").forEach(b=>{const d=b.dataset.d,ok=(d==="fw"&&(mode==="dos"||mode==="ddos"))||(d==="scrub"&&mode==="ddos")||(d==="limit"&&mode==="starve")||(d==="bdns"&&mode==="dns");b.hidden=!ok;if(!ok){def[d]=false;b.setAttribute("aria-pressed","false")}});$("defs").classList.toggle("none",!["dos","ddos","starve","dns"].includes(mode))}
+function setMode(m){mode=m;document.querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));explain()}
+$("modes").onclick=e=>{const b=e.target.closest("[data-m]");if(b)setMode(b.dataset.m)};
+document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{def[b.dataset.d]=!def[b.dataset.d];b.setAttribute("aria-pressed",def[b.dataset.d])});
+const setI=v=>{inten=Math.max(0,Math.min(100,v))/100;$("inten").value=inten*100;$("intenV").textContent=Math.round(inten*100)+"%"};
+$("inten").oninput=e=>setI(+e.target.value);
+$("play").onclick=()=>{paused=!paused;$("play").textContent=paused?"Play":"Pause";$("play").setAttribute("aria-pressed",paused)};
+$("spd").onclick=()=>{speed=speed===1?2:speed===2?.5:1;$("spd").textContent=(speed===.5?"½":speed)+"×"};
+function reset(){simT=0;lostRev=0;labour=0;hist.length=0;pk=[];A=0;Gs=MODES[mode].G;Object.keys(def).forEach(k=>def[k]=false);document.querySelectorAll("[data-d]").forEach(b=>b.setAttribute("aria-pressed","false"));setMode("normal");drawCharts()}
+$("reset").onclick=reset;
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"&&e.key.startsWith("Arrow"))return;const k=e.key;
+ if(k>="1"&&k<="6")setMode(Object.keys(MODES)[+k-1]);else if(k===" "){e.preventDefault();$("play").click()}else if(k==="r"||k==="R")reset();
+ else if(k==="ArrowUp"||k==="ArrowRight")setI(inten*100+10);else if(k==="ArrowDown"||k==="ArrowLeft")setI(inten*100-10)});
+
+let last=performance.now();
+function loop(now){
+ const real=Math.min(.05,(now-last)/1000);last=now;
+ if(!paused){const dt=real*speed;simT+=dt;
+  const ta=targetAttack(),tg=MODES[mode].G;A+=(ta-A)*Math.min(1,dt/1.5);Gs+=(tg-Gs)*Math.min(1,dt/1.5);
+  M=model();
+  const failed=M.G*(1-M.succ);lostRev+=failed*1.25*dt;
+  if(M.succ<.9&&MODES[mode].att)labour+=2*dt;if(def.scrub)labour+=5*dt;if(def.bdns)labour+=100/60*dt;
+  acc.g+=Gs*.25*dt;while(acc.g>=1){acc.g--;spawn("g")}
+  const vr={dos:.08,ddos:.06,starve:.3,dns:.07}[mode]||0;acc.a+=Math.min(70,A*vr)*dt;while(acc.a>=1){acc.a--;spawn("a")}
+  step(dt);histT+=dt;if(histT>=.5){histT=0;hist.push({r:Math.min(6,M.resp),s:M.succ*100});if(hist.length>120)hist.shift();drawCharts()}
+  panel()}
+ draw();requestAnimationFrame(loop)}
+layout();M=model();explain();panel();drawCharts();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

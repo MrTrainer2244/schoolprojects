@@ -1,0 +1,417 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ASCII Theatre</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+/* Layout: a single CRT "screen" is the hero; tabs above it act as the channel selector, notes below explain the maths. Deliberately single dark theme (phosphor terminal). */
+:root{
+  --bg:#0c0b09; --panel:#14120e; --line:#2c2820; --ink:#e9e2d0; --dim:#9a917c;
+  --amber:#ffb23e; --glow:#ffb23e;
+  --f-display:"VT323", "IBM Plex Mono", ui-monospace, monospace;
+  --f-body:"IBM Plex Sans", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme:dark;
+}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:24px 48px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(44px,7vw,76px);line-height:.85;margin:0;color:var(--amber);
+  text-shadow:0 0 18px rgba(255,178,62,.45);letter-spacing:.02em;text-wrap:balance}
+h1 .cur{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.sub{color:var(--dim);margin:6px 0 0;max-width:52ch}
+.keys{font-family:var(--f-mono);font-size:12px;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px 14px}
+kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--ink);background:var(--panel)}
+
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{font-family:var(--f-display);font-size:22px;line-height:1;background:transparent;color:var(--dim);
+  border:1px solid var(--line);border-radius:4px;padding:7px 12px 6px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+nav button small{font-family:var(--f-mono);font-size:11px;opacity:.7}
+nav button:hover{color:var(--ink);border-color:var(--dim)}
+nav button[aria-selected="true"]{color:var(--bg);background:var(--glow);border-color:var(--glow)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+.stage{position:relative;height:clamp(320px,62vh,640px);background:#060605;border:1px solid var(--line);border-radius:10px;
+  overflow:hidden;box-shadow:inset 0 0 80px rgba(0,0,0,.9), 0 0 0 1px #000;padding:14px;cursor:crosshair;touch-action:none}
+.stage:fullscreen{height:100%;border-radius:0;border:0}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.22) 2px 3px),
+             radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%)}
+#screen,#probe{font-family:var(--f-mono);font-size:clamp(7px,1.25vw,14px);line-height:1.12;margin:0;white-space:pre}
+#screen{color:var(--glow);text-shadow:0 0 6px var(--glow), 0 0 1px var(--glow);user-select:none}
+#probe{position:absolute;visibility:hidden;left:0;top:0}
+.hud{position:absolute;left:14px;right:14px;bottom:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  font-family:var(--f-mono);font-size:11px;color:var(--ink);pointer-events:none;z-index:2;opacity:.85}
+.hud span{background:rgba(6,6,5,.75);padding:2px 6px;border-radius:3px;font-variant-numeric:tabular-nums}
+.ctrl{position:absolute;top:10px;right:12px;z-index:3;display:flex;gap:6px}
+.ctrl button{font-family:var(--f-mono);font-size:11px;background:rgba(6,6,5,.8);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:4px 8px;cursor:pointer}
+.ctrl button:hover{border-color:var(--dim)}
+
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;font-family:var(--f-mono);font-size:12px;color:var(--dim)}
+.bar label{display:flex;align-items:center;gap:8px}
+input[type=range]{accent-color:var(--amber);width:140px}
+#msg{font-family:var(--f-mono);font-size:13px;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:4px;padding:5px 8px;width:16ch;text-transform:uppercase}
+
+.notes{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+@media (max-width:760px){.notes{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;min-width:0}
+.card h2{font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1;margin:0 0 8px;color:var(--glow)}
+.card h3{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 8px;font-weight:600}
+.card p{margin:0 0 10px;max-width:68ch}
+.card ul{margin:0;padding-left:18px}
+.card li{margin-bottom:6px}
+code{font-family:var(--f-mono);font-size:.88em;color:var(--amber);background:#0b0a08;padding:1px 4px;border-radius:3px}
+@media (prefers-reduced-motion: reduce){h1 .cur{animation:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>ASCII THEATRE<span class="cur">_</span></h1>
+      <p class="sub">Six live programs that draw only with keyboard characters. Every frame is a plain block of text, rebuilt from scratch about 60 times a second.</p>
+    </div>
+    <div class="keys"><span><kbd>1</kbd>–<kbd>6</kbd> switch</span><span><kbd>Space</kbd> pause</span><span><kbd>R</kbd> reset</span><span><kbd>F</kbd> fullscreen</span></div>
+  </header>
+
+  <nav id="tabs" role="tablist" aria-label="Demos"></nav>
+
+  <div class="stage" id="stage">
+    <pre id="screen" aria-label="Animated ASCII art"></pre>
+    <pre id="probe" aria-hidden="true"></pre>
+    <div class="ctrl"><button id="pauseBtn" type="button">Pause</button><button id="fsBtn" type="button">Fullscreen</button></div>
+    <div class="hud"><span id="hudL"></span><span id="hudR"></span></div>
+  </div>
+
+  <div class="bar">
+    <label for="speed">Speed <input id="speed" type="range" min="0.25" max="3" step="0.05" value="1"> <span id="speedVal">1.00×</span></label>
+    <label for="msg" id="msgWrap" hidden>Your text <input id="msg" type="text" maxlength="14" value="COMPUTING"></label>
+    <span id="hint"></span>
+  </div>
+
+  <div class="notes">
+    <section class="card"><h3>How it works</h3><h2 id="infoTitle"></h2><div id="infoHow"></div></section>
+    <section class="card"><h3>Ask the class</h3><ul id="infoAsk"></ul></section>
+  </div>
+</div>
+
+<script>
+(() => {
+const screen = document.getElementById('screen'), probe = document.getElementById('probe'), stage = document.getElementById('stage');
+let W = 80, H = 30, cw = 8, ch = 14, speed = 1, paused = false, t = 0;
+const R = (a, b) => a + Math.random() * (b - a);
+const pick = s => s[(Math.random() * s.length) | 0];
+const grid = () => new Array(W * H).fill(' ');
+const join = b => { let s = ''; for (let y = 0; y < H; y++) s += b.slice(y * W, y * W + W).join('') + '\n'; return s; };
+
+/* ---------- 1. Spinning donut ---------- */
+const donut = {
+  name: 'Donut', color: '#ffb23e',
+  A: 1, B: 0, dragA: 0, dragB: 0,
+  hint: 'Drag on the screen to throw the donut around.',
+  init() {},
+  reset() { this.A = 1; this.B = 0; this.dragA = this.dragB = 0; },
+  drag(dx, dy) { this.dragB += dx * 0.004; this.dragA += dy * 0.004; },
+  frame(dt) {
+    this.A += (1.2 * dt) * speed + this.dragA; this.B += (0.6 * dt) * speed + this.dragB;
+    this.dragA *= 0.92; this.dragB *= 0.92;
+    const b = grid(), z = new Float32Array(W * H);
+    const cA = Math.cos(this.A), sA = Math.sin(this.A), cB = Math.cos(this.B), sB = Math.sin(this.B);
+    const eff = Math.min(W, H * 2), K2 = 5, K1 = eff * K2 * 3 / (8 * 3) * 0.95;
+    const step = Math.min(0.02, 1.6 / eff);
+    const lum = '.,-~:;=!*#$@';
+    for (let th = 0; th < 6.283; th += step * 3.5) {
+      const ct = Math.cos(th), st = Math.sin(th);
+      for (let ph = 0; ph < 6.283; ph += step) {
+        const cp = Math.cos(ph), sp = Math.sin(ph);
+        const cx = 2 + ct, cy = st;
+        const x = cx * (cB * cp + sA * sB * sp) - cy * cA * sB;
+        const y = cx * (sB * cp - sA * cB * sp) + cy * cA * cB;
+        const ooz = 1 / (K2 + cA * cx * sp + cy * sA);
+        const xp = (W / 2 + K1 * ooz * x) | 0, yp = (H / 2 - K1 * ooz * y * 0.5) | 0;
+        const L = cp * ct * sB - cA * ct * sp - sA * st + cB * (cA * st - ct * sA * sp);
+        if (xp < 0 || xp >= W || yp < 0 || yp >= H) continue;
+        const i = xp + yp * W;
+        if (ooz > z[i]) { z[i] = ooz; b[i] = lum[Math.max(0, Math.min(11, (L * 8) | 0))]; }
+      }
+    }
+    return join(b);
+  },
+  hud() { return 'torus · 2 rotation matrices · z-buffer'; },
+  how: `<p>The donut is a <strong>torus</strong>: a circle of radius 1 swept around a bigger circle of radius 2. Two nested loops visit thousands of points on its surface.</p>
+<p>Each point is spun by two <strong>rotation matrices</strong> (angles A and B), then <strong>projected</strong> onto the 2D screen by dividing by its depth: <code>x' = K·x / z</code>. Further away means smaller.</p>
+<p>Brightness is the <strong>dot product</strong> of the surface normal with a light direction, mapped onto the ramp <code>.,-~:;=!*#$@</code>. A <strong>z-buffer</strong> keeps only the nearest point in each cell, so the front hides the back.</p>`,
+  ask: ['Why do we divide by z for perspective, instead of multiplying?', 'What would happen without the z-buffer?', 'Characters are about twice as tall as they are wide. Where does the code correct for that?']
+};
+
+/* ---------- 2. Mandelbrot zoom ---------- */
+const mandel = {
+  name: 'Mandelbrot', color: '#8fd3ff',
+  cx: -0.743643887037151, cy: 0.13182590420533, scale: 3.6,
+  hint: 'Click anywhere on the edge of the shape to dive in there instead.',
+  init() {},
+  reset() { this.cx = -0.743643887037151; this.cy = 0.13182590420533; this.scale = 3.6; },
+  click(gx, gy) {
+    const px = this.scale / W;
+    this.cx += (gx - W / 2) * px; this.cy += (gy - H / 2) * px * 2;
+  },
+  frame(dt) {
+    this.scale *= Math.pow(0.6, dt * speed);
+    if (this.scale < 2e-12) this.reset();
+    const ramp = ' .:-=+*#%@';
+    const maxI = Math.min(900, 60 + Math.log2(3.6 / this.scale) * 22) | 0;
+    const px = this.scale / W, py = px * 2;
+    let s = '';
+    for (let y = 0; y < H; y++) {
+      const ci = this.cy + (y - H / 2) * py;
+      let row = '';
+      for (let x = 0; x < W; x++) {
+        const cr = this.cx + (x - W / 2) * px;
+        let zr = 0, zi = 0, i = 0;
+        while (i < maxI && zr * zr + zi * zi < 4) { const tmp = zr * zr - zi * zi + cr; zi = 2 * zr * zi + ci; zr = tmp; i++; }
+        row += i === maxI ? ' ' : ramp[1 + (i % 9)];
+      }
+      s += row + '\n';
+    }
+    this.lastI = maxI;
+    return s;
+  },
+  hud() { return `zoom ×${(3.6 / this.scale).toExponential(1)} · ${this.lastI || 0} iterations max`; },
+  how: `<p>For every character cell we take a complex number <code>c</code> and repeat one tiny rule: <code>z = z² + c</code>, starting from <code>z = 0</code>.</p>
+<p>If <code>z</code> stays small forever, <code>c</code> is inside the Mandelbrot set (drawn as blank space). If it escapes past 2, the number of steps it took picks the character. That count is what makes the bands.</p>
+<p>The zoom is endless because the edge is a <strong>fractal</strong>: more detail appears however close you look. It only stops at around ×10<sup>12</sup>, when 64-bit floating-point numbers run out of precision.</p>`,
+  ask: ['Why does the program need more iterations the deeper it zooms?', 'Roughly how many multiplications is one frame?', 'What exactly goes wrong when we hit the limits of floating point?']
+};
+
+/* ---------- 3. Fire ---------- */
+const fire = {
+  name: 'Fire', color: '#ff7a2f',
+  on: true, acc: 0, buf: null,
+  hint: 'Click to put the fire out, click again to relight it.',
+  init() { this.buf = new Uint8Array(W * H); this.light(); },
+  reset() { this.on = true; this.init(); },
+  light() { const v = this.on ? 36 : 0; for (let x = 0; x < W; x++) this.buf[(H - 1) * W + x] = v; },
+  click() { this.on = !this.on; this.light(); },
+  step() {
+    const b = this.buf;
+    for (let x = 0; x < W; x++) for (let y = 1; y < H; y++) {
+      const i = y * W + x, r = (Math.random() * 3.2) | 0;
+      const dst = i - W - r + 1;
+      if (dst >= 0 && dst < W * H) b[dst] = Math.max(0, b[i] - (r & 1) - (H < 40 ? (Math.random() < 0.15 ? 1 : 0) : 0));
+    }
+  },
+  frame(dt) {
+    this.acc += dt * speed;
+    while (this.acc > 1 / 40) { this.step(); this.acc -= 1 / 40; }
+    const ramp = ' .,:;i1tfLCG08@';
+    const b = this.buf; let s = '';
+    for (let y = 0; y < H; y++) { let row = ''; for (let x = 0; x < W; x++) row += ramp[Math.min(14, (b[y * W + x] / 36 * 14) | 0)]; s += row + '\n'; }
+    return s;
+  },
+  hud() { return this.on ? 'heat source: ON' : 'heat source: OFF'; },
+  how: `<p>This is the fire effect from the 1993 game <strong>DOOM</strong>, ported to text. The screen is a grid of heat values from 0 to 36. The bottom row is held at maximum heat.</p>
+<p>Every step, each cell copies its heat to the cell <strong>above</strong> it, nudged randomly left or right, and sometimes loses 1 unit. That is the whole algorithm: about five lines.</p>
+<p>Heat is then mapped to a ramp of characters from light to dense: <code>.,:;i1tfLCG08@</code>. Flickering flames emerge from randomness plus a simple rule.</p>`,
+  ask: ['Why does the fire lean and flicker instead of rising straight up?', 'How would you add wind blowing to the right?', 'What happens to the flames if heat never decreases?']
+};
+
+/* ---------- 4. Digital rain ---------- */
+const rain = {
+  name: 'Digital rain', color: '#5dff9c',
+  glyphs: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$#@%&*+=<>?/\\|',
+  hint: 'Click a column to drop a fresh stream there.',
+  init() {
+    this.ch = grid(); this.life = new Float32Array(W * H);
+    this.drops = Array.from({ length: W }, () => ({ y: R(-H * 1.5, H), v: R(8, 26) }));
+  },
+  reset() { this.init(); },
+  click(gx) { if (this.drops[gx]) this.drops[gx] = { y: 0, v: R(14, 30) }; },
+  frame(dt) {
+    dt *= speed;
+    const life = this.life, c = this.ch;
+    for (let i = 0; i < life.length; i++) {
+      if (life[i] > 0) { life[i] -= dt * 0.55; if (Math.random() < 0.02) c[i] = pick(this.glyphs); }
+    }
+    for (let x = 0; x < W; x++) {
+      const d = this.drops[x]; const y0 = Math.floor(d.y); d.y += d.v * dt; const y1 = Math.floor(d.y);
+      for (let y = Math.max(0, y0 + 1); y <= Math.min(H - 1, y1); y++) { const i = y * W + x; c[i] = pick(this.glyphs); life[i] = 1; }
+      if (d.y > H + 20) { d.y = R(-H, 0); d.v = R(8, 26); }
+    }
+    const out = new Array(W * H);
+    for (let i = 0; i < out.length; i++) out[i] = life[i] > 0.3 ? c[i] : life[i] > 0.12 ? ':' : life[i] > 0 ? '.' : ' ';
+    return join(out);
+  },
+  hud() { return `${W} independent falling streams`; },
+  how: `<p>Each column holds one invisible <strong>drop</strong> with its own position and speed. As it falls through a row it writes a random character there and sets that cell's <strong>life</strong> to 1.</p>
+<p>Every frame all life values shrink. A cell shows its character while life is high, a <code>:</code> then a <code>.</code> as it fades, then nothing. That trailing fade is the "tail".</p>
+<p>A few cells randomly swap glyphs to give the shimmer. This is a tiny <strong>particle system</strong>, the same idea used for smoke, sparks and snow in games.</p>`,
+  ask: ['Why does giving each column a different speed make it look natural?', 'Which line of code would you change to make longer tails?', 'How many objects is the program tracking right now?']
+};
+
+/* ---------- 5. Game of Life ---------- */
+const life = {
+  name: 'Game of Life', color: '#efe6cc',
+  acc: 0, gen: 0,
+  hint: 'Click to drop a glider. Press R for a new random world.',
+  init() { this.cells = new Uint8Array(W * H); this.age = new Uint8Array(W * H); this.gen = 0;
+    for (let i = 0; i < this.cells.length; i++) this.cells[i] = Math.random() < 0.28 ? 1 : 0; },
+  reset() { this.init(); },
+  click(gx, gy) {
+    const g = [[1,0],[2,1],[0,2],[1,2],[2,2]];
+    for (const [dx, dy] of g) this.cells[((gy + dy + H) % H) * W + ((gx + dx + W) % W)] = 1;
+  },
+  step() {
+    const c = this.cells, n = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      let k = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) k += c[((y + dy + H) % H) * W + ((x + dx + W) % W)];
+      const i = y * W + x; n[i] = (k === 3 || (k === 2 && c[i])) ? 1 : 0;
+      this.age[i] = n[i] ? 4 : Math.max(0, this.age[i] - 1);
+    }
+    this.cells = n; this.gen++;
+  },
+  frame(dt) {
+    this.acc += dt * speed;
+    while (this.acc > 0.09) { this.step(); this.acc -= 0.09; }
+    const out = new Array(W * H), trail = ' .:+';
+    for (let i = 0; i < out.length; i++) out[i] = this.cells[i] ? '@' : trail[Math.min(3, this.age[i])];
+    return join(out);
+  },
+  hud() { let a = 0; for (const v of this.cells) a += v; return `generation ${this.gen} · ${a} alive`; },
+  how: `<p>John Conway's <strong>Game of Life</strong> (1970) is a grid of cells that are alive (<code>@</code>) or dead. Each generation, every cell counts its 8 neighbours:</p>
+<p>A live cell with 2 or 3 neighbours survives. A dead cell with exactly 3 comes alive. Everything else dies. Faint dots show cells that died recently.</p>
+<p>From those three rules you get moving <strong>gliders</strong>, blinkers and stable blocks. Life is <strong>Turing complete</strong>: in principle you can build a working computer out of it.</p>`,
+  ask: ['Why must we compute the whole next grid before replacing the old one?', 'The edges wrap around. What shape is this world, really?', 'Can you predict what a 2×2 block of live cells will do?']
+};
+
+/* ---------- 6. Your text ---------- */
+const text = {
+  name: 'Your text', color: '#ffb23e',
+  hint: 'Type a name or message in the box. Click to make it glitch.',
+  glitch: 0,
+  init() { this.render(); },
+  reset() { this.glitch = 0; },
+  click() { this.glitch = 1; },
+  render() {
+    const msg = (document.getElementById('msg').value || ' ').toUpperCase();
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H * 2;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    let fs = H * 2 * 0.62;
+    g.font = `900 ${fs}px "Arial Black", Impact, sans-serif`;
+    const w = g.measureText(msg).width; if (w > W * 0.9) fs *= (W * 0.9) / w;
+    g.font = `900 ${fs}px "Arial Black", Impact, sans-serif`;
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(msg, W / 2, H);
+    this.px = g.getImageData(0, 0, W, H * 2).data;
+  },
+  frame(dt) {
+    t; this.glitch = Math.max(0, this.glitch - dt * 1.5);
+    const ramp = ' .:-=+*#%@', out = new Array(W * H), p = this.px;
+    for (let y = 0; y < H; y++) {
+      const shift = Math.round(Math.sin(y * 0.22 + t * 3) * 3 + (this.glitch > 0 ? R(-6, 6) * this.glitch : 0));
+      for (let x = 0; x < W; x++) {
+        const sx = x - shift; let a = 0;
+        if (sx >= 0 && sx < W) a = (p[((y * 2) * W + sx) * 4 + 3] + p[((y * 2 + 1) * W + sx) * 4 + 3]) / 510;
+        const shade = a > 0 ? a * (0.75 + 0.25 * Math.sin(x * 0.3 - t * 4)) : 0;
+        let chr = ramp[Math.min(9, Math.round(shade * 9))];
+        if (a > 0.5 && Math.random() < 0.004 + this.glitch * 0.2) chr = pick('01#$%&');
+        if (a === 0 && ((x * 7 + y * 13 + ((t * 2) | 0)) % 97 === 0)) chr = '.';
+        out[y * W + x] = chr;
+      }
+    }
+    return join(out);
+  },
+  hud() { return 'canvas → pixels → characters'; },
+  how: `<p>The browser first draws your text as a normal image on a hidden canvas exactly as wide as the screen has columns, so <strong>one pixel becomes one character</strong>.</p>
+<p>The program reads each pixel's brightness and picks a character with the same "ink density" from <code>.:-=+*#%@</code>. This is how every image-to-ASCII converter works.</p>
+<p>The wave is just a sideways shift on each row using <code>sin(row + time)</code>, and the glitch adds random offsets that fade away.</p>`,
+  ask: ['Why does <code>@</code> look darker than <code>.</code>? Could you rank all 95 printable characters by ink?', 'Why are two canvas pixel rows averaged into each text row?', 'How would you turn a webcam feed into ASCII using the same idea?']
+};
+
+const demos = [donut, mandel, fire, rain, life, text];
+let cur = donut;
+
+/* ---------- UI ---------- */
+const tabs = document.getElementById('tabs');
+demos.forEach((d, i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.role = 'tab'; b.id = 'tab' + i;
+  b.innerHTML = `<small>${i + 1}</small>${d.name}`; b.onclick = () => select(i); tabs.appendChild(b);
+});
+function select(i) {
+  cur = demos[i];
+  [...tabs.children].forEach((b, j) => b.setAttribute('aria-selected', j === i));
+  document.documentElement.style.setProperty('--glow', cur.color);
+  document.getElementById('infoTitle').textContent = cur.name;
+  document.getElementById('infoHow').innerHTML = cur.how;
+  document.getElementById('infoAsk').innerHTML = cur.ask.map(q => `<li>${q}</li>`).join('');
+  document.getElementById('hint').textContent = cur.hint;
+  document.getElementById('msgWrap').hidden = cur !== text;
+  cur.init();
+  if (paused) screen.textContent = cur.frame(0);
+}
+function measure() {
+  probe.textContent = 'MMMMMMMMMM\nM';
+  const r = probe.getBoundingClientRect(); cw = r.width / 10; ch = r.height / 2;
+  const cs = getComputedStyle(stage);
+  const iw = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const ih = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const nW = Math.max(20, Math.floor(iw / cw)), nH = Math.max(10, Math.floor(ih / ch));
+  if (nW !== W || nH !== H) { W = nW; H = nH; demos.forEach(d => d.init()); }
+}
+function cell(e) {
+  const r = screen.getBoundingClientRect();
+  return [Math.floor((e.clientX - r.left) / cw), Math.floor((e.clientY - r.top) / ch)];
+}
+let down = null, moved = 0;
+stage.addEventListener('pointerdown', e => { if (e.target.closest('.ctrl')) return; down = [e.clientX, e.clientY]; moved = 0; });
+window.addEventListener('pointermove', e => {
+  if (!down) return; const dx = e.clientX - down[0], dy = e.clientY - down[1]; moved += Math.abs(dx) + Math.abs(dy);
+  if (cur.drag) cur.drag(dx, dy); down = [e.clientX, e.clientY];
+});
+window.addEventListener('pointerup', e => {
+  if (down && moved < 6 && cur.click) { const [x, y] = cell(e); if (x >= 0 && x < W && y >= 0 && y < H) cur.click(x, y); }
+  down = null;
+});
+const pauseBtn = document.getElementById('pauseBtn');
+function setPaused(p) { paused = p; pauseBtn.textContent = p ? 'Play' : 'Pause'; }
+pauseBtn.onclick = () => setPaused(!paused);
+function fullscreen() { try { if (document.fullscreenElement) document.exitFullscreen(); else stage.requestFullscreen?.().catch(() => {}); } catch (e) {} }
+document.getElementById('fsBtn').onclick = fullscreen;
+const sp = document.getElementById('speed');
+sp.oninput = () => { speed = +sp.value; document.getElementById('speedVal').textContent = speed.toFixed(2) + '×'; };
+document.getElementById('msg').addEventListener('input', () => text.render());
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key >= '1' && e.key <= '6') select(+e.key - 1);
+  else if (e.key === ' ') { e.preventDefault(); setPaused(!paused); }
+  else if (e.key === 'r' || e.key === 'R') cur.reset();
+  else if (e.key === 'f' || e.key === 'F') fullscreen();
+});
+new ResizeObserver(() => { measure(); text.render(); }).observe(stage);
+
+/* ---------- Main loop ---------- */
+let last = performance.now(), fps = 60, fpsAcc = 0, fpsN = 0;
+const hudL = document.getElementById('hudL'), hudR = document.getElementById('hudR');
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!paused) { t += dt * speed; screen.textContent = cur.frame(dt); }
+  fpsAcc += dt; fpsN++;
+  if (fpsAcc > 0.5) { fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
+  hudL.textContent = cur.hud();
+  hudR.textContent = `${W}×${H} = ${(W * H).toLocaleString()} chars · ${paused ? 'paused' : fps + ' fps'}`;
+  requestAnimationFrame(loop);
+}
+measure();
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true);
+select(0);
+screen.textContent = cur.frame(0.016);
+(document.fonts?.ready || Promise.resolve()).then(() => { measure(); text.render(); });
+requestAnimationFrame(loop);
+})();
+</script>
+
+</body></html>

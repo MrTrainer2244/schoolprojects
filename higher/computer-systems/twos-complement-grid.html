@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Two's Complement Working Grid</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: white;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 3em;
+            margin-bottom: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        th {
+            border: 4px solid black;
+            font-size: 2.5em;
+            padding: 15px;
+            background-color: #d9edf7;
+        }
+
+        td {
+            border: 4px solid black;
+            height: 120px;
+            text-align: center;
+            vertical-align: middle;
+            font-size: 4em;
+        }
+
+        .label {
+            background-color: #f2f2f2;
+            font-size: 1.5em;
+            font-weight: bold;
+            width: 240px;
+            text-align: left;
+            padding-left: 15px;
+        }
+
+        .invert {
+            background-color: #fff3cd;
+        }
+
+        .addone {
+            background-color: #d4edda;
+        }
+
+        .final {
+            background-color: #f8d7da;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>8-Bit Two's Complement Conversion</h1>
+
+    <table>
+        <tr>
+            <th></th>
+            <th>128</th>
+            <th>64</th>
+            <th>32</th>
+            <th>16</th>
+            <th>8</th>
+            <th>4</th>
+            <th>2</th>
+            <th>1</th>
+        </tr>
+
+        <tr>
+            <td class="label">Original Binary</td>
+            <td></td><td></td><td></td><td></td>
+            <td></td><td></td><td></td><td></td>
+        </tr>
+
+        <tr class="invert">
+            <td class="label">Invert Bits (0 ↔ 1)</td>
+            <td></td><td></td><td></td><td></td>
+            <td></td><td></td><td></td><td></td>
+        </tr>
+
+        <tr class="addone">
+            <td class="label">Add 1</td>
+            <td></td><td></td><td></td><td></td>
+            <td></td><td></td><td></td><td></td>
+        </tr>
+
+        <tr class="final">
+            <td class="label">Final number</td>
+            <td></td><td></td><td></td><td></td>
+            <td></td><td></td><td></td><td></td>
+        </tr>
+
+    </table>
+
+</body>
+</html>

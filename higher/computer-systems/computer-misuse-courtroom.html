@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer Misuse Courtroom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a lively whole-class mock trial, projected on the board
+   IDEA a courtroom bench: oak panelling, green leather, case files on paper, a wax seal for the verdict
+   PICTURE the scales of justice, tilting live as the judge awards points to each side
+   COLOUR oak brown ground, paper case card, prosecution red, defence blue, green leather bench
+   TYPE Libre Baskerville for titles and the verdict, Source Sans 3 for everything read at a distance
+   LAYOUT laptop: case file left, scales and scores right, trial stages and judge's bench across the bottom; phone: stacked */
+:root{color-scheme:dark;--bg:#24170e;--wood:#3a2618;--wood2:#4a3120;--leather:#1d4f3c;--paper:#f5eddc;--pink:#2a1d12;--ink:#f7f0e4;--mute:#d6c6ad;--pro:#c43b30;--def:#2f6fae;--seal:#a8201a;--line:#5e432c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid transparent;min-height:44px;padding:8px 16px;font-weight:700}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.app{min-height:100%;display:grid;grid-template-rows:auto 1fr auto;gap:10px;padding:10px max(1.6vw,16px)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+h1{font:700 clamp(22px,2vw,28px)/1.05 "Libre Baskerville",serif;margin:0;letter-spacing:-.01em;margin-right:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+header button{min-height:40px;padding:6px 12px}
+.tab{background:var(--wood);color:var(--ink);border-color:var(--line)}
+.tab[aria-pressed=true]{background:var(--paper);color:var(--pink);border-color:var(--paper)}
+.tool{background:var(--leather);color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+.file{background:var(--paper);color:var(--pink);border-radius:6px 16px 16px 16px;padding:clamp(14px,1.8vw,24px);position:relative;box-shadow:0 6px 0 #c9b893;display:flex;flex-direction:column;gap:10px}
+.file .lab{font-weight:700;color:#7a5a36;font-size:15px}
+.file h2{font:700 clamp(24px,2.6vw,36px)/1.08 "Libre Baskerville",serif;margin:0}
+.facts{font-size:clamp(18px,1.6vw,22px);line-height:1.4;margin:0}
+.charge{font-size:16px;background:#ebdfc6;border-radius:10px;padding:10px 14px;margin:0}
+.exhibit{margin-top:auto;border:2px dashed #b49a72;border-radius:12px;padding:12px 14px;display:flex;gap:14px;align-items:flex-start;background:#efe4cc}
+.exhibit.open{border-style:solid;border-color:var(--seal);background:#fff6e6}
+.sealbtn{flex:none;width:64px;height:64px;min-height:0;border-radius:50%;background:var(--seal);color:#fff;border:0;padding:0;font:700 13px/1.1 "Source Sans 3",sans-serif;box-shadow:inset 0 -4px 0 #6e130f}
+.exhibit p{margin:0;font-size:clamp(17px,1.5vw,21px)}
+.exhibit b{display:block;font-size:15px;color:#7a1d16}
+.side{display:grid;grid-template-rows:minmax(110px,1fr) auto auto;gap:10px;background:var(--wood);border-radius:16px;padding:14px;border:2px solid var(--line)}
+.fig{position:relative;min-height:110px;height:100%}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.team{border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px}
+.team.p{background:var(--pro)}.team.d{background:var(--def)}
+.team .nm{font-weight:700;font-size:18px}
+.team .where{font-size:14px;opacity:.9;grid-column:1}
+.team .sc{grid-row:1/3;grid-column:2;font:700 clamp(40px,4.5vw,60px)/1 "Libre Baskerville",serif;font-variant-numeric:tabular-nums}
+.team .btns{grid-column:1/3;display:flex;gap:6px}
+.team .btns button{flex:1;background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.45)}
+.key{font-size:14px;color:var(--mute);margin:0}
+.bench{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;background:var(--leather);border-radius:16px;padding:12px 14px}
+.stages{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.st{background:rgba(0,0,0,.25);color:#e8f1ec;font-weight:600;font-size:13px;padding:4px 9px;min-height:32px;border-color:transparent}
+.st.done{opacity:.55}
+.st.now{background:#fff;color:var(--leather)}
+.clock{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.time{font:700 clamp(42px,4.6vw,66px)/1 "Libre Baskerville",serif;font-variant-numeric:tabular-nums;min-width:3.3ch}
+.time.out{color:#ffd1cc;animation:pulse 1s 3}
+.now-who{font-weight:700;font-size:20px}
+.tip{margin:2px 0 0;font-size:17px;color:#e2efe8;max-width:52ch}
+.cbtns{display:flex;flex-wrap:wrap;gap:8px}
+.cbtns button{background:#fff;color:var(--leather)}
+.cbtns .ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.judge h3{margin:0 0 8px;font:700 20px/1.1 "Libre Baskerville",serif}
+.ver{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.ver button{background:rgba(0,0,0,.25);color:#fff;border-color:rgba(255,255,255,.35);font-size:15px;padding:4px 8px;min-height:40px}
+.ver button[aria-pressed=true]{background:#fff;color:var(--seal);border-color:#fff}
+.deliver{width:100%;background:var(--seal);color:#fff;box-shadow:inset 0 -4px 0 #6e130f}
+.brief{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.brief section{border-radius:16px;padding:18px}
+.brief h2{font:700 clamp(24px,2.2vw,32px)/1.1 "Libre Baskerville",serif;margin:0 0 10px}
+.brief ul,.brief ol{margin:0;padding-left:1.2em;font-size:clamp(18px,1.7vw,23px)}
+.brief li{margin-bottom:8px}
+.b-law{background:var(--paper);color:var(--pink)}
+.b-pro{background:var(--pro)}.b-def{background:var(--def)}
+body.briefing main,body.briefing .bench{display:none}
+body.briefing .brief{display:grid}
+.ov{position:fixed;inset:0;background:rgba(20,12,6,.88);display:none;place-items:center;padding:16px;z-index:5}
+.ov.show{display:grid}
+.ruling{background:var(--paper);color:var(--pink);border-radius:18px;max-width:900px;width:100%;max-height:92%;overflow:auto;padding:clamp(18px,3vw,36px);position:relative}
+.stamp{display:inline-block;border:5px solid var(--seal);color:var(--seal);border-radius:12px;padding:6px 18px;font:700 clamp(30px,4.5vw,56px)/1.1 "Libre Baskerville",serif;transform:rotate(-4deg);margin-bottom:6px}
+.ruling .sub{font-size:20px;font-weight:700;margin:4px 0 16px}
+.ruling h4{margin:14px 0 4px;font-size:18px;color:#7a1d16}
+.ruling p{margin:0;font-size:clamp(17px,1.6vw,21px)}
+.ruling .close{position:absolute;top:12px;right:12px;background:var(--pink);color:#fff}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes thud{from{transform:scale(1.8) rotate(-4deg);opacity:0}to{transform:scale(1) rotate(-4deg);opacity:1}}
+.ov.show .stamp{animation:thud .35s ease-out}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:900px){main,.bench{grid-template-columns:minmax(0,1fr)}.brief{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.teams{grid-template-columns:minmax(0,1fr)}h1{width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>The Computer Misuse Court</h1>
+    <div class="tabs" id="cases" role="group" aria-label="Choose a case"></div>
+    <div class="tabs">
+      <button class="tab" id="briefBtn" aria-pressed="false">Briefing cards</button>
+      <button class="tool" id="gavelBtn" title="Order in court">Gavel</button>
+      <button class="tool" id="swapBtn">Swap sides</button>
+      <button class="tool" id="fsBtn">Full screen</button>
+      <button class="tool" id="resetBtn">Reset court</button>
+    </div>
+  </header>
+
+  <main>
+    <article class="file" id="file"></article>
+    <aside class="side">
+      <div class="fig" id="scaleBox" aria-label="Scales of justice showing which side is ahead">
+        <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid meet" id="scale">
+          
+          <path d="M140 214h120l-14-16h-92z" fill="#6b4a2c"/>
+          <rect x="194" y="40" width="12" height="160" rx="4" fill="#8a6440"/>
+          <circle cx="200" cy="36" r="10" fill="#b48a5a"/>
+          <g id="beam">
+            <rect x="60" y="30" width="280" height="10" rx="5" fill="#b48a5a"/>
+            <g id="panL"><path d="M80 40 50 110M80 40l30 70" stroke="#d6c6ad" stroke-width="2"/><path d="M38 110h84a42 22 0 0 1-84 0z" fill="#c43b30"/></g>
+            <g id="panR"><path d="M320 40l-30 70M320 40l30 70" stroke="#d6c6ad" stroke-width="2"/><path d="M278 110h84a42 22 0 0 1-84 0z" fill="#2f6fae"/></g>
+          </g>
+        </svg>
+      </div>
+      <div class="teams">
+        <div class="team p"><span class="nm">Prosecution</span><span class="where" id="whereP"></span><span class="sc" id="scP">0</span>
+          <div class="btns"><button data-pt="p" data-v="1" aria-label="Add a point for the prosecution">+1 point</button><button data-pt="p" data-v="-1" aria-label="Take a point from the prosecution">Undo</button></div></div>
+        <div class="team d"><span class="nm">Defence</span><span class="where" id="whereD"></span><span class="sc" id="scD">0</span>
+          <div class="btns"><button data-pt="d" data-v="1" aria-label="Add a point for the defence">+1 point</button><button data-pt="d" data-v="-1" aria-label="Take a point from the defence">Undo</button></div></div>
+      </div>
+      <p class="key">Award a point for naming an offence correctly, using a fact from the case, or answering the other side's argument.</p>
+    </aside>
+  </main>
+
+  <section class="brief" aria-label="Briefing cards">
+    <section class="b-law">
+      <h2>The law</h2>
+      <ol>
+        <li>Unauthorised access to computer material</li>
+        <li>Unauthorised access with intent to commit a further offence</li>
+        <li>Unauthorised modification of programs or data on a computer</li>
+      </ol>
+      <h2 style="margin-top:16px">Ask yourselves</h2>
+      <ul><li>Did they have permission to get in?</li><li>Did they get in so they could commit another crime?</li><li>Did they change, delete or take anything?</li></ul>
+    </section>
+    <section class="b-pro">
+      <h2>Prosecution</h2>
+      <ul>
+        <li>"The accused committed [offence] because…"</li>
+        <li>"They did not have permission to… The facts show…"</li>
+        <li>"Getting in was a step towards another crime:…"</li>
+        <li>"Good intentions do not make it legal, because…"</li>
+      </ul>
+    </section>
+    <section class="b-def">
+      <h2>Defence</h2>
+      <ul>
+        <li>"My client had permission because…"</li>
+        <li>"My client did not change or take anything, so…"</li>
+        <li>"This was not a step towards another crime because…"</li>
+        <li>"Even if it was an offence, it is the least serious one because…"</li>
+      </ul>
+    </section>
+  </section>
+
+  <section class="bench" aria-label="Trial stages and judge's bench">
+    <div>
+      <div class="stages" id="stages"></div>
+      <div class="clock">
+        <div class="time" id="time" aria-live="polite">3:00</div>
+        <div><div class="now-who" id="who"></div><p class="tip" id="tip"></p></div>
+      </div>
+      <div class="cbtns" style="margin-top:8px">
+        <button id="go">Start</button>
+        <button class="ghost" id="reset">Reset timer</button>
+        <button class="ghost" id="prev">Back</button>
+        <button id="next">Next stage</button>
+      </div>
+    </div>
+    <div class="judge">
+      <h3>Judge's verdict</h3>
+      <div class="ver" id="ver">
+        <button data-o="1" aria-pressed="false">Offence 1</button>
+        <button data-o="2" aria-pressed="false">Offence 2</button>
+        <button data-o="3" aria-pressed="false">Offence 3</button>
+        <button data-o="0" aria-pressed="false">Not guilty</button>
+      </div>
+      <button class="deliver" id="deliver">Deliver verdict</button>
+    </div>
+  </section>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="The verdict">
+  <div class="ruling" id="ruling"></div>
+</div>
+
+<script>
+{
+const CASES=[
+ {id:"A",title:"The helpful hacker",facts:"Hana finds a weakness in an online shop's website. Without asking, she uses it to get into the shop's system, then emails the company to warn them. She takes nothing.",
+  ex:"Hana's email ends: \"I can tell you exactly how I got in, for a fee of £500.\"",
+  before:"Offence 1. Hana got into the system without permission, and good intentions are not a defence. Real security researchers get written permission before they test a system.",
+  after:"Asking for money suggests she got in to make money from it. If she planned that before getting in, it points to offence 2: demanding money like this could be blackmail, which is a further offence.",
+  lesson:"Permission comes first. Why you got in does not make getting in legal."},
+ {id:"B",title:"The sticky note",facts:"Liam sees a teacher's password on a sticky note. He logs in \"just to check it works\", then tells the IT technician that the password is unsafe.",
+  ex:"The teacher says that, that morning, she had asked Liam to log in on her laptop to set up the projector for her, using the password on the note.",
+  before:"Offence 1. Checking that a password works is still getting in without permission. The right thing was to report the sticky note without logging in.",
+  after:"If the teacher gave Liam permission to log in, that access was authorised, so it is not an offence. But the permission covers only what she asked: setting up the projector.",
+  lesson:"The key question is always: did they have permission for this?"},
+ {id:"C",title:"The old password",facts:"Mia leaves her job at a gym. Her login still works, so she downloads the customer list to use at her new job at a rival gym.",
+  ex:"On her last day, her manager said: \"Keep your login for a week so you can finish handing over the staff rotas.\"",
+  before:"Offence 1: her permission to use the system ended when she left. Taking the data to use for a rival could make it offence 2 if it was a step towards another crime.",
+  after:"She was allowed in, but only to hand over the rotas. Downloading the customer list goes beyond what she was allowed to do, so it can still be unauthorised access to that data.",
+  lesson:"Permission has limits. Being allowed in for one job does not let you take everything."},
+ {id:"D",title:"The shared account",facts:"Two sisters share a games console. One logs into the other's account, with the password she was given months ago, and spends her in-game currency.",
+  ex:"When she shared the password, her sister said: \"You can play on my account, but don't spend my coins.\"",
+  before:"Hard to call. She was given the password, which can count as permission. If nothing was said about spending, it is not clear that anything was unauthorised.",
+  after:"Logging in to play was allowed, but spending the coins changed the account's data after she was told not to. That looks like offence 3. In real life the police would be very unlikely to treat a family argument as a crime, but the principle still applies.",
+  lesson:"Permission to do one thing is not permission to do everything."}
+];
+const STAGES=[
+ {n:"Prepare",t:180,who:"Both sides prepare",tip:"Read the case file. Use the briefing cards. Agree your argument and choose a speaker."},
+ {n:"Prosecution opens",t:60,who:"Prosecution speaks",tip:"Name the offence or offences, and use facts from the case."},
+ {n:"Defence opens",t:60,who:"Defence speaks",tip:"Argue there was permission, or that it is the least serious offence."},
+ {n:"New evidence",t:60,who:"Exhibit 2 is opened",tip:"Break the seal on the case file. Both sides have one minute to rethink.",reveal:true},
+ {n:"Prosecution replies",t:30,who:"Prosecution replies",tip:"Use the new evidence. Answer the defence's best point."},
+ {n:"Defence replies",t:30,who:"Defence replies",tip:"Use the new evidence. Answer the prosecution's best point."},
+ {n:"Judge's question",t:0,who:"The judge asks",tip:"Ask each side one question. Award a point for a strong answer."},
+ {n:"Verdict",t:0,who:"The judge decides",tip:"Choose the offences, or not guilty, then deliver the verdict."}
+];
+const fresh=()=>({stage:0,p:0,d:0,open:false,ver:[]});
+let st={cur:0,swap:false,c:CASES.map(fresh)};
+try{const s=JSON.parse(localStorage.getItem("cmcourt")||"null");if(s&&s.c&&s.c.length===4)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem("cmcourt",JSON.stringify(st))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>st);
+const $=id=>document.getElementById(id);
+let left=STAGES[st.c[st.cur].stage].t,tick=null,ac=null;
+
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();return ac}catch(e){return null}}
+function knock(){const a=audio();if(!a)return;[0,.18].forEach(dt=>{const o=a.createOscillator(),g=a.createGain();o.type="triangle";o.frequency.setValueAtTime(180,a.currentTime+dt);o.frequency.exponentialRampToValueAtTime(60,a.currentTime+dt+.12);g.gain.setValueAtTime(.9,a.currentTime+dt);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dt+.15);o.connect(g).connect(a.destination);o.start(a.currentTime+dt);o.stop(a.currentTime+dt+.16)})}
+function chime(){const a=audio();if(!a)return;[660,880,660].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.22;o.frequency.value=f;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.5)})}
+
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function renderCases(){$("cases").innerHTML=CASES.map((c,i)=>`<button class="tab" data-case="${i}" aria-pressed="${i===st.cur&&!document.body.classList.contains("briefing")}">Case ${c.id}</button>`).join("")}
+function renderFile(){const c=CASES[st.cur],s=st.c[st.cur];
+ $("file").innerHTML=`<span class="lab">Case file ${c.id}</span><h2>${c.title}</h2><p class="facts">${c.facts}</p>
+ <p class="charge"><strong>The question for the court:</strong> was an offence committed under the Computer Misuse Act 1990, and if so, which one?</p>
+ <div class="exhibit ${s.open?"open":""}">${s.open?`<div><b>Exhibit 2: new evidence</b><p>${c.ex}</p></div>`:`<button class="sealbtn" id="seal" aria-label="Break the seal and reveal Exhibit 2">Break<br>seal</button><div><b>Exhibit 2: sealed</b><p>New evidence. Opened during the trial.</p></div>`}</div>`;
+ const b=$("seal");if(b)b.onclick=()=>{s.open=true;knock();renderFile();save()}}
+function renderScale(){const s=st.c[st.cur];$("scP").textContent=s.p;$("scD").textContent=s.d;
+ const ang=Math.max(-14,Math.min(14,(s.d-s.p)*3.5));
+ $("beam").setAttribute("transform",`rotate(${ang} 200 35)`);
+ $("panL").setAttribute("transform",`rotate(${-ang} 80 40)`);$("panR").setAttribute("transform",`rotate(${-ang} 320 40)`);
+ $("whereP").textContent=st.swap?"Right half of the room":"Left half of the room";$("whereD").textContent=st.swap?"Left half of the room":"Right half of the room"}
+function renderStage(){const s=st.c[st.cur],g=STAGES[s.stage];
+ $("stages").innerHTML=STAGES.map((x,i)=>`<button class="st ${i<s.stage?"done":""} ${i===s.stage?"now":""}" data-stage="${i}">${x.n}</button>`).join("");
+ $("who").textContent=g.who;$("tip").textContent=g.tip;
+ $("time").textContent=g.t?fmt(left):"No timer";$("time").classList.remove("out");
+ $("go").textContent=tick?"Pause":"Start";$("go").disabled=!g.t;$("reset").disabled=!g.t;
+ $("prev").disabled=s.stage===0;$("next").disabled=s.stage===STAGES.length-1}
+function renderVer(){const v=st.c[st.cur].ver;document.querySelectorAll("#ver button").forEach(b=>b.setAttribute("aria-pressed",v.includes(+b.dataset.o)))}
+function all(){renderCases();renderFile();renderScale();renderStage();renderVer();save()}
+
+function stop(){clearInterval(tick);tick=null}
+function setStage(i){stop();const s=st.c[st.cur];s.stage=i;left=STAGES[i].t;if(STAGES[i].reveal&&!s.open){s.open=true;knock();renderFile()}renderStage();save()}
+$("go").onclick=()=>{audio();if(tick){stop();renderStage();return}
+ if(left<=0)left=STAGES[st.c[st.cur].stage].t;
+ tick=setInterval(()=>{left--;$("time").textContent=fmt(Math.max(left,0));if(left<=0){stop();chime();renderStage();$("time").textContent="Time!";$("time").classList.add("out")}},1000);renderStage()};
+$("reset").onclick=()=>{stop();left=STAGES[st.c[st.cur].stage].t;renderStage()};
+$("next").onclick=()=>setStage(Math.min(STAGES.length-1,st.c[st.cur].stage+1));
+$("prev").onclick=()=>setStage(Math.max(0,st.c[st.cur].stage-1));
+$("stages").onclick=e=>{const b=e.target.closest("[data-stage]");if(b)setStage(+b.dataset.stage)};
+$("cases").onclick=e=>{const b=e.target.closest("[data-case]");if(!b)return;stop();document.body.classList.remove("briefing");$("briefBtn").setAttribute("aria-pressed","false");st.cur=+b.dataset.case;left=STAGES[st.c[st.cur].stage].t;all()};
+$("briefBtn").onclick=()=>{const on=document.body.classList.toggle("briefing");$("briefBtn").setAttribute("aria-pressed",on);renderCases()};
+document.querySelector(".teams").onclick=e=>{const b=e.target.closest("[data-pt]");if(!b)return;const s=st.c[st.cur];s[b.dataset.pt]=Math.max(0,s[b.dataset.pt]+(+b.dataset.v));renderScale();save()};
+$("ver").onclick=e=>{const b=e.target.closest("[data-o]");if(!b)return;const o=+b.dataset.o,s=st.c[st.cur];
+ if(o===0)s.ver=s.ver.includes(0)?[]:[0];else{s.ver=s.ver.filter(x=>x!==0);s.ver=s.ver.includes(o)?s.ver.filter(x=>x!==o):[...s.ver,o].sort()}renderVer();save()};
+const NAMES={1:"unauthorised access to computer material",2:"unauthorised access with intent to commit a further offence",3:"unauthorised modification of programs or data"};
+$("deliver").onclick=()=>{const c=CASES[st.cur],s=st.c[st.cur];
+ if(!s.ver.length){$("ver").classList.remove("shake");void $("ver").offsetWidth;$("ver").classList.add("shake");return}
+ knock();const g=!s.ver.includes(0);
+ const win=s.p===s.d?"The arguments were evenly matched.":(s.p>s.d?"The prosecution argued best":"The defence argued best")+` (${Math.max(s.p,s.d)} points to ${Math.min(s.p,s.d)}).`;
+ $("ruling").innerHTML=`<button class="close" id="closeOv">Back to court</button>
+ <div class="stamp">${g?"Guilty":"Not guilty"}</div>
+ <p class="sub">${g?"Of "+s.ver.map(o=>NAMES[o]).join(", and "):"No offence under the Computer Misuse Act 1990"}. ${win}</p>
+ <h4>What the law says about Case ${c.id}, before Exhibit 2</h4><p>${c.before}</p>
+ <h4>After Exhibit 2</h4><p>${c.after}</p>
+ <h4>The lesson for the exam</h4><p>${c.lesson}</p>`;
+ $("ov").classList.add("show");$("closeOv").focus();$("closeOv").onclick=()=>$("ov").classList.remove("show")};
+$("ov").onclick=e=>{if(e.target.id==="ov")$("ov").classList.remove("show")};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("ov").classList.remove("show")});
+$("gavelBtn").onclick=()=>{knock();const b=$("gavelBtn");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")};
+$("swapBtn").onclick=()=>{st.swap=!st.swap;renderScale();save()};
+$("fsBtn").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+let armed=null;
+$("resetBtn").onclick=()=>{const b=$("resetBtn");
+ if(!armed){b.textContent="Tap again to reset";b.style.background="var(--seal)";armed=setTimeout(()=>{armed=null;b.textContent="Reset court";b.style.background=""},4000);return}
+ clearTimeout(armed);armed=null;b.textContent="Reset court";b.style.background="";
+ stop();st={cur:0,swap:false,c:CASES.map(fresh)};left=STAGES[0].t;
+ $("ov").classList.remove("show");document.body.classList.remove("briefing");$("briefBtn").setAttribute("aria-pressed","false");
+ try{localStorage.removeItem("cmcourt")}catch(e){}
+ all()};
+all();
+}
+</script>
+</body>
+</html>

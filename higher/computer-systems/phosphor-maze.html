@@ -1,0 +1,459 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Phosphor Maze</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+/* Layout: character-set switch above the CRT; the CRT is the game; status strip + touch pad below; then lesson notes. Single dark phosphor theme. Each character set has its own phosphor colour (amber ASCII, cyan extended, green Unicode), matching Code Point Lab. */
+:root{
+  --bg:#0c0b09; --panel:#14120e; --line:#2c2820; --ink:#e9e2d0; --dim:#9a917c;
+  --amber:#ffb23e; --cyan:#7fd6ff; --green:#6dffa8; --glow:#ffb23e;
+  --f-display:"VT323", "IBM Plex Mono", ui-monospace, monospace;
+  --f-body:"IBM Plex Sans", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", "DejaVu Sans Mono", Consolas, Menlo, "Courier New", monospace;
+  --f-braille:"DejaVu Sans Mono", "Segoe UI Symbol", "Apple Braille", "Noto Sans Symbols 2", "IBM Plex Mono", monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:24px 48px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(44px,7vw,76px);line-height:.85;margin:0;color:var(--glow);
+  text-shadow:0 0 18px color-mix(in srgb, var(--glow) 45%, transparent);letter-spacing:.02em;transition:color .3s}
+h1 .cur{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.sub{color:var(--dim);margin:6px 0 0;max-width:56ch}
+.keys{font-family:var(--f-mono);font-size:12px;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px 14px}
+kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--ink);background:var(--panel)}
+code{font-family:var(--f-mono);font-size:.88em;color:var(--glow);background:#0b0a08;padding:1px 4px;border-radius:3px}
+
+/* charset switch */
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:640px){.modes{grid-template-columns:1fr}}
+.mode{--c:var(--amber);text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;cursor:pointer;color:var(--ink);
+  display:flex;flex-direction:column;gap:3px;font:inherit;min-width:0}
+.mode.ext{--c:var(--cyan)} .mode.uni{--c:var(--green)}
+.mode .t{font-family:var(--f-display);font-size:26px;line-height:1;color:var(--c);display:flex;gap:10px;align-items:baseline}
+.mode .t small{font-family:var(--f-mono);font-size:11px;color:var(--dim)}
+.mode .d{font-family:var(--f-mono);font-size:11.5px;color:var(--dim)}
+.mode .s{font-family:var(--f-mono);font-size:13px;color:var(--c);letter-spacing:.08em;overflow-wrap:anywhere}
+.mode:hover{border-color:var(--c)}
+.mode[aria-pressed="true"]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c), 0 0 24px -8px var(--c);background:color-mix(in srgb, var(--c) 9%, var(--panel))}
+button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+
+.stage{position:relative;height:clamp(340px,64vh,660px);background:#060605;border:1px solid var(--line);border-radius:10px;
+  overflow:hidden;box-shadow:inset 0 0 80px rgba(0,0,0,.9);padding:12px;cursor:pointer;touch-action:none}
+.stage:fullscreen{height:100%;border-radius:0;border:0}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;
+  background:repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.22) 2px 3px),
+             radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.6) 100%)}
+.stage.flash{animation:flash .6s ease-out}
+@keyframes flash{0%{box-shadow:inset 0 0 120px color-mix(in srgb, var(--glow) 55%, transparent)}100%{box-shadow:inset 0 0 80px rgba(0,0,0,.9)}}
+#screen,#probe{font-size:clamp(7px,1.15vw,13px);margin:0;white-space:pre}
+.m-ascii{font-family:var(--f-mono);line-height:1}
+.m-ext{font-family:var(--f-mono);line-height:1}
+.m-uni{font-family:var(--f-braille);line-height:1}
+#screen{color:var(--glow);text-shadow:0 0 6px var(--glow), 0 0 1px var(--glow);user-select:none}
+#probe{position:absolute;visibility:hidden;left:0;top:0}
+.fs{position:absolute;top:10px;right:12px;z-index:6;font-family:var(--f-mono);font-size:11px;background:rgba(6,6,5,.8);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:4px 8px;cursor:pointer}
+.tag{position:absolute;left:12px;bottom:10px;z-index:6;font-family:var(--f-mono);font-size:11px;color:var(--bg);background:var(--glow);padding:2px 8px;border-radius:3px;pointer-events:none}
+.banner{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:6;font-family:var(--f-display);font-size:28px;color:var(--glow);background:rgba(6,6,5,.85);padding:0 14px;border:1px solid var(--glow);border-radius:3px;pointer-events:none}
+.ov{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:none}
+.box{border:2px double var(--glow);background:rgba(8,7,5,.92);border-radius:3px;padding:18px 24px;max-width:520px;width:100%;text-align:center;
+  display:flex;flex-direction:column;gap:8px;font-family:var(--f-mono);font-size:13px;color:var(--ink)}
+.box h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:44px;line-height:1;color:var(--glow);letter-spacing:.12em}
+.box p{margin:0}
+.box .go{color:var(--glow)}
+
+.status{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stat{font-family:var(--f-mono);font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:4px 10px;color:var(--dim);font-variant-numeric:tabular-nums}
+.stat b{color:var(--ink);font-weight:600;margin-left:6px}
+.stat.hl{border-color:var(--glow)} .stat.hl b{color:var(--glow)}
+.pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,44px);gap:6px}
+.pad button{font-family:var(--f-display);font-size:26px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;cursor:pointer;touch-action:none;user-select:none}
+.pad button:active,.pad button.on{background:var(--glow);color:var(--bg)}
+.pad .up{grid-column:2}
+.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
+
+.notes{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+@media (max-width:760px){.notes{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;min-width:0}
+.card h2{font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1;margin:14px 0 8px;color:var(--glow)}
+.card h2:first-of-type{margin-top:0}
+.card h3{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 8px;font-weight:600}
+.card p{margin:0 0 10px;max-width:68ch}
+.card ul{margin:0;padding-left:18px}.card li{margin-bottom:6px}
+@media (prefers-reduced-motion: reduce){h1 .cur{animation:none}.stage.flash{animation:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>PHOSPHOR MAZE<span class="cur">_</span></h1>
+      <p class="sub">A first-person 3D maze drawn entirely in text. Find the <code>$</code> gate. Switch character sets mid-game to see how many more pictures a computer can draw when it has more characters to choose from.</p>
+    </div>
+    <div class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows move</span><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> character set</span><span><kbd>M</kbd> map</span><span><kbd>F</kbd> fullscreen</span></div>
+  </header>
+
+  <div class="modes" role="group" aria-label="Character set">
+    <button class="mode" type="button" data-m="ascii" aria-pressed="true">
+      <span class="t">[1] ASCII <small>1963 · 7 bits</small></span>
+      <span class="d">95 printable characters. Walls faked with punctuation.</span>
+      <span class="s">@#%*+=-:. $ |</span>
+    </button>
+    <button class="mode ext" type="button" data-m="ext" aria-pressed="false">
+      <span class="t">[2] EXTENDED <small>1981 · 8 bits · CP437</small></span>
+      <span class="d">256 characters. Real shading blocks and box lines.</span>
+      <span class="s">█▓▒░ │ ║ ≡ ☻ ►</span>
+    </button>
+    <button class="mode uni" type="button" data-m="uni" aria-pressed="false">
+      <span class="t">[3] UNICODE <small>1991 · Braille block</small></span>
+      <span class="d">256 dot patterns: every character is 8 tiny pixels.</span>
+      <span class="s">⠁⠃⠇⡇⣇⣧⣷⣿ ⣀⣤⣶</span>
+    </button>
+  </div>
+
+  <div class="stage" id="stage">
+    <pre id="screen" class="m-ascii" aria-label="ASCII maze game"></pre>
+    <pre id="probe" class="m-ascii" aria-hidden="true"></pre>
+    <button class="fs" id="fsBtn" type="button">Fullscreen</button>
+    <div class="banner" id="banner" hidden></div>
+    <div class="tag" id="tag"></div>
+    <div class="ov" id="ov"></div>
+  </div>
+
+  <div class="status">
+    <div class="stats">
+      <span class="stat">LEVEL<b id="sLevel">1</b></span>
+      <span class="stat">TIME<b id="sTime">0.0s</b></span>
+      <span class="stat">EXIT<b id="sExit">?</b></span>
+      <span class="stat">BEST<b id="sBest">–</b></span>
+      <span class="stat hl">DIFFERENT CHARACTERS ON SCREEN<b id="sChars">0</b></span>
+      <span class="stat hl">DETAIL<b id="sRes">–</b></span>
+    </div>
+    <div class="pad" aria-label="Touch controls">
+      <button class="up" data-k="up" type="button" aria-label="Forward">^</button>
+      <button class="left" data-k="left" type="button" aria-label="Turn left">&lt;</button>
+      <button class="down" data-k="down" type="button" aria-label="Back">v</button>
+      <button class="right" data-k="right" type="button" aria-label="Turn right">&gt;</button>
+    </div>
+  </div>
+
+  <div class="notes">
+    <section class="card"><h3>How it works</h3>
+      <h2>One game, three alphabets</h2>
+      <p>The game draws the 3D scene once, as a grid of tiny brightness values: walls with a brick pattern, a chequered floor and a striped exit. It then has to <strong>describe that picture using only the characters it's allowed</strong>. Switching character set changes nothing about the game. It only changes the alphabet.</p>
+      <p><strong>ASCII</strong> squeezes 8 pixels into one character and can only pick from punctuation that happens to look darker or lighter: <code>@</code> for close walls, <code>.</code> for far ones. The bricks vanish. <strong>Code page 437</strong>, the IBM PC's extended set, adds real shading blocks <code>░▒▓█</code>, so the walls look solid, but it's still one shade per character. <strong>Unicode</strong> has a Braille block with all 256 combinations of 8 dots, so each character can show all 8 pixels separately. The bricks, the floor tiles and the smooth minimap appear.</p>
+      <p>Watch the <strong>Different characters on screen</strong> counter. Expect about 10 in ASCII and 9 in extended mode, against 200 or more in Unicode.</p>
+      <h2>Raycasting</h2>
+      <p>For every column, the game fires a ray from the player through the grid-based maze (the <strong>DDA</strong> algorithm) until it hits a wall. Nearer walls are drawn taller. This is how <strong>Wolfenstein 3D</strong> (1992) faked 3D. Each maze is carved by a <strong>recursive backtracker</strong>, and a <strong>breadth-first search</strong> puts the exit as far from the start as possible.</p>
+    </section>
+    <section class="card"><h3>Ask the class</h3><ul>
+      <li>Stand still and switch 1 → 2 → 3. What details appear that weren't visible before? Were they always "there"?</li>
+      <li>Why are there exactly 256 Braille characters? (Count the dots, think in bits.)</li>
+      <li>ASCII uses 1 byte per character, but these Braille characters use 3 bytes each in UTF-8. Is the extra detail worth it?</li>
+      <li>Why does the distance get multiplied by <code>cos(angle)</code>? What would the "fish-eye" effect look like?</li>
+      <li>How would you guarantee every maze is solvable?</li>
+    </ul></section>
+  </div>
+</div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const screen = $('#screen'), probe = $('#probe'), stage = $('#stage');
+const pick = a => a[(Math.random() * a.length) | 0];
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+
+/* ---------- Character-set modes ---------- */
+const MODES = {
+  ascii: { cls: 'm-ascii', probe: 'MMMMMMMMMM', glow: 'var(--amber)', tag: 'ASCII · 7-bit' },
+  ext:   { cls: 'm-ext',   probe: '██████████', glow: 'var(--cyan)',  tag: 'EXTENDED ASCII · code page 437' },
+  uni:   { cls: 'm-uni',   probe: '⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿', glow: 'var(--green)', tag: 'UNICODE · U+2800–U+28FF Braille' }
+};
+let mode = 'ascii';
+function setMode(m) {
+  mode = m;
+  screen.className = MODES[m].cls;
+  document.documentElement.style.setProperty('--glow', MODES[m].glow);
+  document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+  $('#tag').textContent = MODES[m].tag;
+  measure();
+}
+document.querySelectorAll('.mode').forEach(b => b.onclick = () => setMode(b.dataset.m));
+
+/* ---------- Buffers ---------- */
+let W = 100, H = 40, PW = 200, PH = 160, cw = 8, ch = 14, lum, kind, force;
+const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+const BR = [[0x01, 0x08], [0x02, 0x10], [0x04, 0x20], [0x40, 0x80]];
+function measure() {
+  // Every mode uses the SAME grid of character cells (measured from ASCII), so the comparison is fair.
+  screen.style.fontSize = ''; screen.style.lineHeight = '';
+  probe.className = 'm-ascii'; probe.style.fontSize = '';
+  probe.textContent = 'MMMMMMMMMM\nMMMMMMMMMM';
+  const r = probe.getBoundingClientRect(); if (!r.width) return;
+  cw = r.width / 10; ch = r.height / 2;
+  const baseFs = parseFloat(getComputedStyle(probe).fontSize);
+  if (mode !== 'ascii') {
+    probe.className = MODES[mode].cls; probe.textContent = MODES[mode].probe;
+    const bw = probe.getBoundingClientRect().width / 10;
+    if (bw) screen.style.fontSize = (baseFs * cw / bw) + 'px';
+  }
+  screen.style.lineHeight = ch + 'px';
+  probe.className = 'm-ascii';
+  const cs = getComputedStyle(stage);
+  W = Math.max(40, Math.floor((stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / cw));
+  H = Math.max(18, Math.floor((stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) / ch));
+  PW = W * 2; PH = H * 4;
+  lum = new Float32Array(PW * PH); kind = new Uint8Array(PW * PH); force = new Int8Array(PW * PH);
+  $('#sRes').textContent = mode === 'uni' ? `${PW}×${PH} dots` : `${W}×${H} cells`;
+}
+
+/* ---------- Maze ---------- */
+let N, map, seen, exitX, exitY, px, py, pa, level = 1, state = 'title', time = 0, bob = 0, showMap = true, clock = 0;
+function newLevel() {
+  N = 9 + level * 4; if (N % 2 === 0) N++;
+  map = Array.from({ length: N }, () => new Uint8Array(N).fill(1));
+  seen = Array.from({ length: N }, () => new Uint8Array(N));
+  const st = [[1, 1]]; map[1][1] = 0;
+  while (st.length) {
+    const [x, y] = st[st.length - 1];
+    const nb = [[2,0],[-2,0],[0,2],[0,-2]].map(([dx, dy]) => [x + dx, y + dy, dx, dy])
+      .filter(([a, b]) => a > 0 && b > 0 && a < N - 1 && b < N - 1 && map[b][a] === 1);
+    if (!nb.length) { st.pop(); continue; }
+    const [a, b, dx, dy] = pick(nb); map[y + dy / 2][x + dx / 2] = 0; map[b][a] = 0; st.push([a, b]);
+  }
+  for (let k = 0; k < level * 2; k++) {
+    const x = 1 + ((Math.random() * (N - 2)) | 0), y = 1 + ((Math.random() * (N - 2)) | 0);
+    if (map[y][x] === 1 && ((x % 2 === 1 && y % 2 === 0) || (x % 2 === 0 && y % 2 === 1))) map[y][x] = 0;
+  }
+  const d = Array.from({ length: N }, () => new Int32Array(N).fill(-1)); d[1][1] = 0;
+  const q = [[1, 1]]; let far = [1, 1];
+  while (q.length) { const [x, y] = q.shift(); if (d[y][x] > d[far[1]][far[0]]) far = [x, y];
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const a = x + dx, b = y + dy; if (map[b][a] === 0 && d[b][a] < 0) { d[b][a] = d[y][x] + 1; q.push([a, b]); } } }
+  const walls = [[1,0],[-1,0],[0,1],[0,-1]].map(([dx, dy]) => [far[0] + dx, far[1] + dy]).filter(([a, b]) => map[b][a] === 1);
+  [exitX, exitY] = pick(walls); map[exitY][exitX] = 2;
+  px = 1.5; py = 1.5; pa = map[1][2] === 0 ? 0 : Math.PI / 2; time = 0;
+  updateBest();
+}
+
+/* ---------- Render the scene into a pixel buffer (2×4 pixels per character cell) ---------- */
+// kind: 0 sky, 1 floor, 2 wall, 3 wall edge, 4 exit
+function renderScene() {
+  const asp = (ch / 4) / (cw / 2);
+  const fov = Math.PI / 2.6, plane = (PW / 2) / Math.tan(fov / 2);
+  const horizon = PH / 2 + Math.sin(bob) * 1.8;
+  for (let x = 0; x < PW; x++) {
+    const rel = Math.atan((x + 0.5 - PW / 2) / plane), ra = pa + rel, dx = Math.cos(ra), dy = Math.sin(ra), cr = Math.cos(rel);
+    let mx = px | 0, my = py | 0;
+    const ddx = Math.abs(1 / dx), ddy = Math.abs(1 / dy), sx = dx < 0 ? -1 : 1, sy = dy < 0 ? -1 : 1;
+    let sdx = (dx < 0 ? px - mx : mx + 1 - px) * ddx, sdy = (dy < 0 ? py - my : my + 1 - py) * ddy;
+    let side = 0, cell = 0, guard = 0;
+    while (guard++ < 200) {
+      if (sdx < sdy) { sdx += ddx; mx += sx; side = 0; } else { sdy += ddy; my += sy; side = 1; }
+      if (mx < 0 || my < 0 || mx >= N || my >= N) { cell = 1; break; }
+      seen[my][mx] = 1; cell = map[my][mx]; if (cell) break;
+    }
+    const dist = side === 0 ? sdx - ddx : sdy - ddy, perp = Math.max(0.05, dist * cr);
+    let wx = side === 0 ? py + dist * dy : px + dist * dx; wx -= Math.floor(wx);
+    const h = plane / perp / asp, top = horizon - h / 2, bot = horizon + h / 2;
+    const shade = Math.max(0.1, 1 - perp / 11) * (side ? 0.74 : 1);
+    for (let y = 0; y < PH; y++) {
+      const i = y * PW + x;
+      if (y + 0.5 >= top && y + 0.5 < bot) {
+        const v = (y + 0.5 - top) / h;
+        if (cell === 2) {
+          kind[i] = 4;
+          const stripe = Math.floor(wx * 8) % 2 === 0;
+          lum[i] = stripe ? 0.75 + 0.25 * Math.sin(clock * 5 + v * 9) : 0.1;
+        } else if (wx < 0.035 || wx > 0.965) { kind[i] = 3; lum[i] = 0.02; }
+        else {
+          kind[i] = 2;
+          const row = Math.floor(v * 7), fv = v * 7 - row, fu = (wx * 2.5 + (row & 1) * 0.5) % 1;
+          const mortar = fv < 0.14 || fu < 0.06;
+          lum[i] = shade * (mortar ? 0.38 : 1);
+        }
+      } else if (y + 0.5 >= bot) {
+        kind[i] = 1;
+        const dyp = y + 0.5 - horizon, pd = plane / (2 * asp * dyp), rd = pd / cr;
+        const fx = px + dx * rd, fy = py + dy * rd;
+        const chk = ((Math.floor(fx * 2) + Math.floor(fy * 2)) & 1);
+        lum[i] = Math.max(0, 0.5 - pd * 0.07) * (chk ? 1 : 0.5);
+      } else { kind[i] = 0; lum[i] = 0; }
+    }
+  }
+}
+
+/* ---------- Turn the pixel buffer into characters ---------- */
+const RAMP_A = '@#%*+=-:.', RAMP_E = '█▓▒░·';
+function compose() {
+  const out = new Array(W * H);
+  force.fill(-1);
+  if (mode === 'uni' && showMap && state === 'play') drawPixelMap();
+  for (let cy = 0; cy < H; cy++) for (let cx = 0; cx < W; cx++) {
+    if (mode === 'uni') {
+      let bits = 0;
+      for (let dy = 0; dy < 4; dy++) for (let dx = 0; dx < 2; dx++) {
+        const X = cx * 2 + dx, Y = cy * 4 + dy, i = Y * PW + X, f = force[i];
+        if (f >= 0 ? f === 1 : lum[i] > (BAYER[Y & 3][X & 3] + 0.5) / 16) bits |= BR[dy][dx];
+      }
+      out[cy * W + cx] = String.fromCharCode(0x2800 + bits);
+      continue;
+    }
+    const n = [0, 0, 0, 0, 0], s = [0, 0, 0, 0, 0];
+    for (let dy = 0; dy < 4; dy++) for (let dx = 0; dx < 2; dx++) { const i = (cy * 4 + dy) * PW + cx * 2 + dx; n[kind[i]]++; s[kind[i]] += lum[i]; }
+    const wallN = n[2] + n[3], ex = mode === 'ext';
+    let c = ' ';
+    if (n[4] >= 4) { const a = s[4] / n[4]; c = ex ? (a > 0.45 ? '▓' : '║') : (a > 0.45 ? '$' : '|'); }
+    else if (wallN >= 4) {
+      if (n[3] >= 3) c = ex ? '│' : '|';
+      else { const wl = s[2] / Math.max(1, n[2]); c = ex ? RAMP_E[Math.max(0, Math.min(4, Math.floor((1 - wl) * 5)))] : RAMP_A[Math.max(0, Math.min(8, Math.floor((1 - wl) * 9)))]; }
+    } else if (n[1] >= 4) {
+      const fl = s[1] / n[1];
+      c = ex ? (fl > 0.3 ? '░' : fl > 0.18 ? '∙' : fl > 0.08 ? '·' : ' ') : (fl > 0.3 ? '=' : fl > 0.18 ? '-' : fl > 0.08 ? '.' : ' ');
+    }
+    out[cy * W + cx] = c;
+  }
+  if (mode !== 'uni' && showMap && state === 'play') drawTextMap(out);
+  return out;
+}
+
+/* ---------- Minimaps: text for ASCII / CP437, real pixels for Unicode ---------- */
+function put(buf, x, y, s) { for (let i = 0; i < s.length; i++) { const xx = x + i; if (xx >= 0 && xx < W && y >= 0 && y < H) buf[y * W + xx] = s[i]; } }
+const dirIdx = () => Math.round((((pa % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / (Math.PI / 2)) % 4;
+function drawTextMap(buf) {
+  const ex = mode === 'ext';
+  const R = Math.max(3, Math.min(6, Math.floor((H - 4) / 4))), cx = px | 0, cy = py | 0, size = R * 2 + 1;
+  const T = ex ? { tl: '╔', tr: '╗', bl: '╚', br: '╝', h: '═', v: '║', wall: '██', floor: ' ·', exit: '≡≡', me: '☻', dir: '►▼◄▲' }
+               : { tl: '+', tr: '+', bl: '+', br: '+', h: '-', v: '|', wall: '##', floor: ' .', exit: '$$', me: '@', dir: '>v<^' };
+  put(buf, 1, 1, T.tl + T.h.repeat(size * 2) + T.tr);
+  for (let j = 0; j < size; j++) {
+    let row = T.v;
+    for (let i = 0; i < size; i++) {
+      const x = cx - R + i, y = cy - R + j;
+      if (x === cx && y === cy) { row += T.me + T.dir[dirIdx()]; continue; }
+      if (x < 0 || y < 0 || x >= N || y >= N || !seen[y][x]) { row += '  '; continue; }
+      row += map[y][x] === 1 ? T.wall : map[y][x] === 2 ? T.exit : T.floor;
+    }
+    put(buf, 1, 2 + j, row + T.v);
+  }
+  put(buf, 1, 2 + size, T.bl + T.h.repeat(size * 2) + T.br);
+}
+function drawPixelMap() {
+  const asp = (ch / 4) / (cw / 2), sx = 3, sy = Math.max(2, Math.round(3 / asp));
+  const R = Math.max(4, Math.min(8, Math.floor((PH * 0.45) / sy / 2))), cx = px | 0, cy = py | 0, size = R * 2 + 1;
+  const ox = 4, oy = 4, w = size * sx, h = size * sy;
+  const set = (x, y, v) => { if (x >= 0 && y >= 0 && x < PW && y < PH) force[y * PW + x] = v; };
+  for (let y = -2; y < h + 2; y++) for (let x = -2; x < w + 2; x++) set(ox + x, oy + y, (x === -2 || y === -2 || x === w + 1 || y === h + 1) ? 1 : 0);
+  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+    const mx = cx - R + i, my = cy - R + j;
+    if (mx < 0 || my < 0 || mx >= N || my >= N || !seen[my][mx]) continue;
+    const c = map[my][mx];
+    for (let yy = 0; yy < sy; yy++) for (let xx = 0; xx < sx; xx++) {
+      const X = ox + i * sx + xx, Y = oy + j * sy + yy;
+      if (c === 1) set(X, Y, 1); else if (c === 2) set(X, Y, (X + Y + ((clock * 4) | 0)) & 1); else if (xx === 1 && yy === 1 && (i + j) % 2 === 0) set(X, Y, 1);
+    }
+  }
+  // player: smooth sub-cell position + facing line
+  const ppx = ox + (px - (cx - R)) * sx, ppy = oy + (py - (cy - R)) * sy;
+  for (let yy = -1; yy <= 0; yy++) for (let xx = -1; xx <= 0; xx++) set(Math.round(ppx + xx), Math.round(ppy + yy), 1);
+  for (let k = 2; k <= 5; k++) set(Math.round(ppx - 0.5 + Math.cos(pa) * k), Math.round(ppy - 0.5 + Math.sin(pa) * k * (sy / sx)), 1);
+}
+
+/* ---------- Game logic ---------- */
+const keys = {};
+const fmt = s => s.toFixed(1) + 's';
+const bestKey = () => 'pmaze-best-' + level;
+function updateBest() { const b = store.get(bestKey()); $('#sBest').textContent = b ? fmt(+b) : '–'; }
+function blocked(x, y) { const c = map[y | 0]?.[x | 0]; return c === undefined ? 1 : c; }
+function move(dx, dy) {
+  const r = 0.22;
+  const cx = blocked(px + dx + Math.sign(dx) * r, py);
+  if (cx === 2) return win(); if (!cx) px += dx;
+  const cy = blocked(px, py + dy + Math.sign(dy) * r);
+  if (cy === 2) return win(); if (!cy) py += dy;
+}
+let lastTime = 0, wasBest = false;
+function win() {
+  state = 'won'; lastTime = time;
+  const b = store.get(bestKey()); wasBest = !b || time < +b; if (wasBest) store.set(bestKey(), time.toFixed(2));
+  stage.classList.remove('flash'); void stage.offsetWidth; stage.classList.add('flash');
+  overlayFor();
+}
+function start() {
+  if (state === 'title') { level = 1; newLevel(); state = 'play'; }
+  else if (state === 'won') { level++; newLevel(); state = 'play'; }
+  overlayFor();
+}
+function overlayFor() {
+  const ov = $('#ov');
+  if (state === 'title') ov.innerHTML = `<div class="box"><h2>PHOSPHOR MAZE</h2><p>Find the $ gate. The maze grows every level.</p><p>Press <b>1</b>, <b>2</b> or <b>3</b> any time to change the character set.</p><p class="go">[ press ENTER or click to start ]</p></div>`;
+  else if (state === 'won') ov.innerHTML = `<div class="box"><h2>LEVEL ${level} CLEAR</h2><p>time ${fmt(lastTime)}${wasBest ? ' · NEW BEST' : ''}</p><p>next maze: ${N + 4}×${N + 4}</p><p class="go">[ ENTER or click for next level ]</p></div>`;
+  else ov.innerHTML = '';
+}
+function update(dt) {
+  clock += dt;
+  if (state === 'title') { pa += dt * 0.25; return; }
+  if (state !== 'play') return;
+  time += dt;
+  const turn = (keys.left ? -1 : 0) + (keys.right ? 1 : 0), fwd = (keys.up ? 1 : 0) + (keys.down ? -1 : 0);
+  const strafe = (keys.sl ? -1 : 0) + (keys.sr ? 1 : 0);
+  pa += turn * 2.4 * dt;
+  if (fwd || strafe) {
+    const sp = 2.6 * dt;
+    move(Math.cos(pa) * fwd * sp + Math.cos(pa + Math.PI / 2) * strafe * sp * 0.8, Math.sin(pa) * fwd * sp + Math.sin(pa + Math.PI / 2) * strafe * sp * 0.8);
+    bob += dt * 11;
+  }
+}
+let charTick = 0;
+function frame(dt) {
+  renderScene();
+  const out = compose();
+  let s = ''; for (let y = 0; y < H; y++) s += out.slice(y * W, y * W + W).join('') + '\n';
+  screen.textContent = s;
+  charTick += dt; if (charTick > 0.25) { charTick = 0; $('#sChars').textContent = new Set(out).size; }
+  const bn = $('#banner');
+  if (state === 'play' && time < 2.2) { bn.hidden = false; bn.textContent = `LEVEL ${level}`; } else bn.hidden = true;
+  $('#sLevel').textContent = level;
+  $('#sTime').textContent = state === 'title' ? '0.0s' : fmt(state === 'won' ? lastTime : time);
+  $('#sExit').textContent = state === 'play' ? Math.hypot(exitX + 0.5 - px, exitY + 0.5 - py).toFixed(1) + 'm' : '?';
+}
+
+/* ---------- Input ---------- */
+const keymap = { ArrowUp:'up', KeyW:'up', ArrowDown:'down', KeyS:'down', ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right', KeyQ:'sl', KeyE:'sr' };
+window.addEventListener('keydown', e => {
+  if (keymap[e.code]) { keys[keymap[e.code]] = true; e.preventDefault(); }
+  else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); start(); }
+  else if (e.code === 'Digit1' || e.code === 'Numpad1') setMode('ascii');
+  else if (e.code === 'Digit2' || e.code === 'Numpad2') setMode('ext');
+  else if (e.code === 'Digit3' || e.code === 'Numpad3') setMode('uni');
+  else if (e.code === 'KeyM') showMap = !showMap;
+  else if (e.code === 'KeyF') fullscreen();
+});
+window.addEventListener('keyup', e => { if (keymap[e.code]) keys[keymap[e.code]] = false; });
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+stage.addEventListener('click', e => { if (!e.target.closest('.fs')) start(); });
+document.querySelectorAll('.pad button').forEach(b => {
+  const k = b.dataset.k;
+  const on = e => { e.preventDefault(); keys[k] = true; b.classList.add('on'); if (state !== 'play') start(); };
+  const off = () => { keys[k] = false; b.classList.remove('on'); };
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
+});
+function fullscreen() { try { if (document.fullscreenElement) document.exitFullscreen(); else stage.requestFullscreen?.().catch(() => {}); } catch (e) {} }
+$('#fsBtn').onclick = fullscreen;
+new ResizeObserver(measure).observe(stage);
+
+let last = performance.now();
+function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); frame(dt); requestAnimationFrame(loop); }
+setMode('ascii'); newLevel(); overlayFor(); frame(0.016);
+(document.fonts?.ready || Promise.resolve()).then(measure);
+requestAnimationFrame(loop);
+})();
+</script>
+
+</body></html>

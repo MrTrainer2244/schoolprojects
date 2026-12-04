@@ -1,0 +1,1881 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Higher Computing Workbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Lexend:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a menu of lesson tiles grouped by topic colour, each with a progress bar.
+   A lesson opens as one colour-coded sheet: swipeable 16:9 reference slides first,
+   then Predict Run Explain, task cards, challenge cards and a tick-off checklist. */
+:root {
+  --paper: #F3F6FA; --sheet: #FFFFFF; --ink: #1C2433; --muted: #576173; --line: #D9E0EA; --line-soft: #EAEFF5;
+  --g0: #4A5BD4; --g0-soft: #ECEFFD; --g0-ink: #3343B5;
+  --g1: #0E8A7E; --g1-soft: #E1F3F0; --g1-ink: #0A6D63;
+  --g2: #1F6FD1; --g2-soft: #E3EEFB; --g2-ink: #1656A6;
+  --g3: #C8366B; --g3-soft: #FBE7EE; --g3-ink: #A2234F;
+  --g4: #D4602A; --g4-soft: #FCEDE3; --g4-ink: #A8461A;
+  --g5: #9C3FA8; --g5-soft: #F6E9F8; --g5-ink: #7D2D88;
+  --g6: #3E4C6B; --g6-soft: #E8ECF3; --g6-ink: #2E3A55;
+  --g7: #00788C; --g7-soft: #DFF3F6; --g7-ink: #005B6B;
+  --chal: #B7791F; --chal-soft: #FDF3DA; --chal-ink: #855711;
+  --warn: #C62E2E; --warn-soft: #FDE8E8; --warn-ink: #9F1F1F;
+  --lib: #2F8A3E; --lib-soft: #E5F4E7; --lib-ink: #22692E;
+  --code-bg: #FFFFFF; --code-bar: #E8ECF2; --code-ink: #1C2433;
+  --kw: #D35F00; --str: #127A2B; --com: #C3242A; --bi: #8B1C9F;
+  --exam-bg: #F7F7F2; --exam-ink: #2A2F38;
+  --scrim: #141922;
+  --f-display: "Bricolage Grotesque", "Trebuchet MS", Arial, sans-serif;
+  --f-body: "Lexend", Verdana, Arial, sans-serif;
+  --f-code: "JetBrains Mono", "Courier New", monospace;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #10141B; --sheet: #181E28; --ink: #E7EBF2; --muted: #A4AEBF; --line: #2C3545; --line-soft: #222A36;
+  --g0: #8D9BFF; --g0-soft: #222A4C; --g0-ink: #AEB9FF;
+  --g1: #3DC6B4; --g1-soft: #12332F; --g1-ink: #74DCCD;
+  --g2: #6AA8FF; --g2-soft: #18284A; --g2-ink: #98C2FF;
+  --g3: #FF7AA6; --g3-soft: #3A1A27; --g3-ink: #FF9DBD;
+  --g4: #FF8A55; --g4-soft: #3A2317; --g4-ink: #FFAA82;
+  --g5: #D98AE6; --g5-soft: #33193A; --g5-ink: #E6A9F0;
+  --g6: #9AACCF; --g6-soft: #222B3B; --g6-ink: #B8C6E0;
+  --g7: #4FC9DD; --g7-soft: #0E2F36; --g7-ink: #84DCEA;
+  --chal: #F0BE4E; --chal-soft: #3A2F13; --chal-ink: #F5CF78;
+  --warn: #FF7D7D; --warn-soft: #3B1818; --warn-ink: #FF9C9C;
+  --lib: #6FCF7F; --lib-soft: #17301C; --lib-ink: #92DD9E;
+  --code-bg: #121822; --code-bar: #232B38; --code-ink: #E3E8F0;
+  --kw: #FF9E57; --str: #7DD88F; --com: #FF7D7D; --bi: #D59DED;
+  --exam-bg: #1D222B; --exam-ink: #DDE2EA;
+  --scrim: #07090D;
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --paper: #10141B; --sheet: #181E28; --ink: #E7EBF2; --muted: #A4AEBF; --line: #2C3545; --line-soft: #222A36;
+  --g0: #8D9BFF; --g0-soft: #222A4C; --g0-ink: #AEB9FF;
+  --g1: #3DC6B4; --g1-soft: #12332F; --g1-ink: #74DCCD;
+  --g2: #6AA8FF; --g2-soft: #18284A; --g2-ink: #98C2FF;
+  --g3: #FF7AA6; --g3-soft: #3A1A27; --g3-ink: #FF9DBD;
+  --g4: #FF8A55; --g4-soft: #3A2317; --g4-ink: #FFAA82;
+  --g5: #D98AE6; --g5-soft: #33193A; --g5-ink: #E6A9F0;
+  --g6: #9AACCF; --g6-soft: #222B3B; --g6-ink: #B8C6E0;
+  --g7: #4FC9DD; --g7-soft: #0E2F36; --g7-ink: #84DCEA;
+  --chal: #F0BE4E; --chal-soft: #3A2F13; --chal-ink: #F5CF78;
+  --warn: #FF7D7D; --warn-soft: #3B1818; --warn-ink: #FF9C9C;
+  --lib: #6FCF7F; --lib-soft: #17301C; --lib-ink: #92DD9E;
+  --code-bg: #121822; --code-bar: #232B38; --code-ink: #E3E8F0;
+  --kw: #FF9E57; --str: #7DD88F; --com: #FF7D7D; --bi: #D59DED;
+  --exam-bg: #1D222B; --exam-ink: #DDE2EA;
+  --scrim: #07090D;
+  color-scheme: dark;
+}
+[data-g="0"] { --c: var(--g0); --c-soft: var(--g0-soft); --c-ink: var(--g0-ink); }
+[data-g="1"] { --c: var(--g1); --c-soft: var(--g1-soft); --c-ink: var(--g1-ink); }
+[data-g="2"] { --c: var(--g2); --c-soft: var(--g2-soft); --c-ink: var(--g2-ink); }
+[data-g="3"] { --c: var(--g3); --c-soft: var(--g3-soft); --c-ink: var(--g3-ink); }
+[data-g="4"] { --c: var(--g4); --c-soft: var(--g4-soft); --c-ink: var(--g4-ink); }
+[data-g="5"] { --c: var(--g5); --c-soft: var(--g5-soft); --c-ink: var(--g5-ink); }
+[data-g="6"] { --c: var(--g6); --c-soft: var(--g6-soft); --c-ink: var(--g6-ink); }
+[data-g="lib"] { --c: var(--lib); --c-soft: var(--lib-soft); --c-ink: var(--lib-ink); }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--f-body); font-size: 17px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+  -webkit-tap-highlight-color: transparent;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+h1, h2, h3, h4 { font-family: var(--f-display); margin: 0; text-wrap: balance; line-height: 1.15; }
+p { margin: 0; }
+code { font-family: var(--f-code); font-size: 0.9em; background: var(--line-soft); padding: 0.08em 0.35em; border-radius: 5px; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--g0); outline-offset: 2px; }
+
+.wrap { max-width: 980px; margin: 0 auto; padding-top: 24px; }
+
+/* Top bar */
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; background: var(--paper); padding-block: 10px; border-bottom: 1px solid var(--line); }
+.topbar-inner { max-width: 980px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.brand { font-family: var(--f-display); font-weight: 800; font-size: 18px; text-decoration: none; margin-right: auto; padding-block: 8px; }
+.btn { font-size: 15px; font-weight: 500; text-decoration: none; min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--sheet); color: var(--ink); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.btn:hover { border-color: var(--ink); }
+.crumb { font-size: 14px; font-weight: 500; padding: 6px 12px; border-radius: 999px; background: var(--c-soft); color: var(--c-ink); border: 1.5px solid var(--c); }
+
+/* Home / menu */
+.home { display: flex; flex-direction: column; gap: 34px; }
+.hero { display: flex; flex-direction: column; gap: 10px; }
+.hero .eyebrow { color: var(--g0-ink); }
+.hero h1 { font-size: clamp(36px, 6vw, 56px); font-weight: 800; letter-spacing: -0.02em; }
+.hero p { font-size: 18px; max-width: 60ch; color: var(--muted); }
+.group { display: flex; flex-direction: column; gap: 12px; }
+.group-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.group-head h2 { font-size: 22px; font-weight: 800; color: var(--c-ink); }
+.group-head span { font-size: 14px; color: var(--muted); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.tile { text-decoration: none; background: var(--sheet); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: start; transition: transform 0.15s ease, border-color 0.15s ease; }
+.tile:hover { transform: translateY(-2px); border-color: var(--c); }
+.tile-num { grid-row: span 4; font-family: var(--f-display); font-weight: 800; font-size: 54px; line-height: 0.9; color: var(--c); min-width: 1.2ch; }
+.tile h3 { font-size: 19px; font-weight: 700; }
+.tile p { font-size: 14.5px; color: var(--muted); }
+.tile-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.pill { font-size: 12px; font-weight: 500; padding: 2px 9px; border-radius: 999px; background: var(--c-soft); color: var(--c-ink); white-space: nowrap; }
+.pill.star { background: var(--g4-soft); color: var(--g4-ink); }
+.prog { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.prog-bar { flex: 1; height: 8px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
+.prog-bar i { display: block; height: 100%; width: 0; background: var(--c); border-radius: 999px; transition: width 0.3s ease; }
+.tile.libtile { background: var(--lib-soft); border-color: var(--lib); }
+
+/* Lesson sheet */
+.sec { background: var(--sheet); border-radius: 22px; border: 1px solid var(--line); overflow: hidden; }
+.sec-head { background: var(--c-soft); padding: 30px 36px 26px; display: grid; grid-template-columns: auto 1fr; gap: 6px 24px; align-items: start; }
+.sec-num { grid-row: span 3; font-family: var(--f-display); font-weight: 800; font-size: 100px; line-height: 0.85; color: var(--c); letter-spacing: -0.03em; }
+.eyebrow { font-family: var(--f-display); font-weight: 700; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-ink); }
+.sec-head h2 { font-size: clamp(28px, 4.4vw, 38px); font-weight: 800; }
+.sec-head .lead { font-size: 17px; max-width: 62ch; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 36px; border-bottom: 1px solid var(--line); background: var(--sheet); }
+.jump button { min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--sheet); font-size: 14px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.jump button:hover { border-color: var(--c); }
+.jump .n { font-family: var(--f-display); font-weight: 800; color: var(--c-ink); }
+.sec-body { padding: 30px 36px 36px; display: flex; flex-direction: column; gap: 36px; }
+.part { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 90px; }
+.part-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.part-head h3 { font-size: 23px; font-weight: 800; }
+.step { font-family: var(--f-display); font-weight: 800; font-size: 15px; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--c); color: var(--sheet); flex: none; }
+.part-head p { font-size: 14.5px; color: var(--muted); width: 100%; }
+.sec-foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 18px 36px; border-top: 1px solid var(--line); background: var(--paper); }
+
+/* ---------- Slides ---------- */
+.deck { display: flex; flex-direction: column; gap: 12px; }
+.stage { container-type: inline-size; container-name: stage; width: 100%; touch-action: pan-y; }
+.slide { aspect-ratio: 16 / 9; width: 100%; background: var(--c-soft); border-radius: 18px; padding: 4.5cqw 5.5cqw; font-size: 2.05cqw; line-height: 1.45; display: flex; flex-direction: column; gap: 0.9em; color: var(--ink); overflow: hidden; }
+.slide[hidden] { display: none; }
+.s-eye { font-family: var(--f-display); font-weight: 700; font-size: 0.7em; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c-ink); }
+.s-title { font-size: 1.95em; font-weight: 800; color: var(--ink); }
+.s-body { display: flex; flex-direction: column; gap: 0.8em; flex: 1; min-height: 0; justify-content: safe center; }
+.s-body p { max-width: 52ch; }
+.s-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1em; align-items: start; }
+.s-tiles { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 0.7em; }
+.s-tile { background: var(--sheet); border-radius: 0.6em; padding: 0.8em 0.9em; display: flex; flex-direction: column; gap: 0.25em; min-width: 0; }
+.s-tile b.h { font-family: var(--f-display); font-size: 1.05em; }
+.s-tile .big { font-family: var(--f-display); font-weight: 800; font-size: 1.7em; line-height: 1; color: var(--c); }
+.s-tile span { font-size: 0.85em; color: var(--muted); }
+.s-key { background: var(--sheet); border-left: 0.3em solid var(--c); border-radius: 0.5em; padding: 0.7em 0.9em; }
+.s-warn { background: var(--warn-soft); border-radius: 0.5em; padding: 0.7em 0.9em; }
+.s-warn b { color: var(--warn-ink); }
+.slide table { font-size: 0.82em; background: var(--sheet); border-radius: 0.5em; overflow: hidden; }
+.slide th { font-size: 0.95em; background: var(--c); color: var(--sheet); padding: 0.45em 0.7em; }
+.slide td { padding: 0.45em 0.7em; }
+.slide .idle { border-radius: 0.55em; }
+.slide .idle figcaption { font-size: 0.6em; padding: 0.4em 0.8em; }
+.slide .idle pre { font-size: 0.78em; padding: 0.7em 0.9em; line-height: 1.5; }
+.slide .shell { font-size: 0.72em; padding: 0.5em 0.9em 0.7em; }
+.slide .exam { font-size: 0.75em; padding: 0.6em 0.9em; }
+.slide code { font-size: 0.88em; }
+.s-array { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4em; }
+.s-array div { display: flex; flex-direction: column; align-items: center; gap: 0.2em; }
+.s-array .v { width: 100%; text-align: center; font-family: var(--f-code); font-weight: 600; font-size: 1.2em; background: var(--sheet); border: 0.12em solid var(--c); border-radius: 0.4em; padding: 0.35em 0; }
+.s-array .i { font-family: var(--f-code); font-size: 0.75em; color: var(--c-ink); font-weight: 600; }
+.deck-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.navbtn { width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--sheet); display: grid; place-items: center; font-size: 20px; cursor: pointer; flex: none; }
+.navbtn:hover:not(:disabled) { border-color: var(--c); }
+.navbtn:disabled { opacity: 0.35; cursor: default; }
+.dots { display: flex; gap: 4px; flex: 1; justify-content: center; flex-wrap: wrap; }
+.dot { width: 28px; height: 28px; border: none; background: transparent; padding: 0; cursor: pointer; display: grid; place-items: center; }
+.dot::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--line); transition: background 0.2s, transform 0.2s; }
+.dot[aria-current="true"]::before { background: var(--c); transform: scale(1.3); }
+.count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 4ch; }
+.present { min-height: 44px; }
+
+@container stage (max-width: 620px) {
+  .slide { aspect-ratio: auto; font-size: 15.5px; padding: 22px 20px; min-height: 320px; }
+  .s-cols, .s-tiles { grid-template-columns: 1fr; }
+  .s-body { justify-content: flex-start; }
+}
+
+/* Present mode: the deck fills the screen */
+.deck.presenting { position: fixed; inset: 0; z-index: 50; background: var(--scrim); padding: calc(68px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); justify-content: safe center; align-items: center; overflow-y: auto; overscroll-behavior: contain; }
+.deck.presenting .stage { width: min(100%, calc((100vh - 170px) * 16 / 9)); width: min(100%, calc((100dvh - 170px) * 16 / 9)); }
+.deck.presenting .present { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); z-index: 51; }
+.deck.presenting .deck-bar { width: min(100%, 900px); }
+.deck.presenting .count { color: #C9D3E3; }
+.deck.presenting .dot::before { background: #5A6478; }
+.deck.presenting .dot[aria-current="true"]::before { background: var(--c); }
+body.locked { overflow: hidden; }
+
+/* Callouts & tables (lesson body) */
+.key { background: var(--c-soft); border-radius: var(--radius); padding: 18px 22px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.key strong.k { font-family: var(--f-display); font-size: 17px; color: var(--c-ink); }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+th { text-align: left; font-family: var(--f-display); font-weight: 700; font-size: 14px; letter-spacing: 0.02em; background: var(--c-soft); color: var(--c-ink); padding: 10px 14px; }
+td { padding: 10px 14px; border-top: 1px solid var(--line-soft); vertical-align: top; }
+td code { white-space: nowrap; }
+td.cell { padding: 6px 8px; min-width: 130px; }
+.cellin { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 40px; }
+
+/* IDLE-style code window */
+.idle { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--code-bg); min-width: 0; }
+.idle figcaption { background: var(--code-bar); padding: 8px 14px; font-family: var(--f-code); font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.wdots { display: inline-flex; gap: 5px; }
+.wdots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); display: block; }
+.slide .wdots i { width: 0.5em; height: 0.5em; }
+.idle pre { margin: 0; padding: 16px 18px; overflow-x: auto; font-family: var(--f-code); font-size: 14.5px; line-height: 1.6; color: var(--code-ink); }
+.k-kw { color: var(--kw); font-weight: 600; } .k-str { color: var(--str); } .k-com { color: var(--com); font-style: italic; } .k-bi { color: var(--bi); }
+.shell { border-top: 1px dashed var(--line); padding: 10px 18px 14px; font-family: var(--f-code); font-size: 13.5px; color: var(--muted); white-space: pre; overflow-x: auto; }
+.shell b { font-family: var(--f-body); font-weight: 600; font-size: 0.85em; letter-spacing: 0.08em; text-transform: uppercase; display: block; }
+.exam { margin: 0; background: var(--exam-bg); border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 18px; font-family: var(--f-code); font-size: 14px; color: var(--exam-ink); overflow-x: auto; line-height: 1.6; }
+.exam-label { font-size: 13.5px; font-weight: 600; color: var(--muted); }
+
+/* Predict, Run, Explain */
+.try { border: 2px solid var(--g0); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+.pre-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pre-step { background: var(--g0-soft); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pre-step h4 { font-size: 18px; color: var(--g0-ink); }
+.pre-step p { font-size: 15px; }
+.write { width: 100%; min-height: 96px; resize: vertical; font: inherit; font-size: 16px; color: var(--ink); border: none; border-radius: 6px; padding: 2px 6px; line-height: 30px; background: var(--sheet) repeating-linear-gradient(to bottom, transparent 0 29px, var(--line) 29px 30px); background-attachment: local; }
+.write:focus { outline: 2px solid var(--g0); }
+
+/* Task cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+.card { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; background: var(--sheet); min-width: 0; }
+.card-top { display: flex; align-items: center; gap: 12px; }
+.badge { flex: none; min-width: 46px; height: 46px; padding: 0 6px; border-radius: 12px; background: var(--c); color: var(--sheet); font-family: var(--f-display); font-weight: 800; font-size: 16px; display: grid; place-items: center; }
+.card h4 { font-size: 19px; font-weight: 700; flex: 1; }
+.file { align-self: flex-start; font-family: var(--f-code); font-size: 12.5px; padding: 3px 9px; border-radius: 6px; background: var(--line-soft); color: var(--muted); overflow-wrap: anywhere; }
+.card p, .card li { font-size: 15.5px; }
+.card ul { margin: 0; padding-left: 20px; }
+.hint { font-size: 14px; color: var(--muted); }
+.card.wide { grid-column: 1 / -1; }
+.card.reuse { border: 2px solid var(--c); }
+.card.chal { background: var(--chal-soft); border: 1.5px dashed var(--chal); }
+.card.chal .badge { background: var(--chal); }
+.card .done { margin-top: auto; padding-top: 6px; }
+.card.is-done { border-color: var(--lib); }
+
+/* Ticks */
+.tick { display: flex; align-items: center; gap: 12px; font-size: 15.5px; cursor: pointer; min-height: 44px; }
+.tick input { width: 24px; height: 24px; accent-color: var(--lib); cursor: pointer; flex: none; margin: 0; }
+.checklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.cl-box { background: var(--lib-soft); border-radius: var(--radius); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cl-box h4 { font-size: 16px; color: var(--lib-ink); margin-bottom: 4px; }
+.cl-box .tick { border-bottom: 1px solid color-mix(in srgb, var(--lib) 20%, transparent); }
+.cl-box .tick:last-child { border-bottom: none; }
+.cl-sum { font-family: var(--f-display); font-weight: 700; font-size: 18px; color: var(--lib-ink); display: flex; align-items: center; gap: 12px; }
+.cl-sum .prog-bar { max-width: 280px; }
+.cl-sum .prog-bar i { background: var(--lib); }
+
+/* Lists of steps */
+.pattern { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; padding: 0; margin: 0; counter-reset: pt; }
+.pattern li { list-style: none; background: var(--c-soft); border-radius: 12px; padding: 14px; font-size: 15px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pattern li::before { counter-increment: pt; content: counter(pt); font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1; color: var(--c); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.kbd { font-family: var(--f-code); font-size: 0.85em; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 6px; padding: 1px 7px; background: var(--sheet); white-space: nowrap; }
+
+.note { font-size: 14px; color: var(--muted); }
+/* Web design group colour and code colouring */
+[data-g="7"] { --c: var(--g7); --c-soft: var(--g7-soft); --c-ink: var(--g7-ink); }
+.k-tag { color: var(--kw); font-weight: 600; } .k-attr { color: var(--bi); }
+/* Slide diagrams: page structure, box model, floats */
+.s-page { display: flex; flex-direction: column; gap: 0.3em; font-family: var(--f-code); font-size: 0.72em; }
+.s-page > div { border: 0.12em solid var(--c); border-radius: 0.4em; padding: 0.45em 0.6em; background: var(--sheet); }
+.s-page .sp-m { display: flex; flex-direction: column; gap: 0.3em; padding-bottom: 0.6em; }
+.s-page .sp-s { border: 0.1em dashed var(--c); border-radius: 0.35em; padding: 0.5em 0.6em; background: var(--c-soft); }
+.s-box { background: #FCE8C8; border: 0.1em dashed #B7791F; padding: 1.4em 1.2em 1.2em; position: relative; border-radius: 0.4em; color: #3A2A08; }
+.s-box span { position: absolute; top: 0.25em; left: 0.6em; font-size: 0.65em; font-family: var(--f-code); font-weight: 600; }
+.s-box .sb-border { border: 0.25em solid #1F3A5F; padding: 1.4em 1em 1em; position: relative; background: #DCEBD9; }
+.s-box .sb-pad { position: relative; padding: 1.5em 1.2em 1.2em; background: #DCEBD9; }
+.s-box .sb-content { background: #FFFFFF; border: 0.08em solid #9AA5B4; padding: 0.8em; text-align: center; font-family: var(--f-code); font-size: 0.75em; color: #1C2433; }
+.s-float { border: 0.12em solid var(--line); border-radius: 0.4em; padding: 0.5em; background: var(--sheet); font-family: var(--f-code); font-size: 0.68em; display: grid; grid-template-columns: 62fr 30fr; column-gap: 8%; row-gap: 0.5em; }
+.s-float div { padding: 1.4em 0.6em; border-radius: 0.35em; background: var(--c-soft); border: 0.1em solid var(--c); }
+.s-float .sf-f { grid-column: 1 / -1; padding: 0.6em; background: var(--line-soft); border-color: var(--line); }
+
+/* Data files to copy into IDLE */
+.datafile { border: 1.5px solid var(--g5); border-radius: 12px; overflow: hidden; min-width: 0; background: var(--sheet); }
+.df-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 10px 8px 14px; background: var(--g5-soft); }
+.df-name { font-family: var(--f-code); font-weight: 600; font-size: 14px; color: var(--g5-ink); }
+.df-meta { font-size: 13px; color: var(--muted); flex: 1; min-width: 160px; }
+.df-copy { min-height: 40px; font-size: 14px; }
+.df-copy.ok { border-color: var(--lib); color: var(--lib-ink); }
+.df-body { margin: 0; padding: 12px 16px; font-family: var(--f-code); font-size: 13.5px; line-height: 1.55; max-height: 220px; overflow: auto; color: var(--code-ink); }
+
+
+@media (max-width: 760px) {
+  .sec-head { padding: 24px 20px; grid-template-columns: 1fr; }
+  .sec-num { grid-row: auto; font-size: 72px; }
+  .jump { padding: 12px 20px; }
+  .sec-body { padding: 24px 20px; }
+  .sec-foot { padding: 16px 20px; }
+  .pre-steps, .two, .checklist { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .tile, .prog-bar i, .dot::before { transition: none; } .tile:hover { transform: none; } }
+@media print {
+  body { background: #FFFFFF; padding: 0; }
+  .topbar, .sec-foot, .jump, .deck-bar { display: none; }
+  .slide[hidden] { display: flex; }
+  .slide { break-inside: avoid; margin-bottom: 12px; }
+  .card, .try, .key, .idle, .tbl { break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#home">Higher Computing Workbook</a>
+    <span class="crumb" id="crumb" hidden></span>
+    <a class="btn" id="menuBtn" href="#home" hidden>&#9776; Menu</a>
+  </div>
+</div>
+
+<div class="wrap" id="app"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- small helpers for writing content ---------- */
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function tidy(src) { return src.replace(/^\n/, "").replace(/\s+$/, ""); }
+  // an IDLE-style code window
+  function code(src, name, shell) {
+    return '<figure class="idle"><figcaption><span class="wdots"><i></i><i></i><i></i></span>' + esc(name || "program.py") +
+      '</figcaption><pre data-py>' + esc(tidy(src)) + "</pre>" +
+      (shell ? '<div class="shell"><b>Shell</b>' + esc(tidy(shell)) + "</div>" : "") + "</figure>";
+  }
+  function shellOnly(out) {
+    return '<figure class="idle"><figcaption><span class="wdots"><i></i><i></i><i></i></span>Shell</figcaption><div class="shell" style="border-top:none">' + esc(tidy(out)) + "</div></figure>";
+  }
+  function exam(src) { return '<pre class="exam">' + esc(tidy(src)) + "</pre>"; }
+  function table(head, rows) {
+    return "<table><tr>" + head.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr>" +
+      rows.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>"; }).join("") + "</table>";
+  }
+  function tiles(items, n) {
+    return '<div class="s-tiles" style="--n:' + (n || items.length) + '">' + items.map(function (t) {
+      return '<div class="s-tile">' + (t.big ? '<span class="big">' + t.big + "</span>" : "") + '<b class="h">' + t.h + "</b><span>" + t.p + "</span></div>";
+    }).join("") + "</div>";
+  }
+
+  /* ---------- the course ---------- */
+  var DATA = {"hammer.csv": "Angus MacLeod,MacLeod,31.5\nBryce Fraser,Fraser,28.75\nCalum Grant,Grant,33.1\nDouglas Munro,Munro,25.0\nEwan Stewart,Stewart,30.0\nFergus Campbell,Campbell,29.95\nGordon Murray,Murray,34.2\nHector Ross,Ross,27.6\n", "marks.txt": "67\n45\n82\n91\n38\n74\n59\n50\n88\n62\n71\n49\n", "munros.csv": "Ben Nevis,Lochaber,1345\nBen Macdui,Cairngorms,1309\nBraeriach,Cairngorms,1296\nCairn Toul,Cairngorms,1291\nCairn Gorm,Cairngorms,1245\nAonach Beag,Lochaber,1234\nAonach Mor,Lochaber,1221\nCarn Mor Dearg,Lochaber,1220\nBen Lawers,Southern Highlands,1214\nBen More,Southern Highlands,1174\nStob Binnein,Southern Highlands,1165\nLochnagar,Cairngorms,1155\nSchiehallion,Southern Highlands,1083\nAn Teallach,Northern Highlands,1062\nBen Wyvis,Northern Highlands,1046\nBuachaille Etive Mor,Glen Coe,1022\nBen Vorlich,Southern Highlands,985\nBen Lomond,Southern Highlands,974\nBen Chonzie,Southern Highlands,931\nBen Hope,Northern Highlands,927\n", "pupils.csv": "Ava,72\nBen,45\nCara,88\nDev,61\nEllie,38\nFinn,50\nGrace,93\nHamza,57\nIsla,49\nJack,76\nKirsty,64\nLiam,81\n", "pupils_with_header.csv": "Name,Mark\nAva,72\nBen,45\nCara,88\nDev,61\nEllie,38\nFinn,50\nGrace,93\nHamza,57\nIsla,49\nJack,76\nKirsty,64\nLiam,81\n", "songs.csv": "Harbour Lights,The Haar,214,8812\nNorthern Line,Loch Rays,187,15230\nSleet and Static,The Haar,243,4410\nWee Hours,Ceilidh Machine,176,22105\nGlasgow Rain,Loch Rays,201,9876\nPaper Boats,Skye Signal,232,3021\nMidnight Ferry,The Haar,268,12054\nBright Side of Leith,Ceilidh Machine,195,18763\nCoastline,Skye Signal,221,6540\nThistle and Thorn,Loch Rays,259,7302\nLast Train Home,Ceilidh Machine,183,25418\nFirth of Forth,Skye Signal,247,5199\n", "weather.csv": "Mon 3 Nov,Aviemore,6.5,2.4\nTue 4 Nov,Aviemore,4.0,0.0\nWed 5 Nov,Aviemore,-1.5,0.0\nThu 6 Nov,Aviemore,2.5,5.6\nFri 7 Nov,Aviemore,8.0,12.2\nSat 8 Nov,Aviemore,9.5,3.1\nSun 9 Nov,Aviemore,3.0,0.0\nMon 10 Nov,Aviemore,-3.5,0.0\nTue 11 Nov,Aviemore,-2.0,0.8\nWed 12 Nov,Aviemore,1.5,4.4\nThu 13 Nov,Aviemore,5.5,0.0\nFri 14 Nov,Aviemore,7.0,9.7\nSat 15 Nov,Aviemore,4.5,1.2\nSun 16 Nov,Aviemore,0.5,0.0\n"};
+  var FILE_NOTES = {
+    "munros.csv": "Name, region, height in metres",
+    "pupils.csv": "Name, mark",
+    "pupils_with_header.csv": "A heading row, then name, mark",
+    "marks.txt": "One mark per line",
+    "weather.csv": "Day, town, highest temperature, rainfall in mm (made-up readings)",
+    "songs.csv": "Title, artist, length in seconds, number of plays (made-up bands)",
+    "hammer.csv": "Name, clan, distance in metres (made-up competitors)"
+  };
+  // a data file the pupil copies into IDLE and saves next to their program
+  function dataFile(name) {
+    var lines = DATA[name].replace(/\n$/, "").split("\n").length;
+    return '<div class="datafile"><div class="df-bar"><span class="df-name">' + name + '</span><span class="df-meta">' + FILE_NOTES[name] + " · " + lines + ' lines</span><button type="button" class="btn df-copy" data-copy="' + name + '">Copy file</button></div>' +
+      '<pre class="df-body">' + esc(DATA[name]) + "</pre></div>";
+  }
+  var FILE_HELP = '<div class="key"><strong class="k">Getting a data file</strong><p>Press <b>Copy file</b>. In IDLE choose <span class="kbd">File</span> › <span class="kbd">New File</span>, paste, then <span class="kbd">Save As</span> with the exact file name shown, in the <b>same folder</b> as your program. If it saves as <code>munros.csv.py</code>, set “Save as type” to <b>All files</b> and save again.</p></div>';
+
+  var GROUPS = [
+    { g: "0", name: "Start here", sub: "", nums: [0], library: true },
+    { g: "1", name: "Sub-programs", sub: "Sections 1 to 3", nums: [1, 2, 3] },
+    { g: "2", name: "Pre-defined functions", sub: "Sections 4 and 5", nums: [4, 5] },
+    { g: "3", name: "Data structures", sub: "Sections 6 to 8", nums: [6, 7, 8] },
+    { g: "5", name: "Files", sub: "Sections 9 and 10", nums: [9, 10] },
+    { g: "4", name: "Standard algorithms", sub: "Sections 11 to 13 · needed for the exam", nums: [11, 12, 13] },
+    { g: "6", name: "Projects", sub: "Section 14", nums: [14] }
+  ];
+
+  var S = [];
+
+  S[0] = { title: "Getting started at Higher", tile: "What's new, your Higher Code Library and an N5 warm-up", g: "0",
+    lead: "Higher builds on everything from National 5. You'll split programs into sub-programs, store data in records, read and write files, and learn three more standard algorithms. Every program you save goes into your <b>Higher Code Library</b> for the assignment.",
+    slides: [
+      { k: "What's new", t: "Five new things at Higher", b: tiles([
+        { big: "1", h: "Sub-programs", p: "Procedures and functions with parameters" },
+        { big: "2", h: "Pre-defined functions", p: "Substrings, ASCII, int() and modulus" },
+        { big: "3", h: "Records", p: "Group related data of different types" },
+        { big: "4", h: "Files", p: "Read and write CSV and txt files" },
+        { big: "5", h: "3 new algorithms", p: "Linear search, min and max, count occurrences" }], 5) },
+      { k: "Still needed", t: "Your N5 standard algorithms still matter", b: tiles([
+        { h: "Input validation", p: "Keep asking until the input is valid" },
+        { h: "Running total", p: "total = total + value inside a loop" },
+        { h: "Traversing an array", p: "Visit every element, first to last" }], 3) +
+        "<p>Higher programs use them all the time, now wrapped up in sub-programs.</p>" },
+      { k: "Your Higher Code Library", t: "Same habits, new prefix", b:
+        table(["File name", "What it is"], [["<code>H02B_GetValidNumber.py</code>", "Higher Section 2, task B"], ["<code>H11E1_RegionSearch.py</code>", "Higher Section 11, challenge 1"]]) +
+        '<div class="s-key">Header comment, meaningful camelCase names, comments and neat layout, just like N5. Keep data files in the <b>same folder</b> as your programs.</div>' }
+    ],
+    predict: { t: "Which N5 algorithm is this?", code: `total = 0
+for counter in range(1, 5):
+    total = total + counter
+print(total)`, q: ["What will be displayed?", "Were you right?", "Which N5 standard algorithm is this?"] },
+    tasks: [
+      { id: "H00A", t: "Validated Average", f: "H00A_ValidatedAverage.py", b: "<p>Ask how many marks there are (1 to 10, validated). Ask for each mark, validating it (0 to 100), and keep a running total. Show the average to 1 decimal place.</p>" },
+      { id: "H00B", t: "Warm Days", f: "H00B_WarmDays.py", b: "<p>Traverse these arrays. Show every day warmer than 10 degrees, then the average temperature.</p>" + code(`days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+temperatures = [12.5, 9.0, 14.5, 11.0, 8.5, 15.0, 10.5]`, "starting arrays") }
+    ],
+    chals: [
+      { id: "H00E1", t: "Pass or Fail", f: "H00E1_PassFail.py", b: "<p>Make parallel arrays of 5 names and marks. Traverse them and show each pupil with “Pass” (50 or more) or “Fail”.</p>" }
+    ],
+    ican: ["use the three N5 standard algorithms", "save Higher programs with an H file name"],
+    lib: []
+  };
+
+  S[1] = { title: "Procedures and parameters", tile: "def, calling a sub-program, formal and actual parameters", g: "1",
+    lead: "A <b>procedure</b> is a named block of code that does a job. You define it once with <code>def</code> and call it as often as you like. <b>Parameters</b> pass values into it.",
+    slides: [
+      { k: "Learn it", t: "Why use sub-programs?", b: tiles([
+        { h: "Define once, use often", p: "Call the same code as many times as you need" },
+        { h: "Easier to read", p: "The main program reads like a plan" },
+        { h: "Easier to test", p: "Check each sub-program on its own" },
+        { h: "Reusable", p: "Copy it into your next program" }], 4) },
+      { k: "Worked example", t: "Defining and calling a procedure", b: code(`def displayReceipt(item, price):
+    print("Item: " + item)
+    print("Price: £" + str(price))
+
+
+# Main program
+displayReceipt("Crisps", 0.85)
+displayReceipt("Juice", 1.20)`, "worked_example.py", `Item: Crisps
+Price: £0.85
+Item: Juice
+Price: £1.2`) },
+      { k: "Learn it", t: "Formal and actual parameters", b: table(["", "Where it appears", "In the example"], [
+        ["<b>Formal parameter</b>", "In the <code>def</code> line", "<code>item</code>, <code>price</code>"],
+        ["<b>Actual parameter</b>", "In the call", '<code>"Crisps"</code>, <code>0.85</code>']]) +
+        '<div class="s-key">Actual parameters are matched to formal parameters <b>in order</b>. Sub-programs go at the top. Python reads the <code>def</code> but runs nothing until it is called.</div>' }
+    ],
+    predict: { t: "What order are things displayed in?", code: `def show(a, b):
+    print(a - b)
+
+
+print("Start")
+show(10, 3)
+show(3, 10)
+x = 5
+show(x, 2)`, q: ["Write every line of output.", "Were you right?", "Why do show(10, 3) and show(3, 10) give different answers?"] },
+    tasks: [
+      { id: "H01A", t: "Welcome Card", f: "H01A_WelcomeCard.py", b: "<p>Write a procedure <code>displayCard(name, yearGroup)</code> that displays a welcome card. Call it three times with different pupils.</p>" },
+      { id: "H01B", t: "Times Table Procedure", f: "H01B_TimesTableProcedure.py", b: "<p>Write <code>displayTimesTable(number, upTo)</code>. Ask the user which table and how far, then call the procedure with their answers.</p>" },
+      { id: "H01C", t: "Draw a Box", f: "H01C_DrawBox.py", b: "<p>Write <code>drawBox(width, height, symbol)</code> that draws a box of symbols. Call it twice with different sizes and symbols.</p>" + shellOnly(`*****
+*****
+*****`) }
+    ],
+    chals: [
+      { id: "H01E1", t: "Receipt Lines", f: "H01E1_ReceiptLine.py", b: "<p>Write <code>displayLine(item, price, quantity)</code> that works out the line total and shows it. Use it to print a three-line receipt.</p>" },
+      { id: "H01E2", t: "Star Rating", f: "H01E2_StarRating.py", b: "<p>Write <code>showStars(filmName, rating)</code> that shows a rating out of 5, like <code>Your film: ****-</code>. Validate the user's rating (1 to 5) before calling it.</p>" }
+    ],
+    ican: ["define and call a procedure", "explain the difference between formal and actual parameters", "pass several parameters in the right order"],
+    lib: [{ key: "lib-h01b", label: "<code>H01B_TimesTableProcedure.py</code> (procedure with parameters)" }]
+  };
+
+  S[2] = { title: "Functions", tile: "Sub-programs that return a value", g: "1",
+    lead: "A <b>function</b> is a sub-program that sends a value back with <code>return</code>. You use the answer in your main program, just like <code>len()</code> or <code>round()</code>.",
+    slides: [
+      { k: "Learn it", t: "Procedure or function?", b: table(["", "Procedure", "Function"], [
+        ["What it does", "Carries out a job", "Works out a value"],
+        ["Sends back", "Nothing", "One value (or more) with <code>return</code>"],
+        ["How you call it", 'On its own line: <code>displayCard("Ava", "S5")</code>', "In an expression: <code>area = calculateArea(3)</code>"]]) },
+      { k: "Worked example", t: "A function that returns an answer", b: code(`def calculateArea(radius):
+    area = 3.14159 * radius ** 2
+    return area
+
+
+# Main program
+userRadius = float(input("Enter the radius in cm: "))
+answer = calculateArea(userRadius)
+print("Area: " + str(round(answer, 2)) + " square cm")`, "worked_example.py") },
+      { k: "For your Code Library", t: "Input validation as a function", b: code(`def getValidNumber(prompt, low, high):
+    number = int(input(prompt))
+    while number < low or number > high:
+        print("Error - must be between " + str(low) + " and " + str(high))
+        number = int(input(prompt))
+    return number
+
+
+mark = getValidNumber("Enter a mark (0-100): ", 0, 100)`, "H02B_GetValidNumber.py") +
+        "<p>The N5 standard algorithm, now reusable in any program with any limits.</p>" }
+    ],
+    predict: { t: "Functions inside expressions", code: `def double(number):
+    return number * 2
+
+
+print(double(4) + double(1))
+result = double(double(3))
+print(result)`, q: ["What are the two lines of output?", "Were you right?", "Explain how Python works out double(double(3))."] },
+    tasks: [
+      { id: "H02A", t: "Circle Area", f: "H02A_CircleArea.py", b: "<p>Type in the worked example. Then use the function again to show the area of a circle with <b>twice</b> the radius.</p>" },
+      { id: "H02B", t: "Get a Valid Number", f: "H02B_GetValidNumber.py", reuse: true, b: "<p>Write <code>getValidNumber(prompt, low, high)</code> from the slides. Use it to get a mark (0 to 100) and an age (11 to 18).</p><p class=\"hint\">You'll copy this function into lots of later programs.</p>" },
+      { id: "H02C", t: "Temperature Table", f: "H02C_TemperatureTable.py", b: "<p>Write <code>celsiusToFahrenheit(celsius)</code> (F = C × 9 / 5 + 32). Use it in a loop to show a table from −10 to 40 degrees in steps of 10.</p><p class=\"hint\"><code>range(-10, 41, 10)</code> counts in tens.</p>" }
+    ],
+    chals: [
+      { id: "H02E1", t: "Grade Function", f: "H02E1_GradeFunction.py", b: "<p>Write <code>calculateGrade(mark)</code> that returns A (70+), B (60+), C (50+) or D.</p>" },
+      { id: "H02E2", t: "Total and Average", f: "H02E2_TotalAndAverage.py", b: "<p>Write a function that takes an array of numbers and returns <b>two</b> values: the total and the average.</p><p class=\"hint\"><code>return total, average</code> then <code>scoreTotal, scoreAverage = calculateTotalAndAverage(scores)</code></p>" }
+    ],
+    ican: ["write a function that returns a value", "use a returned value in the main program", "explain the difference between a procedure and a function"],
+    lib: [{ key: "lib-h02b", label: "<code>H02B_GetValidNumber.py</code> (validation function)" }]
+  };
+
+  S[3] = { title: "Scope", tile: "Local and global variables", g: "1",
+    lead: "The <b>scope</b> of a variable is the part of the program where it can be used. A <b>local</b> variable belongs to one sub-program. A <b>global</b> variable belongs to the whole program.",
+    slides: [
+      { k: "Learn it", t: "Local and global variables", b: tiles([
+        { h: "Local", p: "Created inside a sub-program. It only exists while that sub-program runs." },
+        { h: "Global", p: "Created in the main program. It can be seen anywhere in the program." }], 2) +
+        '<div class="s-key">Parameters are local too: <code>price</code> only exists inside the function it belongs to.</div>' },
+      { k: "Learn it", t: "A local variable disappears", b: code(`def calculateDiscount(price):
+    discount = price * 0.1      # local
+    return discount
+
+
+itemPrice = 2.50                # global
+saving = calculateDiscount(itemPrice)
+print(saving)                   # works
+print(discount)                 # crashes - discount only exists inside the function`, "scope.py") },
+      { k: "Learn it", t: "Why programmers prefer local variables", b: tiles([
+        { h: "No clashes", p: "Two sub-programs can both use a variable called total" },
+        { h: "Safer", p: "A sub-program can't change data somewhere else by accident" },
+        { h: "Reusable", p: "It only depends on its parameters, so it works in any program" }], 3) +
+        '<div class="s-key">Pass data <b>in</b> with parameters and send it <b>back</b> with <code>return</code>.</div>' }
+    ],
+    predict: { t: "Inside and outside", code: `score = 10
+
+
+def addBonus():
+    score = 50
+    print("Inside: " + str(score))
+
+
+addBonus()
+print("Outside: " + str(score))`, q: ["What are the two lines of output?", "Were you right?", "Why is the score outside the function not 50?"] },
+    tasks: [
+      { id: "H03A", t: "Scope Detective", f: "H03A_ScopeDetective.py", wide: true, b: "<p>Type in and run this program. Then fill in the table.</p>" + code(`def calculateDiscount(price):
+    discount = price * 0.1
+    return discount
+
+
+def displayPrice(item, finalPrice):
+    message = item + " costs £" + str(round(finalPrice, 2))
+    print(message)
+
+
+# Main program
+shopName = "Tuck Shop"
+itemPrice = 2.50
+saving = calculateDiscount(itemPrice)
+displayPrice("Pasta pot", itemPrice - saving)
+print("Thank you for shopping at the " + shopName)`, "H03A_ScopeDetective.py") +
+        '<div class="tbl">' + table(["Variable", "Local or global?", "Where does it exist?"], [
+          ["<code>discount</code>", "@h3-1a", "@h3-1b"], ["<code>message</code>", "@h3-2a", "@h3-2b"], ["<code>finalPrice</code>", "@h3-3a", "@h3-3b"],
+          ["<code>shopName</code>", "@h3-4a", "@h3-4b"], ["<code>saving</code>", "@h3-5a", "@h3-5b"]]) + "</div>" },
+      { id: "H03B", t: "Fix the Bonus", f: "H03B_FixTheBonus.py", b: "<p>This program should add 50 to the score, but outside the function it is still 10. Rewrite <code>addBonus</code> so it takes the score as a <b>parameter</b> and <b>returns</b> the new score.</p>" + code(`score = 10
+
+
+def addBonus():
+    newScore = score + 50
+    print("Inside the function: " + str(newScore))
+
+
+addBonus()
+print("Outside the function: " + str(score))`, "starting code") },
+      { id: "H03C", t: "Click Counter", f: "H03C_ClickCounter.py", b: "<p>This works, but <code>addClick</code> changes a global variable. Rewrite it so the count is passed in and returned.</p>" + code(`clicks = 0
+
+
+def addClick():
+    global clicks
+    clicks = clicks + 1
+
+
+answer = input("Click? (y/n): ")
+while answer == "y":
+    addClick()
+    print("Clicks so far: " + str(clicks))
+    answer = input("Click? (y/n): ")
+print("Final count: " + str(clicks))`, "starting code") }
+    ],
+    chals: [
+      { id: "H03E1", t: "Same Name, Different Variables", f: "H03E1_SameName.py", b: "<p>Write two functions that each use a local variable called <code>total</code>: <code>addUp(numbers)</code> returns the sum, and <code>countBig(numbers, limit)</code> returns how many values are over the limit. Show that they don't interfere.</p>" },
+      { id: "H03E2", t: "Explain It", f: "Written task", b: "<p>Explain to someone in S3 why programmers avoid changing global variables inside sub-programs.</p>@@h3-explain" }
+    ],
+    ican: ["say whether a variable is local or global", "explain why local variables are safer", "use parameters and return instead of a global variable"],
+    lib: [{ key: "lib-h03b", label: "<code>H03B_FixTheBonus.py</code> (parameter and return)" }]
+  };
+
+  S[4] = { title: "Substrings and ASCII", tile: "Taking part of a string, ord() and chr()", g: "2",
+    lead: "Python has pre-defined functions to take part of a string (a <b>substring</b>) and to convert between characters and their <b>ASCII</b> codes.",
+    slides: [
+      { k: "Learn it", t: "Substrings", b: "<p>With <code>word = \"Glasgow\"</code>:</p>" + table(["Code", "Result", "Meaning"], [
+        ["<code>word[0:3]</code>", '"Gla"', "Indexes 0, 1 and 2"], ["<code>word[3:7]</code>", '"sgow"', "Indexes 3 to 6"],
+        ["<code>word[4:]</code>", '"gow"', "Index 4 to the end"], ["<code>word[2:3]</code>", '"a"', "One character"]]) +
+        '<div class="s-key"><code>[start:end]</code> starts at <b>start</b> and stops <b>before</b> end. Indexes start at 0.</div>' },
+      { k: "Learn it", t: "Characters and ASCII codes", b: table(["Code", "Result"], [
+        ['<code>ord("A")</code>', "65"], ['<code>ord("a")</code>', "97"], ['<code>ord("0")</code>', "48"],
+        ["<code>chr(66)</code>", '"B"'], ['<code>chr(ord("C") + 1)</code>', '"D"']]) +
+        '<div class="s-key">Capitals are 65 to 90, lower case 97 to 122, digits 48 to 57.</div>' },
+      { k: "Worked example", t: "Initials and usernames", b: code(`firstName = input("Enter your first name: ")
+surname = input("Enter your surname: ")
+
+initials = firstName[0:1] + surname[0:1]
+username = surname[0:4] + firstName[0:1]
+
+print("Initials: " + initials)
+print("Username: " + username)`, "worked_example.py", `Enter your first name: Jamie
+Enter your surname: Murray
+Initials: JM
+Username: MurrJ`) }
+    ],
+    predict: { t: "Four lines of output", code: `word = "Glasgow"
+print(word[0:4])
+print(word[4:])
+print(ord(word[0:1]))
+print(chr(ord("a") + 1))`, q: ["Write all four lines.", "Were you right?", "Why does word[4:] not include the s?"] },
+    tasks: [
+      { id: "H04A", t: "Initials and Usernames", f: "H04A_Initials.py", b: "<p>Type in the worked example. Test it with a short surname like <b>Lee</b>. What happens?</p>" },
+      { id: "H04B", t: "ASCII Table", f: "H04B_AsciiTable.py", b: "<p>Use a loop and <code>chr()</code> to show the codes 65 to 90 and their letters. Then use <code>ord()</code> to show the code for one letter.</p>" },
+      { id: "H04C", t: "Secret Code", f: "H04C_SecretCode.py", b: "<p>Write <code>encode(message)</code> that moves every character on by one ASCII code, so <b>HAL</b> becomes <b>IBM</b>.</p><p class=\"hint\">Look at one character at a time with <code>message[index:index + 1]</code>.</p>" }
+    ],
+    chals: [
+      { id: "H04E1", t: "Postcode Area", f: "H04E1_PostcodeArea.py", b: "<p>Write <code>getArea(postcode)</code> that returns the capital letters at the start of a postcode: <b>EH12 5AB</b> gives <b>EH</b>, <b>G1 1XQ</b> gives <b>G</b>. Stop at the first character that isn't a capital (code 65 to 90).</p>" },
+      { id: "H04E2", t: "Palindrome Checker", f: "H04E2_Palindrome.py", b: "<p>Write <code>reverse(word)</code> using substrings, then say whether a word reads the same backwards (like <b>racecar</b>).</p>" }
+    ],
+    ican: ["take a substring with [start:end]", "convert between characters and ASCII codes with ord() and chr()", "loop through a string one character at a time"],
+    lib: [{ key: "lib-h04c", label: "<code>H04C_SecretCode.py</code> (substrings, ord and chr)" }]
+  };
+
+  S[5] = { title: "int() and modulus", tile: "Rounding down and remainders", g: "2",
+    lead: "<code>int()</code> turns a real number into an integer by chopping off the decimal part. <b>Modulus</b> (<code>%</code>) gives the remainder after dividing.",
+    slides: [
+      { k: "Learn it", t: "int() chops, round() rounds", b: table(["Value", "int()", "round()"], [
+        ["7.9", "7", "8"], ["7.2", "7", "7"], ["-2.5", "-2", "-2"]]) +
+        '<div class="s-key"><code>int()</code> just removes the decimal part. It never rounds up.</div>' },
+      { k: "Learn it", t: "Modulus gives the remainder", b: table(["Code", "Result", "Because"], [
+        ["<code>17 % 5</code>", "2", "17 = 3 × 5, remainder 2"], ["<code>20 % 4</code>", "0", "4 goes in exactly"], ["<code>9 % 2</code>", "1", "Odd numbers leave 1"]]) +
+        tiles([{ h: "Even or odd", p: "number % 2 == 0" }, { h: "Every 10th", p: "count % 10 == 0" }, { h: "Minutes and seconds", p: "int(s / 60) and s % 60" }], 3) },
+      { k: "Worked example", t: "Seconds to minutes and seconds", b: code(`def displayTime(totalSeconds):
+    minutes = int(totalSeconds / 60)
+    seconds = totalSeconds % 60
+    print(str(minutes) + " min " + str(seconds) + " sec")
+
+
+displayTime(754)`, "worked_example.py", "12 min 34 sec") }
+    ],
+    predict: { t: "Four lines of output", code: `print(int(9.99))
+print(17 % 5)
+print(20 % 4)
+print(int(17 / 5))`, q: ["Write all four lines.", "Were you right?", "What do lines 2 and 4 tell you about 17 divided by 5?"] },
+    tasks: [
+      { id: "H05A", t: "Time Converter", f: "H05A_TimeConverter.py", b: "<p>Write <code>displayTime(totalSeconds)</code> like the worked example. Ask the user for a number of seconds and call it. Test it with 3600.</p>" },
+      { id: "H05B", t: "Odd or Even", f: "H05B_OddOrEven.py", b: "<p>Write <code>isEven(number)</code> that returns <code>True</code> or <code>False</code>. Use it to label the numbers 1 to 10 as odd or even.</p>" },
+      { id: "H05C", t: "Pounds and Pence", f: "H05C_PocketMoney.py", b: "<p>Write <code>splitMoney(totalPence)</code> that returns pounds and pence, so 1437 gives £14 and 37p.</p>" }
+    ],
+    chals: [
+      { id: "H05E1", t: "Leap Year", f: "H05E1_LeapYear.py", b: "<p>Write <code>isLeapYear(year)</code>. A year is a leap year if it divides by 4 but not by 100, <b>or</b> if it divides by 400. Check 2024, 2000 and 1900.</p>" },
+      { id: "H05E2", t: "Caesar Cipher", f: "H05E2_CaesarCipher.py", b: "<p>Shift each capital letter by a key, wrapping from Z back to A: with key 3, <b>HELLO WORLD</b> becomes <b>KHOOR ZRUOG</b>. Leave spaces alone. Then decrypt it.</p><p class=\"hint\">Position in alphabet = <code>ord(letter) - 65</code>. New position = <code>(position + key) % 26</code>.</p>" }
+    ],
+    ican: ["convert a real number to an integer with int()", "use modulus to find a remainder", "explain the difference between int() and round()"],
+    lib: [{ key: "lib-h05a", label: "<code>H05A_TimeConverter.py</code> (int and modulus)" }]
+  };
+
+  S[6] = { title: "Parallel arrays", tile: "Arrays passed in and out of sub-programs", g: "3",
+    lead: "Parallel arrays store related data in separate arrays, linked by the same index. At Higher you pass them in and out of sub-programs, and build them with <code>.append()</code>.",
+    slides: [
+      { k: "Learn it", t: "Building an array with append", b: code(`names = []
+names.append("Ava")
+names.append("Ben")
+print(names)        # ['Ava', 'Ben']
+print(len(names))   # 2`, "append.py") +
+        '<div class="s-key">Start with an empty array <code>[]</code>. <code>.append()</code> adds an element to the end, so you don\'t need to know the size in advance.</div>' },
+      { k: "Learn it", t: "Same index, same thing", b: table(["Index", "0", "1", "2"], [
+        ["<code>names</code>", "Ava", "Ben", "Cara"], ["<code>positions</code>", "Goalkeeper", "Defender", "Striker"]]) +
+        "<p><code>names[1]</code> and <code>positions[1]</code> both describe Ben.</p>" },
+      { k: "Worked example", t: "A function that returns two arrays", b: code(`def getPlayers(numberOfPlayers):
+    names = []
+    positions = []
+    for counter in range(numberOfPlayers):
+        names.append(input("Name: "))
+        positions.append(input("Position: "))
+    return names, positions
+
+
+playerNames, playerPositions = getPlayers(3)`, "worked_example.py") }
+    ],
+    predict: { t: "Arrays as parameters", code: `names = ["Ava", "Ben", "Cara"]
+ages = [15, 16, 15]
+
+
+def show(nameList, ageList, position):
+    print(nameList[position] + " is " + str(ageList[position]))
+
+
+show(names, ages, 2)
+show(names, ages, 0)`, q: ["What are the two lines of output?", "Were you right?", "The arrays are called names and ages, but the function uses nameList and ageList. Why does it still work?"] },
+    tasks: [
+      { id: "H06A", t: "Team Sheet", f: "H06A_TeamSheet.py", b: "<p>Write <code>getPlayers(numberOfPlayers)</code> that returns names and positions, and <code>displayTeam(names, positions)</code> that shows a numbered team sheet.</p>" },
+      { id: "H06B", t: "Above Average", f: "H06B_ClassAverage.py", b: "<p>Write <code>calculateAverage(marks)</code> and <code>displayAboveAverage(names, marks, average)</code>. Use these arrays.</p>" + code(`pupilNames = ["Ava", "Ben", "Cara", "Dev", "Ellie", "Finn"]
+pupilMarks = [72, 45, 88, 61, 38, 50]`, "starting arrays") }
+    ],
+    chals: [
+      { id: "H06E1", t: "Sale Prices", f: "H06E1_SalePrices.py", b: "<p>Write <code>applyDiscount(prices, percent)</code> that returns a <b>new</b> array of reduced prices. Show each item's old and new price with 20% off.</p>" },
+      { id: "H06E2", t: "Validated Marks", f: "H06E2_ValidatedMarks.py", reuse: true, b: "<p>Copy <code>getValidNumber</code> from H02B into a new program. Use it to validate the class size and every mark as you fill parallel arrays.</p>" }
+    ],
+    ican: ["build an array with append", "pass arrays into sub-programs", "return more than one array from a function"],
+    lib: [{ key: "lib-h06a", label: "<code>H06A_TeamSheet.py</code> (function returning parallel arrays)" }]
+  };
+
+  S[7] = { title: "Records", tile: "Grouping related data with @dataclass", g: "3",
+    lead: "A <b>record</b> groups related data of different types under one name, like one row of a table. Each item in it is a <b>field</b>. We define records with <code>@dataclass</code>.",
+    slides: [
+      { k: "Learn it", t: "Defining a record", b: '<div class="s-cols">' + code(`from dataclasses import dataclass
+
+
+@dataclass
+class Munro:
+    name: str
+    region: str
+    height: int`, "record.py") + tiles([
+        { h: "Name the type", p: "Starts with a capital: Munro" },
+        { h: "List the fields", p: "Each has a name and a type: str, int, float or bool" },
+        { h: "Put it at the top", p: "Under the import, before your sub-programs" }], 1) + "</div>" },
+      { k: "Learn it", t: "Using a record", b: code(`hill = Munro("Ben Lomond", "Southern Highlands", 974)
+
+print(hill.name)               # Ben Lomond
+hill.height = hill.height + 10
+print(hill.height)             # 984`, "using_a_record.py") +
+        '<div class="s-key">Give the values in the <b>same order</b> as the fields. Use a dot to reach a field: <code>hill.name</code>.</div>' },
+      { k: "Learn it", t: "Parallel arrays or a record?", b: table(["", "Parallel arrays", "Record"], [
+        ["One Munro's data", "Spread across three arrays", "Kept together in one variable"],
+        ["Getting the height", "<code>heights[3]</code>", "<code>hill.height</code>"],
+        ["Fields of different types", "One array per type", "All in one record"]]) }
+    ],
+    predict: { t: "Changing a field", code: `from dataclasses import dataclass
+
+
+@dataclass
+class Munro:
+    name: str
+    height: int
+
+
+hill = Munro("Ben Lomond", 974)
+hill.height = hill.height + 10
+print(hill.name + " " + str(hill.height))
+print(hill)`, q: ["What are the two lines of output?", "Were you right?", "What does printing a whole record show you?"] },
+    tasks: [
+      { id: "H07A", t: "Pupil Record", f: "H07A_PupilRecord.py", b: "<p>Define a <code>Pupil</code> record with name, year group, mark and whether they're a prefect (four different types). Create two pupils and show them with <code>displayPupil(pupil)</code>.</p>" },
+      { id: "H07B", t: "Game Character", f: "H07B_GameCharacter.py", b: "<p>Define a <code>Character</code> record with name, health and strength. Show the character, take 25 off its health, add 8 to its strength, and show it after each change.</p>" },
+      { id: "H07C", t: "Film Record", f: "H07C_FilmRecord.py", b: "<p>Write <code>getFilm()</code> that asks for a title, year and length, and <b>returns</b> a <code>Film</code> record. Display the film.</p>" }
+    ],
+    chals: [
+      { id: "H07E1", t: "Which Is Taller?", f: "H07E1_TallerMunro.py", b: "<p>Write <code>tallerMunro(first, second)</code> that takes two Munro records and returns the name of the taller one.</p>" },
+      { id: "H07E2", t: "Bank Account", f: "H07E2_BankAccount.py", b: "<p>Make an <code>Account</code> record (owner, balance). Use a menu loop to deposit or withdraw money until the user quits. Don't let the balance go below zero.</p>" }
+    ],
+    ican: ["define a record with @dataclass", "create a record and use its fields", "pass records into and out of sub-programs"],
+    lib: [{ key: "lib-h07a", label: "<code>H07A_PupilRecord.py</code> (defining and using a record)" }]
+  };
+
+  S[8] = { title: "Arrays of records", tile: "Many records stored in one array", g: "3",
+    lead: "An <b>array of records</b> stores many records of the same type, like all the rows of a table. It's the neatest way to store data about lots of things.",
+    slides: [
+      { k: "Learn it", t: "Many records, one array", b: code(`playlist = [Song("Harbour Lights", "The Haar", 214),
+            Song("Northern Line", "Loch Rays", 187),
+            Song("Wee Hours", "Ceilidh Machine", 176)]
+
+print(playlist[1].title)       # Northern Line
+print(playlist[2].seconds)     # 176`, "array_of_records.py") +
+        '<div class="s-key"><code>playlist[1].title</code> means: the record at index 1, then its title field.</div>' },
+      { k: "Learn it", t: "Building one with append", b: code(`def getPupils(numberOfPupils):
+    pupils = []
+    for counter in range(numberOfPupils):
+        name = input("Name: ")
+        mark = int(input("Mark: "))
+        pupils.append(Pupil(name, mark))
+    return pupils`, "append_records.py") },
+      { k: "Learn it", t: "Traversing an array of records", b: code(`def totalLength(songs):
+    total = 0
+    for index in range(len(songs)):
+        total = total + songs[index].seconds
+    return total`, "traverse_records.py") + "<p>The same N5 traversal and running total, now reading one field from each record.</p>" }
+    ],
+    predict: { t: "Indexes and fields", code: `songs = [Song("Coastline", "Skye Signal", 221),
+         Song("Wee Hours", "Ceilidh Machine", 176),
+         Song("Glasgow Rain", "Loch Rays", 201)]
+print(songs[1].title)
+print(songs[2].seconds - songs[0].seconds)
+print(len(songs))`, q: ["Write all three lines. (Song has title, artist and seconds.)", "Were you right?", "Why is the second answer negative?"] },
+    tasks: [
+      { id: "H08A", t: "Song List", f: "H08A_SongList.py", b: "<p>Define a <code>Song</code> record (title, artist, seconds). Create an array of five songs and show them with <code>displaySongs(songs)</code>.</p>" },
+      { id: "H08B", t: "Playlist Length", f: "H08B_PlaylistLength.py", b: "<p>Write <code>totalLength(songs)</code>. Show the playlist length in minutes and seconds using <code>int()</code> and <code>%</code>.</p><p class=\"hint\">Reuse the idea from H05A: 754 seconds is 12 min 34 sec.</p>" },
+      { id: "H08C", t: "Enter Pupils", f: "H08C_EnterPupils.py", b: "<p>Write <code>getPupils(numberOfPupils)</code> that builds and returns an array of <code>Pupil</code> records from input. Then show the pupils who passed (50+).</p>" }
+    ],
+    chals: [
+      { id: "H08E1", t: "Arrays to Records", f: "H08E1_ConvertToRecords.py", b: "<p>Write <code>makeRecords(names, marks)</code> that turns two parallel arrays into one array of records.</p>" },
+      { id: "H08E2", t: "Long Songs", f: "H08E2_LongSongs.py", b: "<p>Write <code>getLongSongs(songs, limit)</code> that returns a new array holding only the songs longer than the limit.</p>" }
+    ],
+    ican: ["create an array of records", "add records to an array with append", "traverse an array of records using an index and a field"],
+    lib: [{ key: "lib-h08c", label: "<code>H08C_EnterPupils.py</code> (array of records with append)" }]
+  };
+
+  S[9] = { title: "Reading files", tile: "Reading CSV and txt files into arrays and records", g: "5",
+    lead: "Programs can read data from a <b>sequential file</b>, one line at a time from the start. A <b>CSV</b> file stores one record per line, with the fields separated by commas.",
+    slides: [
+      { k: "Learn it", t: "Open, read, close", b: tiles([
+        { big: "1", h: "Open", p: 'file = open("marks.txt", "r")' },
+        { big: "2", h: "Read", p: "for line in file:" },
+        { big: "3", h: "Close", p: "file.close()" }], 3) +
+        '<div class="s-key">The data file must be saved in the <b>same folder</b> as your program.</div>' },
+      { k: "Learn it", t: "Splitting a CSV line", b: table(["Step", "Result"], [
+        ["The line read from the file", '<code>"Ben Nevis,Lochaber,1345\\n"</code>'],
+        ["<code>line.strip()</code> removes the new line", '<code>"Ben Nevis,Lochaber,1345"</code>'],
+        ['<code>.split(",")</code> splits at the commas', '<code>["Ben Nevis", "Lochaber", "1345"]</code>'],
+        ["<code>int(fields[2])</code>", "<code>1345</code>"]]) +
+        '<div class="s-warn"><b>Watch out:</b> everything read from a file is a string. Convert numbers with <code>int()</code> or <code>float()</code>.</div>' },
+      { k: "Worked example", t: "A CSV file into an array of records", b: code(`def readMunros(filename):
+    munros = []
+    file = open(filename, "r")
+    for line in file:
+        fields = line.strip().split(",")
+        munros.append(Munro(fields[0], fields[1], int(fields[2])))
+    file.close()
+    return munros
+
+
+hills = readMunros("munros.csv")`, "worked_example.py") }
+    ],
+    predict: { t: "Reading a small file", custom: "<p>The file <code>pets.csv</code> contains:</p>" + shellOnly(`Biscuit,dog,4
+Pip,cat,2`) + code(`file = open("pets.csv", "r")
+for line in file:
+    fields = line.strip().split(",")
+    print(fields[0] + " is " + fields[2])
+file.close()`, "predict.py") +
+      '<div class="pre-steps"><div class="pre-step"><h4>Predict</h4><p>What will be displayed?</p>@@w9-0</div><div class="pre-step"><h4>Run</h4><p>Make pets.csv and try it.</p>@@w9-1</div><div class="pre-step"><h4>Explain</h4><p>What would go wrong without <code>.strip()</code>?</p>@@w9-2</div></div>' },
+    tasks: [
+      { id: "H09A", t: "Read Marks", f: "H09A_ReadMarks.py", wide: true, b: FILE_HELP + "<p>Write <code>readMarks(filename)</code> that reads <code>marks.txt</code> into an array. Show how many marks were read and the average.</p>" + dataFile("marks.txt") },
+      { id: "H09B", t: "Munros into Parallel Arrays", f: "H09B_MunroArrays.py", wide: true, b: "<p>Write <code>readMunros(filename)</code> that returns three parallel arrays: names, regions and heights. Display every Munro.</p>" + dataFile("munros.csv") },
+      { id: "H09C", t: "Munros into Records", f: "H09C_MunroRecords.py", b: "<p>Read <code>munros.csv</code> again, this time into an array of <code>Munro</code> records. Display them and how many were read.</p>" }
+    ],
+    chals: [
+      { id: "H09E1", t: "Skipping a Header Row", f: "H09E1_HeaderRow.py", wide: true, b: "<p>This file has column headings on the first line. Use <code>file.readline()</code> once to read and ignore it, then read the rest into records.</p>" + dataFile("pupils_with_header.csv") },
+      { id: "H09E2", t: "Read Songs", f: "H09E2_ReadSongs.py", wide: true, b: "<p>Read <code>songs.csv</code> into an array of <code>Song</code> records with four fields. Show each song and the total number of plays.</p>" + dataFile("songs.csv") }
+    ],
+    ican: ["open, read and close a file", "split a CSV line into fields and convert numbers", "read a CSV file into parallel arrays or an array of records"],
+    lib: [{ key: "lib-h09b", label: "<code>H09B_MunroArrays.py</code> (CSV into parallel arrays)" }, { key: "lib-h09c", label: "<code>H09C_MunroRecords.py</code> (CSV into records)" }]
+  };
+
+  S[10] = { title: "Writing files", tile: "Creating files and writing CSV and txt", g: "5",
+    lead: "Programs can <b>create</b> files and <b>write</b> to them, so results are saved after the program ends.",
+    slides: [
+      { k: "Learn it", t: "Three ways to open a file", b: table(["Mode", "What it does"], [
+        ['<code>"r"</code>', "Read an existing file"], ['<code>"w"</code>', "Create a new file to write to (wipes it if it already exists)"], ['<code>"a"</code>', "Add to the end of a file (creates it if it isn't there)"]]) +
+        '<div class="s-warn"><b>Watch out:</b> <code>"w"</code> replaces everything that was in the file.</div>' },
+      { k: "Worked example", t: "Writing lines to a file", b: code(`file = open("shopping.txt", "w")
+file.write("milk" + "\\n")
+file.write("bread" + "\\n")
+file.close()`, "worked_example.py") +
+        tiles([{ h: "\\n starts a new line", p: "write() doesn't add one for you" }, { h: "Only strings", p: "Use str() to write numbers" }, { h: "Always close", p: "close() makes sure everything is saved" }], 3) },
+      { k: "Worked example", t: "Writing a CSV file", b: code(`def saveResults(filename, pupils):
+    file = open(filename, "w")
+    for index in range(len(pupils)):
+        file.write(pupils[index].name + "," + str(pupils[index].mark) + "\\n")
+    file.close()`, "save_results.py") + "<p>One record per line, fields joined with commas.</p>" }
+    ],
+    predict: { t: "What is in the file?", code: `file = open("test.txt", "w")
+file.write("Hello")
+file.write("World")
+file.close()`, q: ["What will test.txt contain?", "Run it and open test.txt. Were you right?", "What happens to test.txt if you run the program twice? Why?"] },
+    tasks: [
+      { id: "H10A", t: "Shopping List", f: "H10A_ShoppingList.py", b: "<p>Keep asking for items until the user types <b>done</b>. Write them to <code>shopping.txt</code>, one per line, with <code>writeList(filename, items)</code>.</p>" },
+      { id: "H10B", t: "Save Results", f: "H10B_SaveResults.py", reuse: true, b: "<p>Make an array of four <code>Pupil</code> records. Write <code>results.csv</code> with each pupil's name, mark and grade. Reuse <code>calculateGrade</code> from H02E1.</p>" + shellOnly(`Ava,72,A
+Ben,45,D
+Cara,88,A
+Dev,61,B`) },
+      { id: "H10C", t: "Munros in Feet", f: "H10C_MunrosInFeet.py", b: "<p>Read <code>munros.csv</code>, convert each height to feet (× 3.281, then <code>int()</code>), and write <code>munros_feet.csv</code>.</p><p class=\"hint\">Ben Nevis should be 4412 feet.</p>" }
+    ],
+    chals: [
+      { id: "H10E1", t: "High Score Log", f: "H10E1_HighScores.py", b: '<p>Ask for a name and score and add them to the end of <code>scores.csv</code> using mode <code>"a"</code>. Then show every score in the file. Run it several times.</p>' },
+      { id: "H10E2", t: "Weather Report", f: "H10E2_WeatherReport.py", wide: true, b: "<p>Read <code>weather.csv</code> and write a tidy <code>report.txt</code> with a heading and one sentence per day.</p>" + dataFile("weather.csv") }
+    ],
+    ican: ["create a file and write to it", "write one record per line to a CSV file", 'explain the difference between "w" and "a"'],
+    lib: [{ key: "lib-h10b", label: "<code>H10B_SaveResults.py</code> (writing a CSV file)" }]
+  };
+
+  S[11] = { title: "Linear search", tile: "Find an item and stop when it's found", g: "4", star: true,
+    lead: "<b>Linear search</b> looks through an array one element at a time until it finds the target, then stops. It's the first of the three Higher standard algorithms.",
+    slides: [
+      { k: "Standard algorithm", t: "Linear search", b: '<div class="s-cols">' + code(`def findPosition(items, target):
+    position = -1
+    index = 0
+    found = False
+    while not found and index < len(items):
+        if items[index] == target:
+            found = True
+            position = index
+        index = index + 1
+    return position`, "linear_search.py") + tiles([
+        { h: "Start", p: "found is False, position is -1" },
+        { h: "Keep going", p: "while not found and not at the end" },
+        { h: "Match?", p: "set found to True and remember the position" },
+        { h: "Finish", p: "return the position, or -1" }], 2) + "</div>" },
+      { k: "Learn it", t: "Why it's written this way", b: tiles([
+        { h: "Stops when found", p: "No point checking the rest, so it's efficient" },
+        { h: "-1 means not found", p: "A real position can never be -1" },
+        { h: "Works on records", p: "Compare one field: munros[index].name == target" }], 3) },
+      { k: "Learn it", t: "Using the result", b: code(`place = findPosition(names, wanted)
+if place == -1:
+    print(wanted + " was not found")
+else:
+    print(wanted + " scored " + str(marks[place]))`, "using_the_result.py") + "<p>The position works for every parallel array, or every field of the record.</p>" }
+    ],
+    predict: { t: "Trace a search for \"Cara\"", custom: "<p>Trace <code>findPosition([\"Ava\", \"Ben\", \"Cara\", \"Dev\"], \"Cara\")</code>. Fill in each row as the loop runs.</p>" +
+      '<div class="tbl" data-g="0">' + table(["index", "items[index]", "found after this check"], [
+        ["0", "@t11-1a", "@t11-1b"], ["1", "@t11-2a", "@t11-2b"], ["2", "@t11-3a", "@t11-3b"], ["3", "@t11-4a", "@t11-4b"]]) + "</div>" +
+      '<div class="pre-step"><h4>Explain</h4><p>What does the function return? Is index 3 ever checked? Why?</p>@@w11-e</div>' },
+    tasks: [
+      { id: "H11A", t: "Find a Pupil", f: "H11A_FindPupil.py", b: "<p>Write <code>findPosition(items, target)</code>. Use it with parallel arrays of six names and marks to show a pupil's mark, or say they weren't found.</p>" },
+      { id: "H11B", t: "Munro Finder", f: "H11B_MunroFinder.py", reuse: true, b: "<p>Read <code>munros.csv</code> into records (reuse H09C). Search by name and show the Munro's region and height. Try <b>Schiehallion</b> and a hill that isn't there.</p>" },
+      { id: "H11C", t: "Login Check", f: "H11C_LoginCheck.py", b: "<p>Store five usernames. Keep asking for a username until linear search finds it, then welcome the user.</p><p class=\"hint\">Use <code>while findPosition(usernames, attempt) == -1:</code></p>" }
+    ],
+    chals: [
+      { id: "H11E1", t: "Every Munro in a Region", f: "H11E1_RegionSearch.py", b: "<p>Show <b>every</b> Munro in the region the user types. How is this different from linear search, which stops at the first match?</p>" },
+      { id: "H11E2", t: "Search Until Quit", f: "H11E2_SearchUntilQuit.py", wide: true, b: "<p>Read <code>pupils.csv</code> into parallel arrays. Let the user search for as many names as they like until they type <b>quit</b>.</p>" + dataFile("pupils.csv") }
+    ],
+    ican: ["write linear search as a function", "explain why the loop stops when the target is found", "search an array of records by one field"],
+    lib: [{ key: "lib-h11a", label: "<code>H11A_FindPupil.py</code> (linear search) &#9733;" }, { key: "lib-h11b", label: "<code>H11B_MunroFinder.py</code> (linear search on records) &#9733;" }]
+  };
+
+  S[12] = { title: "Find min and max", tile: "The largest or smallest value, and where it is", g: "4", star: true,
+    lead: "<b>Find maximum</b> and <b>find minimum</b> traverse an array to find the largest or smallest value. Often you need its <b>position</b> too, so you can show the matching name.",
+    slides: [
+      { k: "Standard algorithm", t: "Find maximum", b: '<div class="s-cols">' + code(`def findMax(numbers):
+    maximum = numbers[0]
+    for index in range(1, len(numbers)):
+        if numbers[index] > maximum:
+            maximum = numbers[index]
+    return maximum`, "find_max.py") + tiles([
+        { h: "Start", p: "Assume the first element is the biggest" },
+        { h: "Check the rest", p: "From index 1 to the end" },
+        { h: "Bigger?", p: "It becomes the new maximum" }], 1) + "</div>" },
+      { k: "Standard algorithm", t: "Finding the position", b: code(`def findTallest(munros):
+    maxPosition = 0
+    for index in range(1, len(munros)):
+        if munros[index].height > munros[maxPosition].height:
+            maxPosition = index
+    return maxPosition
+
+
+tallest = findTallest(hills)
+print(hills[tallest].name)`, "find_max_position.py") +
+        '<div class="s-key">Keep the <b>position</b>, then use it for any field: <code>hills[tallest].name</code>.</div>' },
+      { k: "Learn it", t: "Find minimum, and a common mistake", b: tiles([
+        { h: "Minimum is the same", p: "Swap > for < and call it minimum" },
+        { h: "Never start at 0", p: "If every value is negative, 0 would wrongly win" }], 2) +
+        '<div class="s-warn"><b>Watch out:</b> start with the <b>first element</b> of the array, not a made-up number.</div>' }
+    ],
+    predict: { t: "Trace findMax", custom: "<p>Trace <code>findMax([7, 12, 4, 15, 9])</code>. Fill in <code>maximum</code> after each index is checked.</p>" +
+      '<div class="tbl" data-g="0">' + table(["index", "numbers[index]", "maximum after this check"], [
+        ["start", "–", "7"], ["1", "12", "@t12-1"], ["2", "4", "@t12-2"], ["3", "15", "@t12-3"], ["4", "9", "@t12-4"]]) + "</div>" +
+      '<div class="pre-step"><h4>Explain</h4><p>Why does the loop start at index 1, not 0?</p>@@w12-e</div>' },
+    tasks: [
+      { id: "H12A", t: "Highest and Lowest Mark", f: "H12A_HighestLowest.py", reuse: true, b: "<p>Read <code>marks.txt</code> (reuse H09A). Write <code>findMax(numbers)</code> and <code>findMin(numbers)</code> and show the highest and lowest marks.</p>" },
+      { id: "H12B", t: "Tallest and Shortest Munro", f: "H12B_TallestShortest.py", b: "<p>Read <code>munros.csv</code> into records. Write functions that return the <b>positions</b> of the tallest and shortest Munro, and show their names and heights.</p>" },
+      { id: "H12C", t: "Hottest and Coldest Day", f: "H12C_HottestDay.py", wide: true, b: "<p>Read the days and highest temperatures from <code>weather.csv</code> into parallel arrays. Show the warmest and coldest day.</p>" + dataFile("weather.csv") }
+    ],
+    chals: [
+      { id: "H12E1", t: "Why Start with the First Element?", f: "H12E1_StartAtZero.py", b: "<p>Write a version of findMax that starts with <code>maximum = 0</code>. Test both versions on <code>[-6.5, -3.0, -8.5, -1.5, -4.0]</code>. Explain what goes wrong.</p>" },
+      { id: "H12E2", t: "Fastest Lap", f: "H12E2_FastestLap.py", b: "<p>Lap times are stored as strings like <b>\"1:58\"</b>. Write <code>toSeconds(lapTime)</code> using substrings, then find the fastest runner.</p>" + code(`runners = ["Ava", "Ben", "Cara", "Dev", "Ellie"]
+lapTimes = ["1:58", "2:04", "1:52", "1:55", "2:01"]`, "starting arrays") }
+    ],
+    ican: ["find the maximum and minimum value in an array", "find the position of the maximum or minimum", "explain why the maximum starts as the first element"],
+    lib: [{ key: "lib-h12a", label: "<code>H12A_HighestLowest.py</code> (find max and min) &#9733;" }, { key: "lib-h12b", label: "<code>H12B_TallestShortest.py</code> (positions on records) &#9733;" }]
+  };
+
+  S[13] = { title: "Count occurrences", tile: "How many elements match", g: "4", star: true,
+    lead: "<b>Count occurrences</b> traverses an array and counts how many elements match a value or meet a condition.",
+    slides: [
+      { k: "Standard algorithm", t: "Count occurrences", b: '<div class="s-cols">' + code(`def countOccurrences(items, target):
+    count = 0
+    for index in range(len(items)):
+        if items[index] == target:
+            count = count + 1
+    return count`, "count_occurrences.py") + tiles([
+        { h: "Before", p: "count = 0" },
+        { h: "Every element", p: "Traverse from first to last" },
+        { h: "Match?", p: "Add 1 to the count" }], 1) + "</div>" },
+      { k: "Learn it", t: "Count a value or a condition", b: tiles([
+        { h: "A value", p: "if items[index] == target:" },
+        { h: "A condition", p: "if marks[index] >= 50:" },
+        { h: "A field", p: "if munros[index].region == region:" }], 3) },
+      { k: "Learn it", t: "Count occurrences or running total?", b: table(["", "Running total (N5)", "Count occurrences"], [
+        ["Before the loop", "<code>total = 0</code>", "<code>count = 0</code>"],
+        ["Inside the loop", "Adds the <b>value</b>: <code>total = total + numbers[index]</code>", "Adds <b>1</b> if it matches: <code>count = count + 1</code>"]]) }
+    ],
+    predict: { t: "How many wins?", code: `results = ["W", "L", "W", "D", "W", "L"]
+count = 0
+for index in range(len(results)):
+    if results[index] == "W":
+        count = count + 1
+print(count)`, q: ["What will be displayed?", "Were you right?", "How would you change it to count every game that wasn't lost?"] },
+    tasks: [
+      { id: "H13A", t: "Counting Marks", f: "H13A_CountMarks.py", b: "<p>Read <code>marks.txt</code>. Count how many pupils passed (50+), then count how many times a mark chosen by the user appears.</p>" },
+      { id: "H13B", t: "Munros per Region", f: "H13B_MunrosPerRegion.py", b: "<p>Read <code>munros.csv</code> into records. Write <code>countRegion(munros, region)</code> and show how many Munros are in the region the user types.</p><p class=\"hint\">The file has 5 in the Cairngorms.</p>" },
+      { id: "H13C", t: "Rainy and Frosty Days", f: "H13C_WeatherCounts.py", b: "<p>Read <code>weather.csv</code>. Count the days with rain and the days with a high below freezing. Then work out the dry days.</p>" }
+    ],
+    chals: [
+      { id: "H13E1", t: "Count the Vowels", f: "H13E1_CountVowels.py", b: "<p>Count the vowels in a sentence. Write <code>isVowel(letter)</code> using a linear search through <code>\"aeiouAEIOU\"</code>.</p>" },
+      { id: "H13E2", t: "Is the Dice Fair?", f: "H13E2_DiceCount.py", b: "<p>Roll a dice 600 times, storing every roll with append. Call your count occurrences function six times to show how often each face came up.</p>" }
+    ],
+    ican: ["count how many times a value appears", "count the elements that meet a condition", "explain the difference between count occurrences and a running total"],
+    lib: [{ key: "lib-h13a", label: "<code>H13A_CountMarks.py</code> (count occurrences) &#9733;" }, { key: "lib-h13b", label: "<code>H13B_MunrosPerRegion.py</code> (count on records) &#9733;" }]
+  };
+
+  function subTable(rows) {
+    return '<div class="tbl">' + table(["Sub-program", "Type", "In (parameters)", "Out (returns)"], rows) + "</div>";
+  }
+  S[14] = { title: "Projects", tile: "Highland Games, weather station and music library, built from a design", g: "6",
+    lead: "Each project gives you a <b>design</b>: the record, the sub-programs with their parameters, and the steps of the main program. Build it one sub-program at a time, reusing your Higher Code Library.",
+    slides: [
+      { k: "Projects", t: "Three projects", b: tiles([
+        { big: "14A", h: "Highland Games", p: "Winner, qualifiers, search and a results file" },
+        { big: "14B", h: "Weather Station", p: "Warmest, coldest, rainy days and a summary file" },
+        { big: "14C", h: "Music Library", p: "A menu using all three standard algorithms" }], 3) },
+      { k: "How to work", t: "Building from a design", b: tiles([
+        { big: "1", h: "Read the design", p: "The record, each sub-program and its parameters" },
+        { big: "2", h: "Find your code", p: "List the library files you can copy from" },
+        { big: "3", h: "One sub-program at a time", p: "Write it, call it, test it, then move on" },
+        { big: "4", h: "Test with the file", p: "Check the answers match the data" }], 4) }
+    ],
+    tasks: [
+      { id: "H14A", t: "Highland Games Results", f: "H14A_HighlandGames.py", wide: true, b:
+        "<p>Read the hammer throw results into an array of records. Show the results, the winner and how many qualified for the final (30 m or more). Search for a competitor, then write <code>hammer_results.csv</code>.</p>" +
+        FILE_HELP + dataFile("hammer.csv") +
+        '<p class="exam-label">Record: Competitor</p>' + exam("name (string), clan (string), distance (real)") +
+        '<p class="exam-label">Sub-programs</p>' + subTable([
+          ["readCompetitors", "Function", "filename", "competitors"], ["displayResults", "Procedure", "competitors", "–"],
+          ["findWinner", "Function", "competitors", "position"], ["countQualifiers", "Function", "competitors, qualifyingDistance", "count"],
+          ["findCompetitor", "Function", "competitors, target", "position"], ["writeResults", "Procedure", "filename, competitors, qualifyingDistance", "–"]]) +
+        '<p class="exam-label">Main program</p>' + exam(`1  Set qualifying distance to 30.0
+2  Read the competitors from hammer.csv
+3  Display all results
+4  Find and display the winner and their distance
+5  Count and display the number of qualifiers
+6  Ask for a name, search for it, and display the distance or "did not compete"
+7  Write hammer_results.csv: name,distance,Y or N for qualified`) +
+        '<p class="hint">Which of your saved files will you copy code from?</p>@@w14-a' },
+      { id: "H14B", t: "Weather Station", f: "H14B_WeatherStation.py", wide: true, b:
+        "<p>Read two weeks of readings into an array of records. Find the warmest and coldest days, count the rainy days, total the rainfall, look up a day, and write <code>weather_summary.txt</code>.</p>" +
+        dataFile("weather.csv") +
+        '<p class="exam-label">Record: Reading</p>' + exam("day (string), town (string), high (real), rain (real)") +
+        '<p class="exam-label">Sub-programs</p>' + subTable([
+          ["readWeather", "Function", "filename", "readings"], ["findWarmest", "Function", "readings", "position"],
+          ["findColdest", "Function", "readings", "position"], ["countRainyDays", "Function", "readings", "count"],
+          ["totalRain", "Function", "readings", "total"], ["findDay", "Function", "readings, target", "position"],
+          ["writeSummary", "Procedure", "filename, readings, warmest, coldest, rainyDays, rainTotal", "–"]]) +
+        '<p class="exam-label">Main program and file layout</p><div class="two">' + exam(`1  Read the readings from weather.csv
+2  Display the warmest and coldest day
+3  Display the number of rainy days
+4  Display the total rainfall to 1 d.p.
+5  Ask for a day, search for it, and
+   display its reading or "No reading"
+6  Write weather_summary.txt`) + exam(`Weather summary for Aviemore
+Days recorded: 14
+Warmest: ____ (__ degrees)
+Coldest: ____ (__ degrees)
+Rainy days: __
+Total rainfall: __ mm`) + "</div>" +
+        '<p class="hint">Which of your saved files will you copy code from?</p>@@w14-b' },
+      { id: "H14C", t: "Music Library", f: "H14C_MusicLibrary.py", wide: true, b:
+        "<p>A menu-driven program for a music library. Each option uses a different algorithm, and option 5 writes a playlist file for one artist.</p>" +
+        dataFile("songs.csv") +
+        '<p class="exam-label">Record: Song</p>' + exam("title (string), artist (string), seconds (integer), plays (integer)") +
+        '<p class="exam-label">Sub-programs</p>' + subTable([
+          ["readSongs", "Function", "filename", "songs"], ["formatTime", "Function", "totalSeconds", 'time as "m:ss"'],
+          ["displayMenu", "Procedure", "–", "–"], ["findMostPlayed", "Function", "songs", "position"],
+          ["findShortest", "Function", "songs", "position"], ["countArtist", "Function", "songs, artist", "count"],
+          ["findSong", "Function", "songs, title", "position"], ["savePlaylist", "Procedure", "filename, songs, artist", "–"]]) +
+        '<p class="exam-label">Menu</p>' + exam(`1. Most played song         4. Search for a song
+2. Shortest song            5. Save an artist's playlist (title,m:ss per line)
+3. Count songs by an artist 6. Quit
+
+Repeat the menu until the user chooses 6.`) +
+        '<p class="hint">formatTime(187) should give "3:07", so add a 0 when the seconds are under 10.</p>@@w14-c' }
+    ],
+    chals: [
+      { id: "H14E-A", badge: "+", t: "Highland Games extras", f: "H14A_HighlandGames_Extended.py", b: "<ul><li>Find and show the <b>shortest</b> throw.</li><li>Ask for a clan and count how many competitors came from it.</li></ul>" },
+      { id: "H14E-B", badge: "+", t: "Weather Station extras", f: "H14B_WeatherStation_Extended.py", b: "<ul><li>Find the <b>wettest</b> day.</li><li>Ask the user for a temperature and count the days with a high below it.</li></ul>" },
+      { id: "H14E-C", badge: "+", t: "Music Library extras", f: "H14C_MusicLibrary_Extended.py", b: "<ul><li>Validate the menu choice with <code>getValidNumber</code>.</li><li>Add option 7: the total time people have spent listening to an artist (seconds × plays), shown in hours, minutes and seconds.</li></ul>" }
+    ],
+    ican: ["build a program from a design with sub-programs and parameters", "read, process and write files in one program", "use all three Higher standard algorithms in one program"],
+    lib: []
+  };
+
+  var LIBRARY = [
+    [1, "Procedure with parameters", "H01B_TimesTableProcedure.py", "lib-h01b"],
+    [2, "Input validation as a function", "H02B_GetValidNumber.py", "lib-h02b"],
+    [3, "Parameters and return instead of a global", "H03B_FixTheBonus.py", "lib-h03b"],
+    [4, "Substrings, ord() and chr()", "H04C_SecretCode.py", "lib-h04c"],
+    [5, "int() and modulus", "H05A_TimeConverter.py", "lib-h05a"],
+    [6, "Function returning parallel arrays", "H06A_TeamSheet.py", "lib-h06a"],
+    [7, "Defining and using a record", "H07A_PupilRecord.py", "lib-h07a"],
+    [8, "Array of records with append", "H08C_EnterPupils.py", "lib-h08c"],
+    [9, "Read a CSV file into parallel arrays", "H09B_MunroArrays.py", "lib-h09b"],
+    [9, "Read a CSV file into an array of records", "H09C_MunroRecords.py", "lib-h09c"],
+    [10, "Write a CSV file", "H10B_SaveResults.py", "lib-h10b"],
+    [11, "&#9733; Linear search", "H11A_FindPupil.py", "lib-h11a"],
+    [11, "&#9733; Linear search on records", "H11B_MunroFinder.py", "lib-h11b"],
+    [12, "&#9733; Find maximum and minimum", "H12A_HighestLowest.py", "lib-h12a"],
+    [12, "&#9733; Find max and min positions on records", "H12B_TallestShortest.py", "lib-h12b"],
+    [13, "&#9733; Count occurrences", "H13A_CountMarks.py", "lib-h13a"],
+    [13, "&#9733; Count occurrences on records", "H13B_MunrosPerRegion.py", "lib-h13b"]
+  ];
+
+
+  /* ---------- web design and development ---------- */
+  // HTML / CSS / JavaScript code window (coloured by the web highlighter below)
+  function web(src, name, shell) {
+    return '<figure class="idle"><figcaption><span class="wdots"><i></i><i></i><i></i></span>' + esc(name || "page.html") +
+      '</figcaption><pre data-web>' + esc(tidy(src)) + "</pre>" +
+      (shell ? '<div class="shell"><b>In the browser</b>' + esc(tidy(shell)) + "</div>" : "") + "</figure>";
+  }
+  DATA["page_template.html"] = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Page title</title>
+</head>
+<body>
+    <header>
+        <h1>Main heading</h1>
+    </header>
+
+    <nav>
+    </nav>
+
+    <main>
+        <section id="first">
+            <h2>Section heading</h2>
+            <p>Some text.</p>
+        </section>
+    </main>
+
+    <footer>
+        <p>Footer text</p>
+    </footer>
+</body>
+</html>
+`;
+  FILE_NOTES["page_template.html"] = "A blank page with header, nav, main and footer";
+
+  var WEB_HELP = '<div class="key"><strong class="k">Working in Notepad++</strong><p><span class="kbd">File</span> › <span class="kbd">Save As</span> and type the file name with its ending (<code>.html</code> or <code>.css</code>). Keep every page, stylesheet and image for a task in the <b>same folder</b>. Open the page in your browser, then after every change <b>save</b> in Notepad++ and press <span class="kbd">F5</span> in the browser to refresh.</p></div>';
+  var IMG_HELP = function (names) {
+    return '<div class="key"><strong class="k">Your images</strong><p>Find images you\'re allowed to use (your own photos, or ones marked free to reuse). Save them in the same folder as the page with exactly these names: ' + names + ".</p></div>";
+  };
+
+  GROUPS.push({ g: "7", name: "Web design", sub: "Sections 15 to 21 · HTML, CSS and JavaScript", nums: [15, 16, 17, 18, 19, 20, 21] });
+
+  S[15] = { title: "Page structure", tile: "header, nav, main, section, footer and id", g: "7",
+    lead: "Higher web pages are built from <b>semantic elements</b> that say what each part of the page is for. The <b>id</b> attribute gives one element a unique name.",
+    slides: [
+      { k: "Learn it", t: "The parts of a page", b: '<div class="s-cols"><div class="s-page">' +
+        '<div class="sp-h">&lt;header&gt; title and logo</div><div class="sp-n">&lt;nav&gt; links to other pages</div>' +
+        '<div class="sp-m">&lt;main&gt;<div class="sp-s">&lt;section id="events"&gt;</div><div class="sp-s">&lt;section id="tickets"&gt;</div></div>' +
+        '<div class="sp-f">&lt;footer&gt; contact details</div></div>' +
+        '<div class="s-key">These are <b>semantic</b> elements: their names say what each part of the page is for, which helps browsers, screen readers and other programmers. Use <code>main</code> once per page.</div></div>' },
+      { k: "Worked example", t: "The page in HTML", b: web(`<body>
+    <header>
+        <h1>Glenbrae Highland Games</h1>
+    </header>
+    <nav>
+        <a href="#events">Events</a>
+        <a href="#tickets">Tickets</a>
+    </nav>
+    <main>
+        <section id="events">
+            <h2>Events</h2>
+        </section>
+        <section id="tickets">
+            <h2>Tickets</h2>
+        </section>
+    </main>
+    <footer>
+        <p>Saturday 15 August</p>
+    </footer>
+</body>`, "H15A_Skeleton.html") },
+      { k: "Learn it", t: "The id attribute", b: table(["Use", "Example"], [
+        ["Name one element", '<code>&lt;section id="events"&gt;</code>'],
+        ["Jump to it with a link", '<code>&lt;a href="#events"&gt;Events&lt;/a&gt;</code>'],
+        ["Style it with CSS", "<code>#events { … }</code>"],
+        ["Change it with JavaScript", '<code>document.getElementById("events")</code>']]) +
+        '<div class="s-key">An id must be <b>unique</b>: use each one only once on a page.</div>' }
+    ],
+    predict: { t: "Reading a page", code: "", web: `<header>
+    <h1>Glenbrae Highland Games</h1>
+</header>
+<nav>
+    <a href="#tickets">Tickets</a>
+</nav>
+<main>
+    <section id="events">
+        <h2>Events</h2>
+        <p>Hammer and caber.</p>
+    </section>
+    <section id="tickets">
+        <h2>Tickets</h2>
+        <p>Adults £12.</p>
+    </section>
+</main>`, q: ["List the headings in the order they appear.", "Build it and check.", "What happens when you click the Tickets link, and why?"] },
+    tasks: [
+      { id: "H15A", t: "Page Skeleton", f: "H15A_Skeleton.html", wide: true, b: WEB_HELP + "<p>Copy the template into Notepad++. Make a page for the Glenbrae Highland Games with a header, a nav with two links, two sections (ids <code>events</code> and <code>tickets</code>) and a footer. The links should jump to the sections.</p>" + dataFile("page_template.html") },
+      { id: "H15B", t: "Three Linked Pages", f: "H15B_index.html · H15B_events.html · H15B_tickets.html", b: "<p>Make three pages with the same header, nav and footer. The nav on every page links to all three pages, so you can move between them.</p>" },
+      { id: "H15C", t: "Adding Media", f: "H15C_Media.html", b: IMG_HELP("<code>caber.jpg</code>") + "<p>Make a page about the caber toss with your image (with <code>alt</code> text and a width of 400) in one section, and the judging rules as an ordered list in another.</p>" }
+    ],
+    chals: [
+      { id: "H15E1", t: "Back to the Top", f: "H15E1_BackToTop.html", b: '<p>Make a page with three sections about the heavy events. Give the header <code>id="top"</code> and finish each section with a “Back to the top” link.</p>' },
+      { id: "H15E2", t: "Fix the Structure", f: "H15E2_FixTheStructure.html", wide: true, b: "<p>This page uses <code>div</code>s for everything. Rewrite it with header, nav, main, section and footer, keeping the ids the links need.</p>" + web(`<body>
+    <div id="top">
+        <h1>Glenbrae Pipe Band</h1>
+    </div>
+    <div id="menu">
+        <a href="#about">About</a>
+        <a href="#join">Join</a>
+    </div>
+    <div id="content">
+        <div id="about">
+            <h2>About the band</h2>
+            <p>We play at the Games every year.</p>
+        </div>
+        <div id="join">
+            <h2>Join us</h2>
+            <p>Practice is every Tuesday at 7pm.</p>
+        </div>
+    </div>
+    <div id="bottom">
+        <p>Glenbrae Pipe Band</p>
+    </div>
+</body>`, "starting code") }
+    ],
+    ican: ["build a page with header, nav, main, section and footer", "give an element an id and link to it", "link several pages together"],
+    lib: [{ key: "lib-h15b", label: "<code>H15B</code> pages (linked page structure)" }]
+  };
+
+  S[16] = { title: "CSS selectors", tile: "Inline, internal and external CSS; grouping and descendant selectors", g: "7",
+    lead: "CSS can be written in three places. At Higher you also make your CSS <b>efficient</b> with grouping and descendant selectors.",
+    slides: [
+      { k: "Learn it", t: "Three places to put CSS", b: table(["Type", "Where it goes", "What it styles"], [
+        ["<b>Inline</b>", '<code>style="…"</code> on one element', "Just that element"],
+        ["<b>Internal</b>", "<code>&lt;style&gt;</code> in the head", "Just that page"],
+        ["<b>External</b>", "A <code>.css</code> file, linked in the head", "Every page that links to it"]]) +
+        '<div class="s-key">External CSS is the most efficient: change one file and every page updates.</div>' },
+      { k: "Worked example", t: "Linking an external stylesheet", b: '<div class="s-cols">' + web(`<head>
+    <meta charset="utf-8">
+    <title>Glenbrae</title>
+    <link rel="stylesheet" href="style.css">
+</head>`, "index.html") + web(`h1 {
+    color: #1F3A5F;
+    font-family: Georgia, serif;
+}`, "style.css") + "</div>" },
+      { k: "Learn it", t: "Grouping and descendant selectors", b: table(["Selector", "Example", "Styles"], [
+        ["Grouping", "<code>h1, h2, h3 { … }</code>", "All three headings with one rule"],
+        ["Descendant", "<code>nav a { … }</code>", "Only links inside the nav"],
+        ["Descendant", "<code>footer p { … }</code>", "Only paragraphs inside the footer"]]) +
+        '<div class="s-key">Both make CSS shorter, so it is more <b>efficient</b> and easier to change.</div>' }
+    ],
+    predict: { t: "Which text changes?", web: `<style>
+    h1, h2 {
+        color: green;
+    }
+    section p {
+        font-size: 24px;
+    }
+</style>
+
+<h1>Glenbrae</h1>
+<section>
+    <h2>Events</h2>
+    <p>Hammer and caber.</p>
+</section>
+<footer>
+    <p>Saturday 15 August</p>
+</footer>`, q: ["Which text is green? Which text is 24px?", "Build it and check.", "Why is the footer paragraph not 24px?"] },
+    tasks: [
+      { id: "H16A", t: "Three Ways", f: "H16A_inline.html · H16A_internal.html · H16A_external.html · H16A_style.css", wide: true, b: "<p>Make three copies of a page with one heading. Style the heading the same way (colour <code>#1F3A5F</code>, font Georgia) with inline CSS in the first, internal CSS in the second, and an external stylesheet in the third.</p>" },
+      { id: "H16B", t: "Grouping Selectors", f: "H16B_Grouping.html", b: "<p>Make a page with h1, h2, h3, paragraphs and a list. Use one grouping rule to give all the headings the same colour and font, and another for the paragraphs and list items.</p>" },
+      { id: "H16C", t: "Descendant Selectors", f: "H16C_Descendant.html", b: "<p>Use <code>nav a</code>, <code>section p</code> and <code>footer p</code> so the nav links, section paragraphs and footer paragraph all look different, without adding any classes.</p>" }
+    ],
+    chals: [
+      { id: "H16E1", t: "One Stylesheet, Three Pages", f: "H16E1_index.html · H16E1_events.html · H16E1_tickets.html · H16E1_style.css", b: "<p>Copy your three pages from 15B and link them all to one external stylesheet. Change one colour in the stylesheet and check every page changes.</p>" },
+      { id: "H16E2", t: "Which Style Wins?", f: "H16E2_WhichWins.html · H16E2_style.css", wide: true, b: "<p>Make the external stylesheet colour h1 blue, internal CSS colour it green, and inline CSS on the first heading colour it red. Which colour does each heading end up?</p>" + web(`<h1 style="color: red;">Which colour am I?</h1>
+<h1>And which colour am I?</h1>`, "body of the page") + "@@h16-wins" }
+    ],
+    ican: ["write inline, internal and external CSS", "use grouping selectors to style several elements at once", "use descendant selectors to style elements inside another element"],
+    lib: [{ key: "lib-h16c", label: "<code>H16C_Descendant.html</code> (descendant selectors)" }, { key: "lib-h16e1", label: "<code>H16E1</code> pages (shared external stylesheet)" }]
+  };
+
+  S[17] = { title: "Appearance and positioning", tile: "Margin, padding, size, display, float and clear", g: "7",
+    lead: "CSS controls the size of elements and the space around them, and positions them with <b>display</b>, <b>float</b> and <b>clear</b>.",
+    slides: [
+      { k: "Learn it", t: "Margin, padding and size", b: '<div class="s-cols"><div class="s-box"><span>margin</span><div class="sb-border"><span>border</span><div class="sb-pad"><span>padding</span><div class="sb-content">content<br>width × height</div></div></div></div>' +
+        tiles([{ h: "width, height", p: "The size of the content" }, { h: "padding", p: "Space inside the border" }, { h: "margin", p: "Space outside the border" }], 1) + "</div>" },
+      { k: "Learn it", t: "The display property", b: table(["Value", "What it does", "Usually on"], [
+        ["<code>block</code>", "Starts on a new line and fills the width", "section, h1, p, ul"],
+        ["<code>inline</code>", "Sits in the line of text; width and height are ignored", "a, img"],
+        ["<code>inline-block</code>", "Sits in line but keeps its width, height and padding", "Navigation bar items"],
+        ["<code>none</code>", "Hides the element completely", "Anything"]]) },
+      { k: "Learn it", t: "float and clear", b: '<div class="s-cols">' + web(`#news {
+    float: left;
+    width: 62%;
+}
+
+#info {
+    float: right;
+    width: 30%;
+}
+
+footer {
+    clear: both;
+}`, "style.css") + '<div class="s-float"><div class="sf-l">#news<br>float: left<br>moves to the left side</div><div class="sf-r">#info<br>float: right</div><div class="sf-f">footer · clear: both · starts below every float</div></div></div>' }
+    ],
+    predict: { t: "Where does the footer go?", web: `<style>
+    section {
+        float: left;
+        width: 40%;
+        background-color: #E3EEFB;
+    }
+</style>
+
+<section><h2>News</h2></section>
+<section><h2>Info</h2></section>
+<footer><p>Glenbrae Highland Games</p></footer>`, q: ["Sketch where the two sections and the footer will appear.", "Build it and check.", "Which one line of CSS would put the footer underneath both sections?"] },
+    tasks: [
+      { id: "H17A", t: "Margin, Padding and Size", f: "H17A_BoxModel.html", b: "<p>Make two sections with a width of 300px, a height of 120px, 20px padding, 20px margin and a border. Change each value and watch what happens.</p>" },
+      { id: "H17B", t: "Two Columns", f: "H17B_TwoColumns.html", b: "<p>Float a news section left (62% wide) and an information section right (30% wide). Use <code>clear: both</code> so the footer sits underneath.</p>" },
+      { id: "H17C", t: "The Display Property", f: "H17C_Display.html", b: "<p>Use <code>display: block</code> to stack the nav links, <code>display: inline</code> to put list items side by side, and <code>display: none</code> to hide a section.</p>" }
+    ],
+    chals: [
+      { id: "H17E1", t: "Text Around an Image", f: "H17E1_ImageFloat.html", b: IMG_HELP("<code>caber.jpg</code>") + "<p>Float your image left (200px wide) with a margin so the text wraps around it. Make sure the footer clears it.</p>" },
+      { id: "H17E2", t: "Three Cards", f: "H17E2_ThreeCards.html", b: "<p>Make three sections with the class <code>card</code> and float them so they sit in a row, each about 28% wide with a margin between them.</p>" }
+    ],
+    ican: ["set width, height, margin and padding", "use display to make elements block, inline or hidden", "use float and clear to place elements side by side"],
+    lib: [{ key: "lib-h17b", label: "<code>H17B_TwoColumns.html</code> (float and clear layout)" }]
+  };
+
+  S[18] = { title: "Navigation bar", tile: "A horizontal menu with hover", g: "7",
+    lead: "A horizontal navigation bar is a list of links inside a <code>nav</code>, styled with CSS so the items sit side by side.",
+    slides: [
+      { k: "Learn it", t: "Four steps to a navigation bar", b: tiles([
+        { big: "1", h: "A list in the nav", p: "nav › ul › li › a" },
+        { big: "2", h: "No bullets", p: "list-style-type: none; margin and padding 0" },
+        { big: "3", h: "Side by side", p: "nav li { display: inline-block; }" },
+        { big: "4", h: "Big links", p: "nav a { display: block; padding: … }" }], 4) },
+      { k: "Worked example", t: "The CSS", b: '<div class="s-cols">' + web(`nav ul {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    background-color: #1F3A5F;
+}
+
+nav li {
+    display: inline-block;
+}`, "style.css") + web(`nav a {
+    display: block;
+    padding: 14px 18px;
+    color: #FFFFFF;
+    text-decoration: none;
+}
+
+nav a:hover {
+    background-color: #D4602A;
+}`, "style.css (continued)") + "</div>" },
+      { k: "Learn it", t: "Hover and the current page", b: tiles([
+        { h: "nav a:hover", p: "Changes a link while the mouse is over it" },
+        { h: '#current', p: 'Give the link for this page id="current" and a different colour' }], 2) +
+        '<div class="s-key">Put the navigation bar CSS in your <b>external</b> stylesheet so every page shares it.</div>' }
+    ],
+    predict: { t: "What does the menu look like?", web: `<style>
+    nav ul {
+        list-style-type: none;
+    }
+</style>
+
+<nav>
+    <ul>
+        <li><a href="#events">Events</a></li>
+        <li><a href="#tickets">Tickets</a></li>
+    </ul>
+</nav>`, q: ["Sketch the menu.", "Build it and check.", "Which rule would make the links sit side by side?"] },
+    tasks: [
+      { id: "H18A", t: "Navigation Bar", f: "H18A_NavBar.html", b: "<p>Make a page with three sections and a navigation bar of jump links, following the four steps.</p>" },
+      { id: "H18B", t: "Hover", f: "H18B_Hover.html", b: "<p>Add a <code>nav a:hover</code> rule so each link changes colour when the mouse is over it.</p>" },
+      { id: "H18C", t: "A Bar on Every Page", f: "H18C_index.html · H18C_events.html · H18C_tickets.html · H18C_style.css", reuse: true, b: "<p>Copy your linked pages from 15B. Change the nav to a list, and put the navigation bar CSS in one external stylesheet that all three pages link to.</p>" }
+    ],
+    chals: [
+      { id: "H18E1", t: "Show the Current Page", f: "H18E1_CurrentPage.html", b: '<p>On the Events page, give the Events link <code>id="current"</code> and style <code>#current</code> with a different background.</p><p class="hint">Hover over it. Why doesn\'t it change?</p>' },
+      { id: "H18E2", t: "Centred Bar", f: "H18E2_Centred.html", b: "<p>Centre the links in the middle of the bar using <code>text-align</code> on the list.</p>" }
+    ],
+    ican: ["turn a list of links into a horizontal navigation bar", "remove bullets with list-style-type: none", "change a link's colour on hover"],
+    lib: [{ key: "lib-h18c", label: "<code>H18C</code> pages (navigation bar in an external stylesheet)" }]
+  };
+
+  S[19] = { title: "Forms and validation", tile: "Text, number, radio, select, textarea and validation", g: "7",
+    lead: "Forms collect data from the user. HTML <b>validation</b> checks the data before the form is sent, with <b>presence</b>, <b>length</b> and <b>range</b> checks.",
+    slides: [
+      { k: "Learn it", t: "Form elements", b: table(["Element", "Use it for"], [
+        ['<code>&lt;input type="text"&gt;</code>', "A short piece of text, like a name"],
+        ['<code>&lt;input type="number"&gt;</code>', "A number, like an age"],
+        ['<code>&lt;input type="radio"&gt;</code>', "One choice from a few (same <code>name</code> for the group)"],
+        ["<code>&lt;select&gt;</code> with <code>&lt;option&gt;</code>", "One choice from a drop-down list"],
+        ["<code>&lt;textarea&gt;</code>", "Longer text over several lines"],
+        ['<code>&lt;input type="submit"&gt;</code>', "The button that sends the form"]]) },
+      { k: "Learn it", t: "Validation", b: table(["Check", "Attribute", "Example"], [
+        ["<b>Presence</b>", "<code>required</code>", "The box can't be left empty"],
+        ["<b>Length</b>", '<code>minlength</code>, <code>maxlength</code>', 'A name of 2 to 30 characters'],
+        ["<b>Range</b>", '<code>min</code>, <code>max</code>', "An age from 8 to 80"]]) +
+        '<div class="s-key">For a radio group, put <code>required</code> on one button. For a select, make the first option <code>value=""</code> and add <code>required</code>.</div>' },
+      { k: "Worked example", t: "A validated form", b: web(`<form>
+    <p>Name:
+        <input type="text" name="name" required minlength="2" maxlength="30">
+    </p>
+    <p>Age:
+        <input type="number" name="age" required min="8" max="80">
+    </p>
+    <input type="submit" value="Enter">
+</form>`, "form.html") }
+    ],
+    predict: { t: "Accepted or rejected?", custom: "<p>This box is in a form. Predict whether each value is accepted when you press submit, then test it.</p>" +
+      web('<input type="number" name="age" required min="8" max="80">', "form.html") +
+      '<div class="tbl" data-g="0">' + table(["Value typed", "Accepted? (predict)", "Accepted? (actual)"], [
+        ["(left empty)", "@t19-1p", "@t19-1a"], ["7", "@t19-2p", "@t19-2a"], ["8", "@t19-3p", "@t19-3a"], ["80", "@t19-4p", "@t19-4a"], ["81", "@t19-5p", "@t19-5a"]]) + "</div>" +
+      '<div class="pre-step"><h4>Explain</h4><p>Which attribute rejects each value that fails?</p>@@w19-e</div>' },
+    tasks: [
+      { id: "H19A", t: "Entry Form", f: "H19A_EntryForm.html", b: "<p>Make a competitor entry form with a name (text), age (number), event (three radio buttons), T-shirt size (select), a textarea for notes and a submit button. No validation yet.</p>" },
+      { id: "H19B", t: "Add Validation", f: "H19B_Validation.html", b: "<p>Add validation: name required, 2 to 30 characters; age required, 8 to 80; an event must be chosen; a size must be chosen; notes up to 200 characters. Try to break it.</p>" },
+      { id: "H19C", t: "Style the Form", f: "H19C_StyledForm.html", b: "<p>Give the form a width, padding and background. Use a grouping selector to make the inputs, select and textarea <code>display: block</code> and full width, and style the submit button using an id.</p>" }
+    ],
+    chals: [
+      { id: "H19E1", t: "Feedback Form", f: "H19E1_Feedback.html", b: "<p>Make a visitor feedback form: a rating from 1 to 5, a yes/no radio choice “Would you come back?”, and a comment of 10 to 150 characters. Everything is required.</p>" },
+      { id: "H19E2", t: "Ticket Order", f: "H19E2_Tickets.html", b: "<p>Make a ticket order form: a postcode of 6 to 8 characters, and adult and child tickets, each 0 to 10. All required.</p>" }
+    ],
+    ican: ["build a form with text, number, radio, select and textarea inputs", "add presence, length and range validation", "style a form with CSS"],
+    lib: [{ key: "lib-h19b", label: "<code>H19B_Validation.html</code> (validated form)" }]
+  };
+
+  S[20] = { title: "JavaScript mouse events", tile: "onmouseover, onmouseout and onclick", g: "7",
+    lead: "JavaScript makes a page react to the mouse. An <b>event</b> attribute such as <code>onmouseover</code> calls a <b>function</b> that changes part of the page.",
+    slides: [
+      { k: "Learn it", t: "Three mouse events", b: tiles([
+        { h: "onmouseover", p: "The pointer moves onto the element" },
+        { h: "onmouseout", p: "The pointer moves off the element" },
+        { h: "onclick", p: "The element is clicked" }], 3) +
+        '<div class="s-key">The event attribute goes on the HTML element. The function goes in a <code>&lt;script&gt;</code> in the head.</div>' },
+      { k: "Worked example", t: "Highlight a section", b: web(`<script>
+    function highlight() {
+        document.getElementById("caber").style.backgroundColor = "#FCEDE3";
+    }
+
+    function unhighlight() {
+        document.getElementById("caber").style.backgroundColor = "white";
+    }
+<\/script>
+
+<section id="caber" onmouseover="highlight()" onmouseout="unhighlight()">
+    <h2>Caber toss</h2>
+</section>`, "H20A_Highlight.html") },
+      { k: "Learn it", t: "What a function can change", b: table(["Change", "Code"], [
+        ["Background colour", '<code>.style.backgroundColor = "#FCEDE3";</code>'],
+        ["Show or hide", '<code>.style.display = "block";</code> or <code>"none"</code>'],
+        ["An image", '<code>.src = "caber2.jpg";</code>'],
+        ["The text inside", '<code>.innerHTML = "New text";</code>']]) +
+        '<div class="s-key">Each one starts with <code>document.getElementById("…")</code> to find the element by its id.</div>' }
+    ],
+    predict: { t: "What happens on a click?", web: `<script>
+    function answer() {
+        document.getElementById("q").innerHTML = "79 kg";
+        document.getElementById("q").style.backgroundColor = "yellow";
+    }
+<\/script>
+
+<h2 id="q" onclick="answer()">How heavy is a caber?</h2>`, q: ["What happens when you click the heading? What about a second click?", "Build it and check.", "Why does nothing change on the second click?"] },
+    tasks: [
+      { id: "H20A", t: "Highlight", f: "H20A_Highlight.html", b: "<p>Make a section that changes colour when the mouse moves over it and changes back when it moves off.</p>" },
+      { id: "H20B", t: "Image Swap", f: "H20B_ImageSwap.html", b: IMG_HELP("<code>caber.jpg</code> and <code>caber2.jpg</code>") + "<p>Show <code>caber.jpg</code>. When the mouse moves over it, swap to <code>caber2.jpg</code>; when it moves off, swap back.</p>" },
+      { id: "H20C", t: "Click to Reveal", f: "H20C_Reveal.html", b: '<p>Make a quiz question heading. Clicking it shows a hidden answer (<code>display</code>) and changes the heading text (<code>innerHTML</code>).</p>' }
+    ],
+    chals: [
+      { id: "H20E1", t: "One Function, Many Elements", f: "H20E1_OneFunction.html", b: "<p>Write one function <code>changeColour(sectionId, colour)</code> with two parameters, and use it for the mouse events on three sections.</p><p class=\"hint\">In the HTML: <code>onmouseover=\"changeColour('hammer', '#FCEDE3')\"</code></p>" },
+      { id: "H20E2", t: "Show and Hide", f: "H20E2_Toggle.html", b: "<p>Clicking a heading shows a list of rules; clicking again hides it. Use an <code>if</code> to check whether it's showing.</p>" }
+    ],
+    ican: ["write a function and call it from onmouseover, onmouseout or onclick", "change an element's style, image or text with JavaScript", "find an element with document.getElementById"],
+    lib: [{ key: "lib-h20a", label: "<code>H20A_Highlight.html</code> (onmouseover and onmouseout)" }, { key: "lib-h20c", label: "<code>H20C_Reveal.html</code> (onclick)" }]
+  };
+
+  S[21] = { title: "Web project", tile: "Skye Adventure Centre: a three-page website", g: "7",
+    lead: "Build the Skye Adventure Centre website from the design: three pages sharing one stylesheet, a navigation bar, a floated layout, a validated booking form and JavaScript mouse events.",
+    slides: [
+      { k: "Project", t: "Skye Adventure Centre", b: tiles([
+        { big: "21A", h: "Home page", p: "Structure, external stylesheet and navigation bar" },
+        { big: "21B", h: "Activities page", p: "Three floated activities with mouse events" },
+        { big: "21C", h: "Booking page", p: "A validated form" }], 3) },
+      { k: "How to work", t: "Build it a page at a time", b: tiles([
+        { big: "1", h: "Folder first", p: "One folder for every page, style.css and the images" },
+        { big: "2", h: "Home page", p: "Get the structure and nav bar working" },
+        { big: "3", h: "Copy and change", p: "Copy the home page to start the others" },
+        { big: "4", h: "Test", p: "Every link, every hover, every validation rule" }], 4) }
+    ],
+    tasks: [
+      { id: "H21A", t: "Home Page and Stylesheet", f: "H21_SkyeAdventure/index.html · style.css", wide: true, b:
+        WEB_HELP + '<p class="exam-label">Site structure</p>' + exam(`index.html  ─┬─  activities.html
+             └─  book.html
+(every page links to every other page through the navigation bar)`) +
+        '<p class="exam-label">Every page</p>' + exam(`header:  "Skye Adventure Centre" (h1), pale background
+nav:     Home | Activities | Book   - horizontal bar, hover colour,
+         the link for the current page has id="current"
+main:    the page content
+footer:  "Skye Adventure Centre", small grey text`) +
+        '<p class="exam-label">Home page content</p>' + exam(`section id="welcome":  h2 "Welcome to Skye" and a sentence
+section id="opening":  h2 "Opening times": every day, April to October, 9am to 5pm`) +
+        '<p class="exam-label">style.css must use</p><ul><li>a grouping selector for h1, h2 and h3</li><li>descendant selectors for the nav bar, the footer paragraph and the form</li><li>the navigation bar from Section 18, with hover and <code>#current</code></li></ul>' },
+      { id: "H21B", t: "Activities Page", f: "H21_SkyeAdventure/activities.html", wide: true, b:
+        IMG_HELP("<code>kayak.jpg</code>, <code>climb.jpg</code> and <code>bike.jpg</code>") +
+        '<p class="exam-label">Wireframe</p>' + exam(`┌──────────────┐ ┌──────────────┐ ┌──────────────┐
+│ Sea kayaking │ │ Climbing     │ │ Mountain     │
+│ [ image ]    │ │ [ image ]    │ │ biking       │
+│ Click for    │ │ Click for    │ │ [ image ]    │
+│ the price    │ │ the price    │ │ Click for... │
+└──────────────┘ └──────────────┘ └──────────────┘
+three sections with class "activity", floated left, about 28% wide`) +
+        '<div class="tbl">' + table(["Event", "On", "What happens"], [
+          ["onmouseover", "Each activity section", "Its background changes colour"],
+          ["onmouseout", "Each activity section", "Its background changes back"],
+          ["onclick", "“Click for the price”", "The hidden price for that activity appears (£45, £60, £35 for a half day)"]]) + "</div>" +
+        '<p class="hint">Write the functions with a parameter (like 20E1) so three sections can share them.</p>' },
+      { id: "H21C", t: "Booking Page", f: "H21_SkyeAdventure/book.html", wide: true, b:
+        '<div class="tbl">' + table(["Input", "Type", "Validation"], [
+          ["Name", "text", "Required, up to 30 characters"], ["Age", "number", "Required, 8 to 80"],
+          ["Activity", "select", "Required: Sea kayaking, Climbing or Mountain biking"], ["Session", "radio", "Required: Morning or Afternoon"],
+          ["Previous experience", "textarea", "Up to 200 characters"], ["Book", "submit", "–"]]) + "</div>" +
+        '<p class="hint">Which of your saved files will you copy code from?</p>@@w21-files' }
+    ],
+    chals: [
+      { id: "H21E1", badge: "+", t: "Show and Hide Prices", f: "H21E_SkyeAdventure/activities.html", b: "<p>Change the price function so clicking a second time hides the price again.</p>" },
+      { id: "H21E2", badge: "+", t: "Swap the Photos", f: "H21E_SkyeAdventure/activities.html", b: "<p>Find a second image for each activity (<code>kayak2.jpg</code>, <code>climb2.jpg</code>, <code>bike2.jpg</code>) and swap to it on mouseover, with one function that takes the image id and the new file name.</p>" }
+    ],
+    ican: ["build a multi-page site that shares one external stylesheet", "combine layout, a navigation bar, a validated form and mouse events", "build a website from a design"],
+    lib: []
+  };
+
+  LIBRARY.push(
+    [15, "Linked pages with header, nav, main and footer", "H15B pages", "lib-h15b"],
+    [16, "Descendant selectors", "H16C_Descendant.html", "lib-h16c"],
+    [16, "Shared external stylesheet", "H16E1 pages", "lib-h16e1"],
+    [17, "Float and clear layout", "H17B_TwoColumns.html", "lib-h17b"],
+    [18, "Navigation bar in an external stylesheet", "H18C pages", "lib-h18c"],
+    [19, "Validated form", "H19B_Validation.html", "lib-h19b"],
+    [20, "onmouseover and onmouseout", "H20A_Highlight.html", "lib-h20a"],
+    [20, "onclick", "H20C_Reveal.html", "lib-h20c"]
+  );
+
+  /* ---------- building the pages ---------- */
+  function tickHTML(key, label) {
+    return '<label class="tick"><input type="checkbox" data-key="' + key + '"> <span>' + label + "</span></label>";
+  }
+  // "@id" in a table cell becomes a typeable cell; "@@id" anywhere becomes a lined answer box
+  function fillInputs(html) {
+    return html
+      .replace(/<td>@([\w-]+)<\/td>/g, '<td class="cell"><input class="cellin" data-save="$1" aria-label="Your answer" autocomplete="off"></td>')
+      .replace(/@@([\w-]+)/g, '<textarea class="write" data-save="$1" aria-label="Your answer"></textarea>');
+  }
+  function cardHTML(n, t, isChal) {
+    var cls = "card" + (isChal ? " chal" : "") + (t.wide ? " wide" : "") + (t.reuse ? " reuse" : "");
+    var badge = t.badge || t.id.replace(/^H0?/, "");
+    return '<article class="' + cls + '" data-card="task-' + t.id + '"><div class="card-top"><span class="badge">' + badge + "</span><h4>" + t.t + "</h4></div>" +
+      '<span class="file">' + t.f + "</span>" + fillInputs(t.b) +
+      '<div class="done">' + tickHTML("task-" + t.id, "Done") + "</div></article>";
+  }
+  function keysFor(n) {
+    var s = S[n], keys = [];
+    s.ican.forEach(function (_, i) { keys.push("ican-" + n + "-" + i); });
+    s.tasks.forEach(function (t) { keys.push("task-" + t.id); });
+    s.chals.forEach(function (t) { keys.push("task-" + t.id); });
+    s.lib.forEach(function (l) { keys.push(l.key); });
+    return keys;
+  }
+
+  function buildSection(n) {
+    var s = S[n], h = "", step = 0;
+    var parts = [];
+    parts.push(["slides", "Slides"]);
+    if (s.predict) parts.push(["predict", "Predict, Run, Explain"]);
+    parts.push(["tasks", "Tasks"], ["chals", "Challenges"], ["check", "Checklist"]);
+
+    h += '<section class="sec" data-view="section-' + n + '" data-g="' + s.g + '" hidden>';
+    h += '<header class="sec-head"><div class="sec-num">' + n + '</div><p class="eyebrow">Section ' + n + (s.star ? " · &#9733; Standard algorithm" : "") + "</p><h2>" + s.title + '</h2><p class="lead">' + s.lead + "</p></header>";
+    h += '<nav class="jump" aria-label="Parts of this lesson">' + parts.map(function (p, i) {
+      return '<button type="button" data-jump="' + n + "-" + p[0] + '"><span class="n">' + (i + 1) + "</span>" + p[1] + "</button>";
+    }).join("") + "</nav>";
+    h += '<div class="sec-body">';
+
+    // Slides
+    step++;
+    h += '<div class="part" id="p' + n + '-slides"><div class="part-head"><span class="step">' + step + "</span><h3>Slides</h3><p>Swipe, use the arrows, or press Present to fill the screen.</p></div>";
+    h += '<div class="deck" data-deck><div class="stage">' + s.slides.map(function (sl, i) {
+      return '<div class="slide"' + (i ? " hidden" : "") + ' role="group" aria-roledescription="slide" aria-label="Slide ' + (i + 1) + " of " + s.slides.length + '"><p class="s-eye">' + sl.k + '</p><h4 class="s-title">' + sl.t + '</h4><div class="s-body">' + sl.b + "</div></div>";
+    }).join("") + "</div>";
+    h += '<div class="deck-bar"><button type="button" class="navbtn" data-prev aria-label="Previous slide">&larr;</button><div class="dots">' +
+      s.slides.map(function (_, i) { return '<button type="button" class="dot" data-dot="' + i + '" aria-label="Go to slide ' + (i + 1) + '"></button>'; }).join("") +
+      '</div><span class="count" data-count></span><button type="button" class="navbtn" data-next aria-label="Next slide">&rarr;</button><button type="button" class="btn present" data-present>&#x26F6; Present</button></div></div></div>';
+
+    // Predict
+    if (s.predict) {
+      step++;
+      var p = s.predict;
+      h += '<div class="part" id="p' + n + '-predict"><div class="part-head"><span class="step" style="background:var(--g0)">' + step + "</span><h3>Predict, Run, Explain</h3></div>";
+      h += '<div class="try"><h4 style="font-size:20px">' + p.t + "</h4>";
+      if (p.custom) h += fillInputs(p.custom);
+      else {
+        h += (p.web ? web(p.web, "predict.html") : code(p.code, "predict.py")) + '<div class="pre-steps">' + ["Predict", "Run", "Explain"].map(function (lab, i) {
+          return '<div class="pre-step"><h4>' + lab + "</h4><p>" + esc(p.q[i]) + '</p><textarea class="write" data-save="w' + n + "-" + i + '" aria-label="' + lab + '"></textarea></div>';
+        }).join("") + "</div>";
+      }
+      h += "</div></div>";
+    }
+
+    // Tasks and challenges
+    step++;
+    h += '<div class="part" id="p' + n + '-tasks"><div class="part-head"><span class="step">' + step + "</span><h3>Tasks</h3><p>Everyone does these. Save each one with the file name shown.</p></div>";
+    h += '<div class="cards">' + s.tasks.map(function (t) { return cardHTML(n, t, false); }).join("") + "</div></div>";
+    step++;
+    h += '<div class="part" id="p' + n + '-chals"><div class="part-head"><span class="step" style="background:var(--chal)">' + step + "</span><h3>Challenges</h3><p>Finished the tasks? Try these.</p></div>";
+    h += '<div class="cards">' + s.chals.map(function (t) { return cardHTML(n, t, true); }).join("") + "</div></div>";
+
+    // Checklist
+    step++;
+    h += '<div class="part" id="p' + n + '-check"><div class="part-head"><span class="step" style="background:var(--lib)">' + step + '</span><h3>Checklist</h3></div>';
+    h += '<p class="cl-sum"><span data-sum="' + n + '">0 of 0 done</span><span class="prog-bar"><i data-bar="' + n + '"></i></span></p>';
+    h += '<div class="checklist"><div class="cl-box"><h4>I can...</h4>' + s.ican.map(function (c, i) { return tickHTML("ican-" + n + "-" + i, c); }).join("") + "</div>";
+    h += '<div class="cl-box"><h4>I have done...</h4>' + s.tasks.concat(s.chals).map(function (t) {
+      var lab = (t.badge ? "Challenge: " + t.t : t.id.replace(/^H0?/, "") + " " + t.t);
+      return tickHTML("task-" + t.id, lab);
+    }).join("") + "</div>";
+    if (s.lib.length) h += '<div class="cl-box"><h4>Code Library</h4>' + s.lib.map(function (l) { return tickHTML(l.key, l.label); }).join("") + "</div>";
+    h += "</div></div>";
+
+    h += "</div>"; // sec-body
+    var prev = n > 0 ? n - 1 : null, next = n < S.length - 1 ? n + 1 : null;
+    h += '<div class="sec-foot">' + (prev !== null ? '<a class="btn" href="#section-' + prev + '">&larr; ' + prev + " · " + S[prev].title + "</a>" : '<a class="btn" href="#home">&#9776; Menu</a>') +
+      (next !== null ? '<a class="btn" href="#section-' + next + '">' + next + " · " + S[next].title + " &rarr;</a>" : '<a class="btn" href="#library">My Code Library &rarr;</a>') + "</div>";
+    h += "</section>";
+    return h;
+  }
+
+  function buildHome() {
+    var h = '<div class="home" data-view="home"><div class="hero"><p class="eyebrow">Higher Computing Science · Implementation</p><h1>Higher Computing Workbook</h1>' +
+      "<p>Every Higher implementation skill in Python and web design, one lesson at a time. Open today's section to find the slides, a starter, your tasks and a checklist. Everything you save goes into your Higher Code Library for the assignment.</p></div>";
+    GROUPS.forEach(function (grp) {
+      h += '<div class="group" data-g="' + grp.g + '"><div class="group-head"><h2>' + grp.name + "</h2>" + (grp.sub ? "<span>" + grp.sub + "</span>" : "") + '</div><div class="tiles">';
+      grp.nums.forEach(function (n) {
+        var s = S[n];
+        h += '<a class="tile" href="#section-' + n + '" data-g="' + s.g + '"><span class="tile-num">' + n + "</span><h3>" + s.title + "</h3><p>" + s.tile + "</p>" +
+          '<div class="tile-meta">' + (s.star ? '<span class="pill star">&#9733; Standard algorithm</span>' : "") + '<span class="pill">' + s.slides.length + " slides · " + s.tasks.length + " tasks · " + s.chals.length + " challenges</span></div>" +
+          '<div class="prog"><span class="prog-bar"><i data-bar="' + n + '"></i></span><span data-tilesum="' + n + '"></span></div></a>';
+      });
+      if (grp.library) {
+        h += '<a class="tile libtile" href="#library" data-g="lib"><span class="tile-num">&#10003;</span><h3>My Code Library</h3><p>The key programs you\'ll reuse in the assignment</p>' +
+          '<div class="prog"><span class="prog-bar"><i data-bar="lib"></i></span><span data-tilesum="lib"></span></div></a>';
+      }
+      h += "</div></div>";
+    });
+    return h + "</div>";
+  }
+
+  function buildLibrary() {
+    var h = '<section class="sec" data-view="library" data-g="lib" hidden><header class="sec-head"><div class="sec-num">&#10003;</div><p class="eyebrow">Your Code Library</p><h2>My Code Library</h2>' +
+      '<p class="lead">These are the programs you\'ll reuse most in the Higher assignment. Tick each one when it\'s saved, commented and working. Starred files are the three Higher <b>standard algorithms</b> you need for the exam.</p></header><div class="sec-body">';
+    h += '<p class="cl-sum"><span data-sum="lib">0 of 0 done</span><span class="prog-bar"><i data-bar="lib"></i></span></p>';
+    h += '<div class="tbl"><table><tr><th>Section</th><th>Pattern</th><th>File</th><th>Done</th></tr>' + LIBRARY.map(function (r) {
+      return '<tr><td><a href="#section-' + r[0] + '">' + r[0] + "</a></td><td>" + r[1] + "</td><td><code>" + r[2] + '</code></td><td><input type="checkbox" data-key="' + r[3] + '" aria-label="' + r[2] + ' done" style="width:24px;height:24px;accent-color:var(--lib)"></td></tr>';
+    }).join("") + "</table></div>";
+    h += '<p class="note">Ticks and typed answers are saved in this browser on this device.</p></div>';
+    h += '<div class="sec-foot"><a class="btn" href="#home">&#9776; Menu</a><a class="btn" href="#section-0">0 · Getting started at Higher &rarr;</a></div></section>';
+    return h;
+  }
+
+  var app = document.getElementById("app");
+  var html = buildHome() + buildLibrary();
+  for (var i = 0; i < S.length; i++) html += buildSection(i);
+  app.innerHTML = html;
+
+  /* ---------- Python colouring in IDLE's style ---------- */
+  var KW = "if|elif|else|while|for|in|and|or|not|import|from|True|False|def|return|class|global";
+  var BI = "print|input|int|float|str|len|round|range|open|ord|chr|dataclass";
+  var re = new RegExp('(#.*$)|("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\')|\\b(' + KW + ')\\b|\\b(' + BI + ')\\b', "gm");
+  document.querySelectorAll("pre[data-py]").forEach(function (pre) {
+    var src = pre.textContent, out = "", last = 0, m;
+    re.lastIndex = 0;
+    while ((m = re.exec(src)) !== null) {
+      out += esc(src.slice(last, m.index));
+      var cls = m[1] ? "k-com" : m[2] ? "k-str" : m[3] ? "k-kw" : "k-bi";
+      out += '<span class="' + cls + '">' + esc(m[0]) + "</span>";
+      last = re.lastIndex;
+      if (m[0].length === 0) re.lastIndex++;
+    }
+    pre.innerHTML = out + esc(src.slice(last));
+  });
+
+
+  /* ---------- HTML, CSS and JavaScript colouring ---------- */
+  var WRE = /(\/\*[\s\S]*?\*\/)|("[^"\n]*"|'[^'\n]*')|(<\/?[a-zA-Z][a-zA-Z0-9]*|\/?>)|(\b[a-z-]+)(?==)|^(\s*[a-z-]+)(?=\s*:[^{\n]*;)|\b(function|if|else)\b/gm;
+  document.querySelectorAll("pre[data-web]").forEach(function (pre) {
+    var src = pre.textContent, out = "", last = 0, m;
+    WRE.lastIndex = 0;
+    while ((m = WRE.exec(src)) !== null) {
+      out += esc(src.slice(last, m.index));
+      var cls = m[1] ? "k-com" : m[2] ? "k-str" : m[3] ? "k-tag" : (m[4] || m[5]) ? "k-attr" : "k-kw";
+      out += '<span class="' + cls + '">' + esc(m[0]) + "</span>";
+      last = WRE.lastIndex;
+      if (m[0].length === 0) WRE.lastIndex++;
+    }
+    pre.innerHTML = out + esc(src.slice(last));
+  });
+
+  /* ---------- saving on this device ---------- */
+  function load(k) { try { return localStorage.getItem("hwb-" + k); } catch (e) { return null; } }
+  function save(k, v) { try { localStorage.setItem("hwb-" + k, v); } catch (e) {} }
+
+  var boxes = Array.prototype.slice.call(document.querySelectorAll("input[data-key]"));
+  boxes.forEach(function (b) { if (load(b.dataset.key) === "1") b.checked = true; });
+  document.querySelectorAll("[data-save]").forEach(function (el) {
+    var v = load(el.dataset.save); if (v) el.value = v;
+    el.addEventListener("input", function () { save(el.dataset.save, el.value); });
+  });
+
+  function isDone(k) { return load(k) === "1"; }
+  function refresh() {
+    for (var n = 0; n < S.length; n++) {
+      var keys = keysFor(n), done = keys.filter(isDone).length;
+      var pct = keys.length ? Math.round(done / keys.length * 100) : 0;
+      document.querySelectorAll('[data-bar="' + n + '"]').forEach(function (el) { el.style.width = pct + "%"; });
+      document.querySelectorAll('[data-sum="' + n + '"]').forEach(function (el) { el.textContent = done + " of " + keys.length + " done"; });
+      document.querySelectorAll('[data-tilesum="' + n + '"]').forEach(function (el) { el.textContent = done + "/" + keys.length; });
+    }
+    var lk = LIBRARY.map(function (r) { return r[3]; }), ld = lk.filter(isDone).length;
+    document.querySelectorAll('[data-bar="lib"]').forEach(function (el) { el.style.width = Math.round(ld / lk.length * 100) + "%"; });
+    document.querySelectorAll('[data-sum="lib"]').forEach(function (el) { el.textContent = ld + " of " + lk.length + " programs ticked"; });
+    document.querySelectorAll('[data-tilesum="lib"]').forEach(function (el) { el.textContent = ld + "/" + lk.length; });
+    document.querySelectorAll("[data-card]").forEach(function (c) { c.classList.toggle("is-done", isDone(c.dataset.card)); });
+  }
+  boxes.forEach(function (b) {
+    b.addEventListener("change", function () {
+      boxes.forEach(function (o) { if (o.dataset.key === b.dataset.key) o.checked = b.checked; });
+      save(b.dataset.key, b.checked ? "1" : "0");
+      refresh();
+    });
+  });
+  refresh();
+
+  /* ---------- slides ---------- */
+  var openDeck = null;
+  document.querySelectorAll("[data-deck]").forEach(function (deck) {
+    var slides = deck.querySelectorAll(".slide"), dots = deck.querySelectorAll("[data-dot]");
+    var prev = deck.querySelector("[data-prev]"), next = deck.querySelector("[data-next]");
+    var count = deck.querySelector("[data-count]"), present = deck.querySelector("[data-present]");
+    var cur = 0;
+    function go(i) {
+      cur = Math.max(0, Math.min(slides.length - 1, i));
+      slides.forEach(function (s, j) { s.hidden = j !== cur; });
+      dots.forEach(function (d, j) { d.setAttribute("aria-current", j === cur ? "true" : "false"); });
+      prev.disabled = cur === 0; next.disabled = cur === slides.length - 1;
+      count.textContent = (cur + 1) + " / " + slides.length;
+    }
+    deck.go = go; deck.cur = function () { return cur; };
+    prev.addEventListener("click", function () { go(cur - 1); });
+    next.addEventListener("click", function () { go(cur + 1); });
+    dots.forEach(function (d) { d.addEventListener("click", function () { go(+d.dataset.dot); }); });
+
+    // swipe on touch screens
+    var stage = deck.querySelector(".stage"), sx = null, sy = null;
+    stage.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse") return; sx = e.clientX; sy = e.clientY; });
+    stage.addEventListener("pointerup", function (e) {
+      if (sx === null) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(cur + (dx < 0 ? 1 : -1));
+    });
+    stage.addEventListener("pointercancel", function () { sx = null; });
+
+    function setPresent(on) {
+      deck.classList.toggle("presenting", on);
+      document.body.classList.toggle("locked", on);
+      present.innerHTML = on ? "&#x2715; Close" : "&#x26F6; Present";
+      openDeck = on ? deck : null;
+    }
+    deck.setPresent = setPresent;
+    present.addEventListener("click", function () { setPresent(!deck.classList.contains("presenting")); });
+    go(0);
+  });
+  document.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT")) return;
+    var deck = openDeck;
+    if (!deck) {
+      var v = document.querySelector(".sec:not([hidden]) [data-deck]");
+      if (!v) return;
+      var r = v.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      deck = v;
+    }
+    if (e.key === "ArrowRight" || e.key === "PageDown") { deck.go(deck.cur() + 1); e.preventDefault(); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { deck.go(deck.cur() - 1); e.preventDefault(); }
+    else if (e.key === "Escape" && openDeck) openDeck.setPresent(false);
+  });
+
+
+  /* ---------- copy a data file ---------- */
+  document.querySelectorAll("[data-copy]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var name = btn.dataset.copy, pre = btn.closest(".datafile").querySelector(".df-body");
+      function done(msg) { btn.textContent = msg; btn.classList.add("ok"); setTimeout(function () { btn.textContent = "Copy file"; btn.classList.remove("ok"); }, 2500); }
+      function selectIt() {
+        var range = document.createRange(); range.selectNodeContents(pre);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        done("Selected: press Ctrl+C");
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(DATA[name]).then(function () { done("Copied"); }, selectIt);
+        } else selectIt();
+      } catch (e) { selectIt(); }
+    });
+  });
+
+  /* ---------- jump buttons inside a lesson ---------- */
+  document.querySelectorAll("[data-jump]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var el = document.getElementById("p" + b.dataset.jump);
+      if (el) el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    });
+  });
+
+  /* ---------- menu / lesson routing ---------- */
+  var views = document.querySelectorAll("[data-view]");
+  var crumb = document.getElementById("crumb"), menuBtn = document.getElementById("menuBtn");
+  function show() {
+    if (openDeck) openDeck.setPresent(false);
+    var h = location.hash.slice(1);
+    var target = document.querySelector('[data-view="' + h + '"]') ? h : "home";
+    var active = null;
+    views.forEach(function (v) { var on = v.dataset.view === target; v.hidden = !on; if (on) active = v; });
+    var inLesson = target !== "home";
+    menuBtn.hidden = !inLesson; crumb.hidden = !inLesson;
+    if (inLesson && active) {
+      crumb.setAttribute("data-g", active.dataset.g);
+      if (target === "library") crumb.textContent = "My Code Library";
+      else { var n = +target.split("-")[1]; crumb.textContent = "Section " + n + " · " + S[n].title; }
+    }
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", show);
+  show();
+})();
+</script>
+
+</body></html>

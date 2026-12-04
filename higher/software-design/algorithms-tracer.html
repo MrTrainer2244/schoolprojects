@@ -1,0 +1,788 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Standard Algorithms Tracer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a workbench. Pseudocode listing on the left, the array, variables and
+   explanation on the right, transport controls beneath, trace table at the foot. */
+:root {
+  --bg: #f1f4f9;
+  --surface: #ffffff;
+  --ink: #141b2d;
+  --muted: #566078;
+  --line: #d3d9e5;
+  --accent: #2c50d0;
+  --accent-soft: #e2e8fb;
+  --on-accent: #ffffff;
+  --good: #17754a;
+  --good-soft: #d6f1e1;
+  --hold: #8f5600;
+  --hold-soft: #ffe9bd;
+  --bad: #b3261e;
+  --code-bg: #121a2c;
+  --code-fg: #d9e0f0;
+  --code-dim: #7f8aa6;
+  --code-kw: #9db4ff;
+  --code-hl: #2a3a66;
+  --code-hl-edge: #ffc35c;
+  --font-display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1220; --surface: #161d2f; --ink: #e8ecf6; --muted: #9ba6bf; --line: #2b3552;
+    --accent: #86a2ff; --accent-soft: #1e2a50; --on-accent: #0d1220;
+    --good: #62d49c; --good-soft: #12382a; --hold: #ffc35c; --hold-soft: #40300c; --bad: #ff8a80;
+    --code-bg: #090d18; --code-fg: #d9e0f0; --code-dim: #7f8aa6; --code-kw: #9db4ff;
+    --code-hl: #25345e; --code-hl-edge: #ffc35c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1220; --surface: #161d2f; --ink: #e8ecf6; --muted: #9ba6bf; --line: #2b3552;
+  --accent: #86a2ff; --accent-soft: #1e2a50; --on-accent: #0d1220;
+  --good: #62d49c; --good-soft: #12382a; --hold: #ffc35c; --hold-soft: #40300c; --bad: #ff8a80;
+  --code-bg: #090d18; --code-fg: #d9e0f0; --code-dim: #7f8aa6; --code-kw: #9db4ff;
+  --code-hl: #25345e; --code-hl-edge: #ffc35c;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+h1, h2 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.eyebrow {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4.2vw, 2.5rem);
+  line-height: 1.1;
+  font-weight: 700;
+}
+header { display: flex; flex-direction: column; gap: 8px; }
+.lede { color: var(--muted); max-width: 62ch; }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Algorithm picker */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs a {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 16px;
+}
+.tabs a:hover { border-color: var(--accent); }
+.tabs a[aria-current="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.blurb { max-width: 70ch; }
+
+/* Data setup */
+.setup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: flex-end;
+}
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field.grow { flex: 1 1 260px; }
+.field label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+input[type="text"], input[type="number"], select {
+  font: 500 1rem var(--font-mono);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 12px;
+  width: 100%;
+  min-width: 0;
+}
+input[type="number"] { width: 6.5rem; }
+.btn {
+  font: 600 0.95rem var(--font-body);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); min-width: 6.5rem; }
+.error { color: var(--bad); font-size: 0.9rem; font-weight: 500; min-height: 1.35em; }
+
+/* Workbench */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 820px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+.panel-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.code {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border-radius: var(--radius);
+  padding: 16px 0;
+  min-width: 0;
+}
+.code .panel-title { color: var(--code-dim); padding: 0 18px 10px; }
+.code-scroll { overflow-x: auto; }
+.code ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font: 500 clamp(0.82rem, 1.5vw, 1rem)/1.5 var(--font-mono);
+  min-width: max-content;
+}
+.code li {
+  display: flex;
+  gap: 14px;
+  padding: 3px 18px 3px 14px;
+  border-left: 4px solid transparent;
+  white-space: pre;
+  transition: background-color 0.2s;
+}
+.code li .n { color: var(--code-dim); width: 1.6em; text-align: right; flex: none; font-variant-numeric: tabular-nums; }
+.code li .kw { color: var(--code-kw); }
+.code li.on { background: var(--code-hl); border-left-color: var(--code-hl-edge); }
+
+.right { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* The array */
+.array-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; }
+.array-name { font: 600 1rem var(--font-mono); }
+.array { position: relative; padding-bottom: 44px; }
+.cells { display: grid; gap: 6px; }
+.cell { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.cell .idx { font: 500 0.75rem var(--font-mono); color: var(--muted); }
+.cell .val {
+  width: 100%;
+  max-width: 68px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font: 600 clamp(0.95rem, 2.6vw, 1.35rem) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  transition: background-color 0.25s, border-color 0.25s, opacity 0.25s, transform 0.25s;
+}
+.cell.seen .val { opacity: 0.5; }
+.cell.match .val { background: var(--good-soft); border-color: var(--good); color: var(--good); opacity: 1; }
+.cell.best .val { background: var(--hold-soft); border-color: var(--hold); color: var(--hold); opacity: 1; }
+.cell.cur .val { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); opacity: 1; transform: translateY(-3px); }
+.pointer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font: 600 0.78rem var(--font-mono);
+  color: var(--accent);
+  transition: transform 0.35s cubic-bezier(.3,.9,.3,1), opacity 0.2s;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.pointer::before {
+  content: "";
+  width: 0; height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 10px solid var(--accent);
+  margin-bottom: 3px;
+}
+.pointer.off { opacity: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 14px; border-radius: 4px; border: 2px solid var(--line); background: var(--bg); display: inline-block; }
+.legend .l-cur { border-color: var(--accent); }
+.legend .l-match { border-color: var(--good); background: var(--good-soft); }
+.legend .l-best { border-color: var(--hold); background: var(--hold-soft); }
+
+/* Variables */
+.vars { display: flex; flex-wrap: wrap; gap: 8px; min-height: 46px; }
+.var {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-family: var(--font-mono);
+  transition: background-color 0.3s, border-color 0.3s;
+}
+.var .k { font-size: 0.82rem; color: var(--muted); }
+.var .v { font-size: 1.1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.var.changed { background: var(--accent-soft); border-color: var(--accent); }
+
+.note { font-size: 1.05rem; min-height: 3.2em; }
+.display {
+  font: 500 1rem var(--font-mono);
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border-radius: 8px;
+  padding: 10px 14px;
+  min-height: 2.9em;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+.display .tag { color: var(--code-dim); font-size: 0.78rem; letter-spacing: 0.08em; flex: none; }
+.display .empty { color: var(--code-dim); }
+
+/* Transport */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+}
+.controls .spacer { flex: 1 1 0; }
+.progress { font: 500 0.92rem var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.speed { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.speed select { width: auto; padding: 8px 10px; font-family: var(--font-body); font-size: 0.92rem; }
+.keys { font-size: 0.82rem; color: var(--muted); }
+kbd {
+  font: 500 0.78rem var(--font-mono);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 1px 5px;
+  background: var(--surface);
+}
+
+/* Trace table */
+.trace { display: flex; flex-direction: column; gap: 10px; }
+.trace h2 { font-family: var(--font-display); font-size: 1.3rem; }
+.trace .sub { color: var(--muted); max-width: 70ch; }
+.table-scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+table { border-collapse: collapse; width: 100%; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 14px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+th { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr.latest td { background: var(--accent-soft); }
+td.empty { font-family: var(--font-body); color: var(--muted); white-space: normal; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cell .val, .pointer, .code li, .var { transition: none; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Higher Computing Science · Software design and development</p>
+    <h1>Standard algorithms, one line at a time</h1>
+    <p class="lede">Pick an algorithm, then step through it. Watch which line runs, how the variables change, and how the trace table fills in.</p>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Choose an algorithm"></nav>
+  <p class="blurb" id="blurb"></p>
+
+  <section class="setup" aria-label="Test data">
+    <div class="field grow">
+      <label for="data-input">Values in the array (4 to 10 whole numbers, separated by commas)</label>
+      <input type="text" id="data-input" inputmode="numeric" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field" id="target-field">
+      <label for="target-input">Target value</label>
+      <input type="number" id="target-input" min="0" max="99" step="1">
+    </div>
+    <button class="btn" id="apply-btn" type="button">Use these values</button>
+    <button class="btn" id="random-btn" type="button">Random values</button>
+  </section>
+  <p class="error" id="error" role="alert"></p>
+
+  <div class="stage">
+    <section class="code" aria-label="Pseudocode">
+      <p class="panel-title">Pseudocode (SQA reference language)</p>
+      <div class="code-scroll"><ol id="code"></ol></div>
+    </section>
+
+    <div class="right">
+      <section class="card" aria-label="Array">
+        <div class="array-head">
+          <span class="array-name">scores</span>
+          <span class="legend" id="legend"></span>
+        </div>
+        <div class="array" id="array">
+          <div class="cells" id="cells"></div>
+          <div class="pointer off" id="pointer">counter</div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Variables and explanation">
+        <p class="panel-title">Variables</p>
+        <div class="vars" id="vars"></div>
+        <p class="panel-title">What just happened</p>
+        <p class="note" id="note" aria-live="polite"></p>
+        <div class="display"><span class="tag">DISPLAY</span><span id="output" class="empty">Nothing sent yet</span></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="controls" aria-label="Playback controls">
+    <button class="btn" id="reset-btn" type="button">Restart</button>
+    <button class="btn" id="back-btn" type="button">Back</button>
+    <button class="btn primary" id="play-btn" type="button">Play</button>
+    <button class="btn" id="step-btn" type="button">Step</button>
+    <span class="progress" id="progress"></span>
+    <span class="spacer"></span>
+    <span class="keys"><kbd>←</kbd> <kbd>→</kbd> step, <kbd>Space</kbd> play</span>
+    <label class="speed" for="speed-select">Speed
+      <select id="speed-select">
+        <option value="1500">Slow</option>
+        <option value="850" selected>Normal</option>
+        <option value="380">Fast</option>
+      </select>
+    </label>
+  </div>
+
+  <section class="trace" aria-label="Trace table">
+    <h2>Trace table</h2>
+    <p class="sub">One row is added each time the loop finishes a pass. Try predicting the next row before you press Step.</p>
+    <div class="table-scroll"><table id="trace"><thead></thead><tbody></tbody></table></div>
+  </section>
+</div>
+
+<script>
+/*PURE*/
+function makeRecorder() {
+  const steps = [];
+  const vars = {};
+  const marks = {};
+  function push(line, note, o) {
+    o = o || {};
+    steps.push({
+      line: line,
+      note: note,
+      vars: Object.assign({}, vars),
+      marks: Object.assign({}, marks),
+      cur: o.cur === undefined ? null : o.cur,
+      seen: o.seen || 0,
+      changed: o.changed || null,
+      row: o.row || null,
+      out: o.out || null
+    });
+  }
+  return { steps: steps, vars: vars, marks: marks, push: push };
+}
+
+const ALGOS = {
+  'linear-search': {
+    name: 'Linear search',
+    blurb: 'Checks each element in turn until it finds the target or runs out of elements. It stops as soon as the target is found, which is why it uses a conditional loop.',
+    usesTarget: true,
+    defaultTarget: 14,
+    varOrder: ['target', 'found', 'counter', 'position'],
+    cols: ['counter', 'scores[counter]', '= target?', 'found', 'position'],
+    legend: ['cur', 'match'],
+    code: function (n) {
+      return [
+        [0, 'SET found TO false'],
+        [0, 'SET counter TO 0'],
+        [0, 'REPEAT'],
+        [1, 'IF scores[counter] = target THEN'],
+        [2, 'SET found TO true'],
+        [2, 'SET position TO counter'],
+        [1, 'END IF'],
+        [1, 'SET counter TO counter + 1'],
+        [0, 'UNTIL found = true OR counter = ' + n],
+        [0, 'IF found = true THEN'],
+        [1, 'SEND "Found at position " & position TO DISPLAY'],
+        [0, 'ELSE'],
+        [1, 'SEND "Not found" TO DISPLAY'],
+        [0, 'END IF']
+      ];
+    },
+    build: function (data, target) {
+      const r = makeRecorder(), v = r.vars, n = data.length;
+      v.target = target;
+      v.found = false;
+      r.push(0, 'found starts as false because nothing has been checked yet.', { changed: 'found' });
+      v.counter = 0;
+      r.push(1, 'counter starts at 0, the index of the first element.', { changed: 'counter', cur: 0 });
+      let done = false;
+      while (!done) {
+        const i = v.counter, hit = data[i] === target;
+        r.push(3, 'Is scores[' + i + '] (' + data[i] + ') equal to target (' + target + ')? ' +
+          (hit ? 'Yes, so the lines inside the IF run.' : 'No, so the lines inside the IF are skipped.'), { cur: i, seen: i });
+        if (hit) {
+          v.found = true; r.marks[i] = 'match';
+          r.push(4, 'The target has been found, so found becomes true.', { cur: i, seen: i, changed: 'found' });
+          v.position = i;
+          r.push(5, 'position stores the index where the target was found: ' + i + '.', { cur: i, seen: i, changed: 'position' });
+        }
+        const row = [i, data[i], hit ? 'yes' : 'no', String(v.found), v.position === undefined ? '–' : v.position];
+        v.counter = i + 1;
+        r.push(7, 'counter goes up by 1, ready for the next element.', { cur: i, seen: i + 1, changed: 'counter', row: row });
+        done = v.found || v.counter === n;
+        r.push(8, 'Loop check: found is ' + v.found + ' and counter is ' + v.counter + '. ' +
+          (v.found ? 'found is true, so the loop stops early.' :
+            (v.counter === n ? 'counter has reached ' + n + ', so the loop stops. Every element has been checked.' :
+              'Neither condition is true, so the loop repeats.')), { seen: i + 1 });
+      }
+      r.push(9, 'After the loop: is found true? ' + (v.found ? 'Yes.' : 'No, so the ELSE part runs.'), { seen: v.counter });
+      if (v.found) {
+        r.push(10, 'The position is sent to the display. The search is finished.', { seen: v.counter, out: 'Found at position ' + v.position });
+      } else {
+        r.push(12, 'The target is not in the array, so "Not found" is displayed.', { seen: v.counter, out: 'Not found' });
+      }
+      return r.steps;
+    }
+  },
+
+  'find-max': extremeAlgo('max'),
+  'find-min': extremeAlgo('min'),
+
+  'count-occurrences': {
+    name: 'Count occurrences',
+    blurb: 'Counts how many times the target appears. It must look at every element, so it uses a fixed loop and adds 1 to a running total on each match.',
+    usesTarget: true,
+    defaultTarget: 17,
+    varOrder: ['target', 'total', 'counter'],
+    cols: ['counter', 'scores[counter]', '= target?', 'total'],
+    legend: ['cur', 'match'],
+    code: function (n) {
+      return [
+        [0, 'SET total TO 0'],
+        [0, 'FOR counter FROM 0 TO ' + (n - 1) + ' DO'],
+        [1, 'IF scores[counter] = target THEN'],
+        [2, 'SET total TO total + 1'],
+        [1, 'END IF'],
+        [0, 'END FOR'],
+        [0, 'SEND total & " occurrences found" TO DISPLAY']
+      ];
+    },
+    build: function (data, target) {
+      const r = makeRecorder(), v = r.vars, n = data.length;
+      v.target = target;
+      v.total = 0;
+      r.push(0, 'total starts at 0 because no matches have been counted yet.', { changed: 'total' });
+      for (let i = 0; i < n; i++) {
+        v.counter = i;
+        r.push(1, 'counter is now ' + i + ', so this pass looks at scores[' + i + '].', { cur: i, seen: i, changed: 'counter' });
+        const hit = data[i] === target;
+        const test = 'Is scores[' + i + '] (' + data[i] + ') equal to target (' + target + ')? ';
+        if (hit) {
+          r.push(2, test + 'Yes, so the line inside the IF runs.', { cur: i, seen: i });
+          v.total += 1; r.marks[i] = 'match';
+          r.push(3, 'A match, so total goes up by 1 to ' + v.total + '.', { cur: i, seen: i, changed: 'total', row: [i, data[i], 'yes', v.total] });
+        } else {
+          r.push(2, test + 'No, so total stays at ' + v.total + '.', { cur: i, seen: i, row: [i, data[i], 'no', v.total] });
+        }
+      }
+      r.push(6, 'Every element has been checked. The final total is sent to the display.', { seen: n, out: v.total + ' occurrences found' });
+      return r.steps;
+    }
+  }
+};
+
+function extremeAlgo(kind) {
+  const isMax = kind === 'max';
+  const name = isMax ? 'maximum' : 'minimum';
+  const op = isMax ? '>' : '<';
+  const word = isMax ? 'greater than' : 'less than';
+  return {
+    name: isMax ? 'Find maximum' : 'Find minimum',
+    blurb: 'Assumes the first element is the ' + (isMax ? 'largest' : 'smallest') + ', then compares every other element against the best value so far. The loop starts at index 1 because index 0 has already been used.',
+    usesTarget: false,
+    varOrder: [name, 'counter'],
+    cols: ['counter', 'scores[counter]', op + ' ' + name + '?', name],
+    legend: ['cur', 'best'],
+    bestLabel: name + ' so far',
+    code: function (n) {
+      return [
+        [0, 'SET ' + name + ' TO scores[0]'],
+        [0, 'FOR counter FROM 1 TO ' + (n - 1) + ' DO'],
+        [1, 'IF scores[counter] ' + op + ' ' + name + ' THEN'],
+        [2, 'SET ' + name + ' TO scores[counter]'],
+        [1, 'END IF'],
+        [0, 'END FOR'],
+        [0, 'SEND "' + (isMax ? 'Maximum' : 'Minimum') + ' is " & ' + name + ' TO DISPLAY']
+      ];
+    },
+    build: function (data) {
+      const r = makeRecorder(), v = r.vars, n = data.length;
+      let best = 0;
+      v[name] = data[0]; r.marks[0] = 'best';
+      r.push(0, name + ' starts as the first element, scores[0], which is ' + data[0] + '.', { cur: 0, changed: name });
+      for (let i = 1; i < n; i++) {
+        v.counter = i;
+        r.push(1, 'counter is now ' + i + ', so this pass looks at scores[' + i + '].', { cur: i, seen: i, changed: 'counter' });
+        const hit = isMax ? data[i] > v[name] : data[i] < v[name];
+        const test = 'Is scores[' + i + '] (' + data[i] + ') ' + word + ' ' + name + ' (' + v[name] + ')? ';
+        if (hit) {
+          r.push(2, test + 'Yes, so the line inside the IF runs.', { cur: i, seen: i });
+          delete r.marks[best]; best = i; r.marks[i] = 'best';
+          v[name] = data[i];
+          r.push(3, name + ' is replaced with ' + data[i] + '.', { cur: i, seen: i, changed: name, row: [i, data[i], 'yes', v[name]] });
+        } else {
+          r.push(2, test + 'No, so ' + name + ' stays at ' + v[name] + '.', { cur: i, seen: i, row: [i, data[i], 'no', v[name]] });
+        }
+      }
+      r.push(6, 'Every element has been compared. The ' + name + ' is sent to the display.', { seen: n, out: (isMax ? 'Maximum' : 'Minimum') + ' is ' + v[name] });
+      return r.steps;
+    }
+  };
+}
+
+function parseData(text) {
+  const parts = text.split(/[\s,]+/).filter(Boolean);
+  if (parts.length < 4 || parts.length > 10) return { error: 'Enter between 4 and 10 numbers. You entered ' + parts.length + '.' };
+  const out = [];
+  for (const p of parts) {
+    if (!/^\d{1,2}$/.test(p)) return { error: '"' + p + '" is not a whole number from 0 to 99.' };
+    out.push(Number(p));
+  }
+  return { data: out };
+}
+/*ENDPURE*/
+
+const $ = function (id) { return document.getElementById(id); };
+const KEYWORDS = /\b(SET|TO|FOR|FROM|DO|END|IF|THEN|ELSE|REPEAT|UNTIL|SEND|DISPLAY|OR)\b/g;
+const LEGEND_TEXT = { cur: 'Being checked', match: 'Matches target', best: 'Best so far' };
+
+const state = {
+  algo: 'linear-search',
+  data: [12, 17, 9, 17, 14, 20, 9, 17],
+  targets: {},
+  steps: [],
+  at: 0,
+  timer: null
+};
+
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function algo() { return ALGOS[state.algo]; }
+function target() {
+  const a = algo();
+  if (!a.usesTarget) return null;
+  if (state.targets[state.algo] === undefined) state.targets[state.algo] = a.defaultTarget;
+  return state.targets[state.algo];
+}
+
+function buildTabs() {
+  $('tabs').innerHTML = Object.keys(ALGOS).map(function (id) {
+    return '<a href="#' + id + '" data-id="' + id + '">' + ALGOS[id].name + '</a>';
+  }).join('');
+}
+
+function setup() {
+  stop();
+  const a = algo(), n = state.data.length;
+  document.querySelectorAll('#tabs a').forEach(function (el) {
+    el.setAttribute('aria-current', el.dataset.id === state.algo ? 'true' : 'false');
+  });
+  $('blurb').textContent = a.blurb;
+  $('data-input').value = state.data.join(', ');
+  $('target-field').hidden = !a.usesTarget;
+  if (a.usesTarget) $('target-input').value = target();
+  $('error').textContent = '';
+
+  $('code').innerHTML = a.code(n).map(function (ln, i) {
+    return '<li data-line="' + i + '"><span class="n">' + (i + 1) + '</span><span>' +
+      '  '.repeat(ln[0]) + esc(ln[1]).replace(KEYWORDS, '<span class="kw">$1</span>') + '</span></li>';
+  }).join('');
+
+  $('legend').innerHTML = a.legend.map(function (k) {
+    return '<span><i class="l-' + k + '"></i>' + (k === 'best' ? a.bestLabel.charAt(0).toUpperCase() + a.bestLabel.slice(1) : LEGEND_TEXT[k]) + '</span>';
+  }).join('');
+
+  const cells = $('cells');
+  cells.style.gridTemplateColumns = 'repeat(' + n + ', minmax(0, 1fr))';
+  cells.innerHTML = state.data.map(function (v, i) {
+    return '<div class="cell"><span class="idx">[' + i + ']</span><span class="val">' + v + '</span></div>';
+  }).join('');
+
+  $('trace').querySelector('thead').innerHTML = '<tr>' + a.cols.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr>';
+
+  state.steps = a.build(state.data, target());
+  state.at = 0;
+  render();
+}
+
+function render() {
+  const a = algo(), s = state.steps[state.at], last = state.steps.length - 1;
+
+  document.querySelectorAll('#code li').forEach(function (li) {
+    li.classList.toggle('on', Number(li.dataset.line) === s.line);
+  });
+  const onLine = document.querySelector('#code li.on');
+  if (onLine && onLine.scrollIntoView && state.at > 0) {
+    const box = onLine.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > window.innerHeight) onLine.scrollIntoView({ block: 'nearest' });
+  }
+
+  const cellEls = $('cells').children;
+  for (let i = 0; i < cellEls.length; i++) {
+    let cls = 'cell';
+    if (i < s.seen) cls += ' seen';
+    if (s.marks[i]) cls += ' ' + s.marks[i];
+    if (i === s.cur) cls += ' cur';
+    cellEls[i].className = cls;
+  }
+  placePointer();
+
+  $('vars').innerHTML = a.varOrder.filter(function (k) { return s.vars[k] !== undefined; }).map(function (k) {
+    return '<span class="var' + (s.changed === k ? ' changed' : '') + '"><span class="k">' + k + '</span><span class="v">' + s.vars[k] + '</span></span>';
+  }).join('');
+
+  $('note').textContent = s.note;
+
+  let out = null;
+  for (let i = 0; i <= state.at; i++) if (state.steps[i].out) out = state.steps[i].out;
+  const o = $('output');
+  o.textContent = out || 'Nothing sent yet';
+  o.className = out ? '' : 'empty';
+
+  const rows = [];
+  for (let i = 0; i <= state.at; i++) if (state.steps[i].row) rows.push(state.steps[i].row);
+  $('trace').querySelector('tbody').innerHTML = rows.length
+    ? rows.map(function (r, i) {
+        return '<tr' + (i === rows.length - 1 ? ' class="latest"' : '') + '>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
+      }).join('')
+    : '<tr><td class="empty" colspan="' + a.cols.length + '">No rows yet. The first row appears when the loop finishes its first pass.</td></tr>';
+
+  $('progress').textContent = 'Step ' + (state.at + 1) + ' of ' + state.steps.length;
+  $('back-btn').disabled = state.at === 0;
+  $('reset-btn').disabled = state.at === 0;
+  $('step-btn').disabled = state.at === last;
+  $('play-btn').textContent = state.timer ? 'Pause' : (state.at === last ? 'Replay' : 'Play');
+}
+
+function placePointer() {
+  const s = state.steps[state.at], p = $('pointer');
+  if (s.cur === null) { p.classList.add('off'); return; }
+  const cell = $('cells').children[s.cur];
+  if (!cell) return;
+  const x = cell.offsetLeft + cell.offsetWidth / 2 - p.offsetWidth / 2;
+  const max = $('array').clientWidth - p.offsetWidth;
+  p.style.transform = 'translateX(' + Math.max(0, Math.min(x, max)) + 'px)';
+  p.classList.remove('off');
+}
+
+function go(n) {
+  state.at = Math.max(0, Math.min(state.steps.length - 1, n));
+  if (state.at === state.steps.length - 1) stop();
+  render();
+}
+function stop() {
+  if (state.timer) { clearInterval(state.timer); state.timer = null; }
+}
+function play() {
+  if (state.timer) { stop(); render(); return; }
+  if (state.at === state.steps.length - 1) state.at = 0;
+  state.timer = setInterval(function () { go(state.at + 1); }, Number($('speed-select').value));
+  render();
+}
+
+function applyInputs() {
+  const parsed = parseData($('data-input').value);
+  if (parsed.error) { $('error').textContent = parsed.error; return; }
+  if (algo().usesTarget) {
+    const t = $('target-input').value.trim();
+    if (!/^\d{1,2}$/.test(t)) { $('error').textContent = 'The target must be a whole number from 0 to 99.'; return; }
+    state.targets[state.algo] = Number(t);
+  }
+  state.data = parsed.data;
+  setup();
+}
+
+function randomData() {
+  const n = 8, out = [];
+  for (let i = 0; i < n; i++) out.push(8 + Math.floor(Math.random() * 13));
+  state.data = out;
+  if (algo().usesTarget) {
+    state.targets[state.algo] = Math.random() < 0.8 ? out[1 + Math.floor(Math.random() * (n - 1))] : 7;
+  }
+  setup();
+}
+
+function route() {
+  const id = location.hash.replace('#', '');
+  state.algo = ALGOS[id] ? id : 'linear-search';
+  setup();
+}
+
+$('step-btn').addEventListener('click', function () { stop(); go(state.at + 1); });
+$('back-btn').addEventListener('click', function () { stop(); go(state.at - 1); });
+$('reset-btn').addEventListener('click', function () { stop(); go(0); });
+$('play-btn').addEventListener('click', play);
+$('apply-btn').addEventListener('click', applyInputs);
+$('random-btn').addEventListener('click', randomData);
+$('speed-select').addEventListener('change', function () { if (state.timer) { stop(); play(); } });
+['data-input', 'target-input'].forEach(function (id) {
+  $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') applyInputs(); });
+});
+document.addEventListener('keydown', function (e) {
+  const tag = e.target.tagName;
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); stop(); go(state.at + 1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); stop(); go(state.at - 1); }
+  else if (e.key === ' ' && tag !== 'BUTTON' && tag !== 'A') { e.preventDefault(); play(); }
+});
+window.addEventListener('resize', placePointer);
+window.addEventListener('hashchange', route);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(placePointer);
+
+buildTabs();
+route();
+</script>
+
+</body></html>

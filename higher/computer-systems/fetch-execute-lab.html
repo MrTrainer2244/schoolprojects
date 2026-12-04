@@ -1,0 +1,488 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Fetch-Execute Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+/* Layout: header, three tabs (Watch it / Be the processor / Check yourself), one big diagram shared by the first two, step caption, then notes + exam answer. Single dark phosphor theme. Each part of the cycle owns a colour: address bus amber, control bus pink, data bus cyan, instruction register + decoder green. Touch targets sized for iPad. */
+:root{
+  --bg:#0c0b09; --panel:#14120e; --panel2:#0f0e0b; --line:#2c2820; --ink:#e9e2d0; --dim:#9a917c;
+  --addr:#ffb23e; --ctrl:#ff8fd0; --data:#7fd6ff; --dec:#6dffa8; --bad:#ff6b5a;
+  --f-display:"VT323", "IBM Plex Mono", ui-monospace, monospace;
+  --f-body:"IBM Plex Sans", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", "DejaVu Sans Mono", Consolas, Menlo, monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:24px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(44px,7vw,76px);line-height:.85;margin:0;color:var(--dec);text-shadow:0 0 18px rgba(109,255,168,.4);letter-spacing:.02em}
+h1 .cur{color:var(--ink);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.sub{color:var(--dim);margin:6px 0 0;max-width:66ch}
+code{font-family:var(--f-mono);font-size:.88em;background:#0b0a08;padding:1px 4px;border-radius:3px}
+button,input,select{font:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{font-family:var(--f-display);font-size:23px;line-height:1;background:transparent;color:var(--dim);
+  border:1px solid var(--line);border-radius:6px;padding:10px 14px 8px;cursor:pointer;display:flex;gap:8px;align-items:baseline;min-height:44px}
+nav button small{font-family:var(--f-mono);font-size:11px;opacity:.7}
+nav button:hover{color:var(--ink);border-color:var(--dim)}
+nav button[aria-selected="true"]{color:var(--bg);background:var(--dec);border-color:var(--dec)}
+
+.btn{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:9px 14px;cursor:pointer;font-family:var(--f-mono);font-size:13px;min-height:44px}
+.btn:hover{border-color:var(--dim)}
+.btn.primary{background:var(--dec);color:var(--bg);border-color:var(--dec);font-weight:600}
+.btn.go{font-family:var(--f-display);font-size:26px;padding:6px 18px 4px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.k{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.inp{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:10px;font-size:16px;min-height:44px;min-width:0}
+input[type=range]{accent-color:var(--dec);width:150px;height:32px}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-family:var(--f-mono);font-size:12px;color:var(--dim)}
+.controls label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+#clockVal{flex:1 1 200px;min-width:0}
+#simArea,#checkArea,.crt,.controls{min-width:0;max-width:100%}
+
+.crt{position:relative;background:#060605;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:inset 0 0 70px rgba(0,0,0,.9)}
+.crt::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.18) 2px 3px)}
+.diagwrap{overflow-x:auto;padding:10px}
+#diag{display:block;width:100%;min-width:640px;height:auto}
+#diag text{font-family:"IBM Plex Mono", monospace}
+#diag .hit{cursor:pointer}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.caption{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c,var(--dim));border-radius:8px;padding:12px 16px;min-height:76px}
+.caption .num{font-family:var(--f-display);font-size:54px;line-height:1;color:var(--c,var(--dim));min-width:1.1em;text-align:center}
+.caption p{margin:0;font-size:17px;max-width:80ch}
+.caption .small{font-size:13.5px;color:var(--dim);margin-top:4px}
+.caption b{color:var(--c,var(--ink))}
+.steps4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:760px){.steps4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.s4{background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:6px;padding:8px 10px;font-size:13px;color:var(--dim)}
+.s4 b{display:block;font-family:var(--f-display);font-size:20px;font-weight:400;color:var(--c)}
+.s4.on{color:var(--ink);background:color-mix(in srgb, var(--c) 10%, var(--panel2));border-color:var(--c)}
+.out{font-family:var(--f-display);font-size:40px;line-height:1;color:var(--dec);text-shadow:0 0 10px rgba(109,255,168,.5);min-height:44px;letter-spacing:.08em;overflow-wrap:anywhere}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:32px;line-height:1}
+.hint{color:var(--dim);font-size:14px;margin:0;max-width:72ch}
+.score{font-family:var(--f-mono);font-size:13px;color:var(--ink);display:flex;gap:14px;flex-wrap:wrap}
+.score b{color:var(--dec)}
+.fb{font-size:15px;min-height:1.4em}
+.fb.ok{color:var(--dec)} .fb.no{color:var(--bad)}
+
+/* check yourself */
+.order{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:760px){.order{grid-template-columns:1fr}}
+.pool,.slots{display:flex;flex-direction:column;gap:8px}
+.oc{text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:12px 14px;cursor:pointer;min-height:52px;font-size:15px}
+.oc:hover{border-color:var(--dim)}
+.slot{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;border:1px dashed var(--line);border-radius:6px;padding:8px 12px;min-height:52px;font-size:15px}
+.slot .n{font-family:var(--f-display);font-size:30px;color:var(--dim);text-align:center}
+.slot.filled{border-style:solid;cursor:pointer}
+.slot.right{border-color:var(--dec)} .slot.right .n{color:var(--dec)}
+.slot.wrong{border-color:var(--bad)} .slot.wrong .n{color:var(--bad)}
+.tf{display:flex;flex-direction:column;gap:8px}
+.tfq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.tfq .why{grid-column:1/-1;font-size:13.5px;color:var(--dim)}
+.tfq .why.ok{color:var(--dec)} .tfq .why.no{color:var(--bad)}
+.tfq .tfb{display:flex;gap:6px}
+
+.notes{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media (max-width:760px){.notes{grid-template-columns:1fr}}
+.card2{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;min-width:0}
+.card2 h2{font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1;margin:0 0 8px;color:var(--dec)}
+.card2 h3{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 8px;font-weight:600}
+.card2 p{margin:0 0 10px;max-width:72ch}
+.card2 ol,.card2 ul{margin:0;padding-left:20px}.card2 li{margin-bottom:6px}
+.exam{border-color:var(--dec)}
+.exam li b{color:var(--ink)}
+.t-addr{color:var(--addr)} .t-ctrl{color:var(--ctrl)} .t-data{color:var(--data)} .t-dec{color:var(--dec)}
+@media (prefers-reduced-motion: reduce){h1 .cur{animation:none}.shake{animation:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>FETCH-EXECUTE LAB<span class="cur">_</span></h1>
+    <p class="sub">Every program you run is a list of instructions in memory. The processor fetches them one at a time, decodes each one and carries it out, billions of times a second. Watch it happen slowly, then take control.</p>
+  </header>
+
+  <nav id="tabs" role="tablist" aria-label="Activities">
+    <button type="button" role="tab" data-v="watch"><small>1</small>Watch it</button>
+    <button type="button" role="tab" data-v="play"><small>2</small>Be the processor</button>
+    <button type="button" role="tab" data-v="check"><small>3</small>Check yourself</button>
+  </nav>
+
+  <!-- shared diagram area (watch + play) -->
+  <section id="simArea" class="wrap" style="gap:12px">
+    <div class="controls" id="watchControls">
+      <button class="btn go primary" id="stepBtn" type="button">NEXT STEP ▸</button>
+      <button class="btn" id="runBtn" type="button">▶ Run</button>
+      <button class="btn" id="resetBtn" type="button">Reset</button>
+      <label for="clock">Clock <input id="clock" type="range" min="0" max="4" step="1" value="1"> <span id="clockVal"></span></label>
+      <button class="btn" id="binBtn" type="button" aria-pressed="false">Show memory in binary</button>
+    </div>
+    <div class="controls" id="progControls">
+      <label for="msg">Program: output the message <input id="msg" class="inp" maxlength="12" value="HELLO" style="width:12ch;text-transform:uppercase" autocomplete="off" spellcheck="false"></label>
+      <button class="btn" id="loadBtn" type="button">Load into memory</button>
+    </div>
+    <div class="panel" id="playPanel" hidden>
+      <div class="row" style="justify-content:space-between"><h2 id="playPrompt">Be the processor</h2>
+        <div class="score"><span>Correct first time <b id="sc1">0</b></span><span>Mistakes <b id="sc2">0</b></span><span>Instructions done <b id="sc3">0</b></span></div></div>
+      <p class="hint" id="playHint">Tap the right part of the diagram for each step. The cycle only moves on when you get it right.</p>
+      <div class="fb" id="playFb"></div>
+      <div class="row"><button class="btn primary" id="playStart" type="button">Start</button><button class="btn" id="playHelp" type="button">Give me a hint</button></div>
+    </div>
+    <div class="crt"><div class="diagwrap"><svg id="diag" viewBox="0 0 1000 540" role="img" aria-label="Processor connected to main memory by the address bus, control bus and data bus"></svg></div></div>
+    <div class="caption" id="caption"><div class="num" id="capNum">·</div><div><p id="capText">Press <b>Next step</b> to fetch the first instruction.</p><p class="small" id="capSmall">The program in memory outputs a message, one letter per instruction.</p></div></div>
+    <div class="steps4" id="steps4"></div>
+    <div class="panel" style="gap:6px"><span class="k">Output screen</span><div class="out" id="out"></div></div>
+  </section>
+
+  <!-- check yourself -->
+  <section id="checkArea" class="wrap" style="gap:14px" hidden>
+    <div class="panel">
+      <h2>Put the steps in order</h2>
+      <p class="hint">Tap the steps in the order they happen. Tap a filled slot to send that step back.</p>
+      <div class="order"><div class="pool" id="pool"></div><div class="slots" id="slots"></div></div>
+      <div class="row"><button class="btn primary" id="orderCheck" type="button">Check my order</button><button class="btn" id="orderReset" type="button">Shuffle again</button><span class="fb" id="orderFb"></span></div>
+    </div>
+    <div class="panel">
+      <h2>True or false?</h2>
+      <p class="hint">These are the mistakes that lose marks in the exam.</p>
+      <div class="tf" id="tf"></div>
+      <div class="score" id="tfScore"></div>
+    </div>
+  </section>
+
+  <div class="notes">
+    <section class="card2"><h3>How it works</h3><h2 id="nTitle"></h2><div id="nHow"></div></section>
+    <section class="card2"><h3>Ask the class</h3><ul id="nAsk"></ul></section>
+  </div>
+  <section class="card2 exam">
+    <h3>Exam-ready answer</h3>
+    <h2>Describe the steps of the fetch-execute cycle</h2>
+    <ol>
+      <li>The processor sets up the <b class="t-addr">address bus</b> with the required address.</li>
+      <li>The processor activates the <b class="t-ctrl">read line</b> on the <b class="t-ctrl">control bus</b>.</li>
+      <li>An instruction is fetched from the memory location using the <b class="t-data">data bus</b> and stored in the <b class="t-dec">instruction register</b>.</li>
+      <li>The instruction in the instruction register is then interpreted by the <b class="t-dec">decoder</b> and carried out.</li>
+    </ol>
+    <p style="margin-top:10px;color:var(--dim);font-size:14px">This is the wording from SQA's course specification. Learn it as four separate steps, one mark each.</p>
+  </section>
+</div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+const NS = 'http://www.w3.org/2000/svg';
+const bin = (n, w) => n.toString(2).padStart(w, '0');
+
+const STEPS = [
+  { c: 'var(--addr)', title: 'Address bus', text: 'The processor sets up the <b>address bus</b> with the required address.' },
+  { c: 'var(--ctrl)', title: 'Read line', text: 'The processor activates the <b>read line</b> on the <b>control bus</b>.' },
+  { c: 'var(--data)', title: 'Data bus', text: 'An instruction is fetched from the memory location using the <b>data bus</b> and stored in the <b>instruction register</b>.' },
+  { c: 'var(--dec)', title: 'Decode & carry out', text: 'The instruction in the instruction register is then interpreted by the <b>decoder</b> and carried out.' }
+];
+$('#steps4').innerHTML = STEPS.map((s, i) => `<div class="s4" style="--c:${s.c}" data-i="${i}"><b>${i + 1} · ${s.title}</b>${s.text.replace(/<\/?b>/g, '')}</div>`).join('');
+
+/* ================= Memory & program ================= */
+const SIZE = 16, OP = { OUTPUT: '0001', STOP: '1111' };
+let mem = [], binMode = false;
+function load(msg) {
+  const chars = [...(msg || '').toUpperCase().replace(/[^ -~]/g, '')].slice(0, SIZE - 1);
+  mem = Array.from({ length: SIZE }, () => null);
+  chars.forEach((c, i) => mem[i] = { op: 'OUTPUT', ch: c });
+  mem[chars.length] = { op: 'STOP' };
+}
+const instrText = m => !m ? '—' : m.op === 'STOP' ? 'STOP' : `OUTPUT '${m.ch}'`;
+const instrBin = m => !m ? '0000 00000000' : m.op === 'STOP' ? OP.STOP + ' 00000000' : OP.OUTPUT + ' ' + bin(m.ch.charCodeAt(0), 8);
+const show = m => binMode ? instrBin(m) : instrText(m);
+
+/* ================= Diagram ================= */
+const Y = { addr: 150, ctrl: 248, data: 412 }, X0 = 350, X1 = 650;
+const svg = $('#diag');
+function buildDiagram() {
+  const rows = Array.from({ length: SIZE }, (_, i) => `
+    <g id="row${i}"><rect x="660" y="${86 + i * 27}" width="310" height="25" rx="3" fill="#0f0e0b" stroke="#2c2820"/>
+    <text x="672" y="${103 + i * 27}" font-size="13" fill="#9a917c">${bin(i, 4)}</text>
+    <text id="cell${i}" x="740" y="${103 + i * 27}" font-size="13" fill="#e9e2d0"></text></g>`).join('');
+  const bus = (key, label, sub, col, both) => `
+    <g id="bus-${key}">
+      <line x1="${X0}" y1="${Y[key]}" x2="${X1}" y2="${Y[key]}" stroke="${col}" stroke-width="6" opacity=".35" id="line-${key}"/>
+      <polygon points="${X1 - 2},${Y[key]} ${X1 - 16},${Y[key] - 9} ${X1 - 16},${Y[key] + 9}" fill="${col}" opacity=".6"/>
+      ${both ? `<polygon points="${X0 + 2},${Y[key]} ${X0 + 16},${Y[key] - 9} ${X0 + 16},${Y[key] + 9}" fill="${col}" opacity=".6"/>` : ''}
+      <text x="500" y="${Y[key] - 16}" text-anchor="middle" font-size="15" font-weight="600" fill="${col}">${label}</text>
+      <text x="500" y="${Y[key] + 26}" text-anchor="middle" font-size="11.5" fill="#9a917c">${sub}</text>
+      <line class="hit" data-hit="${key}" x1="${X0}" y1="${Y[key]}" x2="${X1}" y2="${Y[key]}" stroke="transparent" stroke-width="56"/>
+    </g>`;
+  svg.innerHTML = `
+    <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <!-- processor -->
+    <rect x="16" y="16" width="334" height="508" rx="10" fill="#14120e" stroke="#9a917c" stroke-width="1.5"/>
+    <text x="36" y="50" font-size="22" font-weight="600" fill="#e9e2d0" letter-spacing="2">PROCESSOR</text>
+    <g class="hit" data-hit="reqaddr"><rect id="box-reqaddr" x="36" y="112" width="294" height="76" rx="6" fill="#0f0e0b" stroke="#2c2820"/>
+      <text x="50" y="136" font-size="12" fill="#9a917c">ADDRESS TO FETCH</text>
+      <text id="txt-reqaddr" x="50" y="170" font-size="26" fill="#ffb23e">0000</text></g>
+    <g><rect x="36" y="208" width="294" height="150" rx="6" fill="#0f0e0b" stroke="#2c2820"/>
+      <text x="50" y="232" font-size="12" fill="#9a917c">CONTROL UNIT</text>
+      <text id="txt-read" x="316" y="232" text-anchor="end" font-size="12" fill="#5a5448">READ LINE ○</text>
+      <g class="hit" data-hit="dec"><rect id="box-dec" x="50" y="270" width="266" height="74" rx="6" fill="#14120e" stroke="#2c2820"/>
+        <text x="64" y="292" font-size="12" fill="#9a917c">DECODER</text>
+        <text id="txt-dec" x="64" y="322" font-size="15" fill="#e9e2d0">waiting</text></g></g>
+    <g class="hit" data-hit="ir"><rect id="box-ir" x="36" y="374" width="294" height="76" rx="6" fill="#0f0e0b" stroke="#2c2820"/>
+      <text x="50" y="398" font-size="12" fill="#9a917c">REGISTERS · INSTRUCTION REGISTER</text>
+      <text id="txt-ir" x="50" y="432" font-size="22" fill="#6dffa8">empty</text></g>
+    <g class="hit" data-hit="alu"><rect x="36" y="466" width="294" height="44" rx="6" fill="#0f0e0b" stroke="#2c2820"/>
+      <text x="50" y="494" font-size="13" fill="#9a917c">ALU · arithmetic and logic unit</text></g>
+    <!-- memory -->
+    <g class="hit" data-hit="mem"><rect x="650" y="16" width="334" height="508" rx="10" fill="#14120e" stroke="#9a917c" stroke-width="1.5"/>
+    <text x="670" y="50" font-size="22" font-weight="600" fill="#e9e2d0" letter-spacing="2">MAIN MEMORY</text>
+    <text x="672" y="76" font-size="11" fill="#9a917c">ADDRESS</text><text x="740" y="76" font-size="11" fill="#9a917c">CONTENTS</text>
+    ${rows}</g>
+    <!-- buses -->
+    ${bus('addr', 'ADDRESS BUS', 'one way: processor → memory', '#ffb23e', false)}
+    ${bus('ctrl', 'CONTROL BUS', 'carries the read line', '#ff8fd0', true)}
+    ${bus('data', 'DATA BUS', 'two way: processor ⇄ memory', '#7fd6ff', true)}
+    <!-- moving packet -->
+    <g id="packet" opacity="0"><rect id="pkRect" x="-70" y="-17" width="140" height="34" rx="5" fill="#060605" stroke-width="2"/><text id="pkText" x="0" y="6" text-anchor="middle" font-size="15" font-weight="600"></text></g>
+  `;
+}
+buildDiagram();
+function renderMem(cur) {
+  for (let i = 0; i < SIZE; i++) {
+    $('#cell' + i).textContent = show(mem[i]);
+    $('#cell' + i).setAttribute('fill', mem[i] ? '#e9e2d0' : '#5a5448');
+    const r = $('#row' + i + ' rect');
+    r.setAttribute('stroke', i === cur ? '#ffb23e' : '#2c2820'); r.setAttribute('stroke-width', i === cur ? 2.5 : 1);
+    r.setAttribute('fill', i === cur ? '#2a2114' : '#0f0e0b');
+  }
+}
+
+/* ================= Machine state ================= */
+const S = { addr: 0, next: 0, ir: null, out: '', halted: false, busy: false, hl: -1 };
+function setLit(key, on) {
+  const ln = $('#line-' + key); ln.setAttribute('opacity', on ? 1 : .35); ln.setAttribute('stroke-width', on ? 9 : 6); ln.setAttribute('filter', on ? 'url(#glow)' : '');
+}
+function setBox(id, col) { const b = $('#box-' + id); b.setAttribute('stroke', col || '#2c2820'); b.setAttribute('stroke-width', col ? 2.5 : 1); }
+function clearLights() { ['addr', 'ctrl', 'data'].forEach(k => setLit(k, false)); ['reqaddr', 'ir', 'dec'].forEach(b => setBox(b)); $('#txt-read').textContent = 'READ LINE ○'; $('#txt-read').setAttribute('fill', '#5a5448'); }
+function caption(i, small) {
+  const s = STEPS[i];
+  $('#caption').style.setProperty('--c', i >= 0 ? s.c : 'var(--dim)');
+  $('#capNum').textContent = i >= 0 ? i + 1 : '·';
+  $('#capText').innerHTML = i >= 0 ? s.text : small;
+  $('#capSmall').textContent = i >= 0 ? (small || '') : '';
+  $$('.s4').forEach(el => el.classList.toggle('on', +el.dataset.i === i));
+}
+function redraw() {
+  $('#txt-reqaddr').textContent = bin(S.addr, 4) + '  (' + S.addr + ')';
+  $('#txt-ir').textContent = S.ir ? show(S.ir) : 'empty';
+  $('#out').textContent = S.out || ' ';
+  renderMem(S.hl);
+}
+function reset() {
+  stopRun(); S.addr = 0; S.next = 0; S.ir = null; S.out = ''; S.halted = false; S.busy = false; S.hl = -1;
+  $('#txt-dec').textContent = 'waiting'; clearLights(); $('#packet').setAttribute('opacity', 0);
+  caption(-1, 'Press <b>Next step</b> to fetch the first instruction.'); $('#capSmall').textContent = 'The program in memory outputs a message, one letter per instruction.';
+  redraw(); $('#stepBtn').disabled = false;
+}
+// packet animation along a bus
+const speeds = [0.25, 0.5, 1, 2, 4];
+let hz = speeds[1];
+function animate(key, label, col, fromLeft) {
+  return new Promise(res => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, dur = reduce ? 0 : Math.min(1400, 900 / hz);
+    const pk = $('#packet'), y = Y[key];
+    $('#pkRect').setAttribute('stroke', col); $('#pkText').setAttribute('fill', col); $('#pkText').textContent = label;
+    const w = Math.max(90, label.length * 9.4 + 24); $('#pkRect').setAttribute('width', w); $('#pkRect').setAttribute('x', -w / 2);
+    const a = fromLeft ? X0 + w / 2 + 6 : X1 - w / 2 - 6, b = fromLeft ? X1 - w / 2 - 6 : X0 + w / 2 + 6;
+    pk.setAttribute('opacity', 1);
+    const t0 = performance.now();
+    const tick = now => {
+      const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+      pk.setAttribute('transform', `translate(${a + (b - a) * e},${y})`);
+      if (k < 1) requestAnimationFrame(tick); else res();
+    };
+    requestAnimationFrame(tick);
+  });
+}
+const wait = ms => new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
+
+// perform the next of the four steps (0..3)
+async function doStep() {
+  if (S.busy || S.halted) return;
+  S.busy = true; $('#stepBtn').disabled = true;
+  const i = S.next; clearLights();
+  if (i === 0) {
+    caption(0, `The address ${bin(S.addr, 4)} travels to memory. Each memory location has its own unique address.`);
+    setBox('reqaddr', '#ffb23e'); setLit('addr', true);
+    await animate('addr', bin(S.addr, 4), '#ffb23e', true);
+    S.hl = S.addr; redraw();
+  } else if (i === 1) {
+    caption(1, 'This tells memory that the processor wants to read from that location, not write to it.');
+    setLit('ctrl', true); $('#txt-read').textContent = 'READ LINE ●'; $('#txt-read').setAttribute('fill', '#ff8fd0');
+    await animate('ctrl', 'READ', '#ff8fd0', true);
+  } else if (i === 2) {
+    const m = mem[S.addr];
+    caption(2, `The contents of address ${bin(S.addr, 4)} travel back to the processor.`);
+    setLit('data', true);
+    await animate('data', show(m), '#7fd6ff', false);
+    S.ir = m || { op: 'STOP' }; setBox('ir', '#6dffa8'); redraw();
+  } else {
+    const m = S.ir;
+    setBox('ir', '#6dffa8'); setBox('dec', '#6dffa8');
+    if (!m || m.op === 'STOP') {
+      $('#txt-dec').textContent = 'STOP: end of program';
+      caption(3, 'STOP means the program has finished. Press Reset or load a new message.');
+      S.halted = true;
+    } else {
+      $('#txt-dec').textContent = `OUTPUT → show '${m.ch}'`;
+      caption(3, `The decoder works out that OUTPUT means "show a character on the screen", so '${m.ch}' appears. Then the cycle starts again for the next address.`);
+      await wait(250); S.out += m.ch; redraw();
+    }
+  }
+  $('#packet').setAttribute('opacity', 0);
+  S.next = (i + 1) % 4;
+  if (i === 3 && !S.halted) { S.addr = (S.addr + 1) % SIZE; S.hl = -1; await wait(150); redraw(); }
+  S.busy = false; $('#stepBtn').disabled = S.halted;
+  if (S.halted) stopRun();
+}
+
+/* ================= Watch controls ================= */
+let running = false, runTimer = null;
+function stopRun() { running = false; clearTimeout(runTimer); $('#runBtn').textContent = '▶ Run'; }
+async function runLoop() { if (!running) return; await doStep(); if (running && !S.halted) runTimer = setTimeout(runLoop, 1000 / hz * 0.35); }
+$('#stepBtn').onclick = () => { stopRun(); doStep(); };
+$('#runBtn').onclick = () => { if (running) stopRun(); else { if (S.halted) reset(); running = true; $('#runBtn').textContent = '❚❚ Pause'; runLoop(); } };
+$('#resetBtn').onclick = reset;
+function setClock() { hz = speeds[+$('#clock').value]; $('#clockVal').textContent = `${hz} step${hz === 1 ? '' : 's'} per second · a real 3 GHz processor: 3,000,000,000 pulses per second`; }
+$('#clock').oninput = setClock;
+$('#binBtn').onclick = () => { binMode = !binMode; $('#binBtn').setAttribute('aria-pressed', binMode); $('#binBtn').textContent = binMode ? 'Show memory as words' : 'Show memory in binary'; redraw(); };
+$('#loadBtn').onclick = () => { load($('#msg').value); reset(); };
+$('#msg').addEventListener('keydown', e => { if (e.key === 'Enter') $('#loadBtn').click(); });
+
+/* ================= Be the processor ================= */
+// each stage: which part to tap, prompt, hint, then which simulated step to run
+const STAGES = [
+  { hit: 'addr', step: 0, prompt: a => `The processor needs the instruction stored at address ${bin(a, 4)}. Tap where it puts that address.`, hint: 'Addresses travel one way, from the processor to memory.' },
+  { hit: 'ctrl', step: 1, prompt: () => 'Memory needs to know the processor wants to read. Tap where that signal is sent.', hint: 'It isn\'t data or an address. It\'s a control signal.' },
+  { hit: 'data', step: 2, prompt: () => 'Memory sends the instruction back. Tap the bus it travels along.', hint: 'Only one bus goes both ways.' },
+  { hit: 'ir', step: null, prompt: () => 'The instruction has arrived. Tap where it is stored.', hint: 'It\'s one of the processor\'s registers.' },
+  { hit: 'dec', step: 3, prompt: () => 'Tap the part that interprets the instruction so it can be carried out.', hint: 'It\'s inside the control unit.' }
+];
+const NAMES = { addr: 'the address bus', ctrl: 'the control bus', data: 'the data bus', ir: 'the instruction register', dec: 'the decoder', alu: 'the ALU', mem: 'main memory', reqaddr: 'the address the processor wants' };
+const P = { on: false, stage: 0, first: true, good: 0, bad: 0, done: 0 };
+function playScore() { $('#sc1').textContent = P.good; $('#sc2').textContent = P.bad; $('#sc3').textContent = P.done; }
+function playPrompt() { $('#playPrompt').textContent = `Step ${Math.min(4, [1, 2, 3, 3, 4][P.stage])} of 4`; $('#playHint').textContent = STAGES[P.stage].prompt(S.addr); }
+$('#playStart').onclick = () => { reset(); Object.assign(P, { on: true, stage: 0, first: true, good: 0, bad: 0, done: 0 }); playScore(); $('#playFb').textContent = ''; $('#playFb').className = 'fb'; playPrompt(); $('#playStart').textContent = 'Start again'; };
+$('#playHelp').onclick = () => { if (!P.on) return; $('#playFb').className = 'fb'; $('#playFb').textContent = 'Hint: ' + STAGES[P.stage].hint; };
+svg.addEventListener('click', async e => {
+  if (view !== 'play' || !P.on || S.busy) return;
+  const t = e.target.closest('[data-hit]'); if (!t) return;
+  const hit = t.dataset.hit, st = STAGES[P.stage];
+  if (hit !== st.hit) {
+    P.bad++; P.first = false; playScore();
+    $('#playFb').className = 'fb no'; $('#playFb').textContent = `Not ${NAMES[hit] || 'that'}. Try again.`;
+    svg.classList.remove('shake'); void svg.getBoundingClientRect(); svg.classList.add('shake');
+    return;
+  }
+  if (P.first) P.good++; P.first = true; playScore();
+  $('#playFb').className = 'fb ok'; $('#playFb').textContent = `✓ ${NAMES[hit][0].toUpperCase() + NAMES[hit].slice(1)}.`;
+  if (st.step !== null) { S.next = st.step; await doStep(); } else { setBox('ir', '#6dffa8'); }
+  P.stage++;
+  if (P.stage >= STAGES.length) {
+    P.stage = 0; P.done++; playScore();
+    if (S.halted) { P.on = false; $('#playPrompt').textContent = 'Program finished!'; $('#playHint').textContent = `You ran ${P.done} complete fetch-execute cycle${P.done === 1 ? '' : 's'} with ${P.good} parts right first time and ${P.bad} mistake${P.bad === 1 ? '' : 's'}. Press Start again to beat your score.`; return; }
+  }
+  playPrompt();
+});
+
+/* ================= Check yourself ================= */
+const ORDER = STEPS.map(s => s.text.replace(/<\/?b>/g, ''));
+let pool = [], slots = [];
+function shuffleOrder() {
+  pool = ORDER.map((t, i) => i).sort(() => Math.random() - .5); if (pool.every((v, i) => v === i)) pool.reverse();
+  slots = []; $('#orderFb').textContent = ''; renderOrder(false);
+}
+function renderOrder(checked) {
+  $('#pool').innerHTML = pool.map(i => `<button class="oc" type="button" data-i="${i}">${esc(ORDER[i])}</button>`).join('') || '<p class="hint">All placed. Now check your order.</p>';
+  $('#slots').innerHTML = [0, 1, 2, 3].map(k => {
+    const i = slots[k]; const st = checked && i !== undefined ? (i === k ? 'right' : 'wrong') : '';
+    return `<div class="slot ${i !== undefined ? 'filled' : ''} ${st}" data-k="${k}" role="button" tabindex="0"><span class="n">${k + 1}</span><span>${i !== undefined ? esc(ORDER[i]) : '<span style="color:var(--dim)">tap a step</span>'}</span></div>`;
+  }).join('');
+  $$('#pool .oc').forEach(b => b.onclick = () => { const i = +b.dataset.i; const k = [0, 1, 2, 3].find(k => slots[k] === undefined); slots[k] = i; pool = pool.filter(x => x !== i); renderOrder(false); });
+  $$('#slots .slot.filled').forEach(s => s.onclick = () => { const k = +s.dataset.k; pool.push(slots[k]); slots[k] = undefined; renderOrder(false); });
+}
+$('#orderCheck').onclick = () => {
+  const n = [0, 1, 2, 3].filter(k => slots[k] === k).length;
+  renderOrder(true);
+  const fb = $('#orderFb'); fb.className = 'fb ' + (n === 4 ? 'ok' : 'no');
+  fb.textContent = n === 4 ? '✓ All four in the right order.' : `${n} of 4 in the right place. Tap the red ones to send them back.`;
+};
+$('#orderReset').onclick = shuffleOrder;
+const TF = [
+  ['The address bus carries the instruction back to the processor.', false, 'The address bus only carries the address, one way, from processor to memory. The instruction comes back on the data bus.'],
+  ['The data bus is two-way.', true, 'Yes. Data can travel to memory and from memory.'],
+  ['The read line is part of the control bus.', true, 'Yes. The processor activates the read line on the control bus.'],
+  ['The decoder stores the instruction.', false, 'The instruction register stores it. The decoder interprets it.'],
+  ['Every memory location has a unique address.', true, 'Yes. That\'s how the processor finds the right instruction.'],
+  ['The address bus is two-way.', false, 'The address bus is one-way, from the processor to memory.'],
+  ['After the instruction is carried out, the cycle starts again for the next instruction.', true, 'Yes. It repeats for every instruction in the program, billions of times a second.']
+];
+function renderTF() {
+  $('#tf').innerHTML = TF.map((q, i) => `<div class="tfq" data-i="${i}"><span>${esc(q[0])}</span><span class="tfb"><button class="btn" type="button" data-a="1">True</button><button class="btn" type="button" data-a="0">False</button></span><span class="why" hidden></span></div>`).join('');
+  const done = {};
+  $$('.tfq').forEach(row => row.querySelectorAll('button').forEach(b => b.onclick = () => {
+    const i = +row.dataset.i, ok = (b.dataset.a === '1') === TF[i][1];
+    if (done[i] === undefined) done[i] = ok;
+    row.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const w = row.querySelector('.why'); w.hidden = false; w.className = 'why ' + (ok ? 'ok' : 'no'); w.textContent = (ok ? '✓ ' : '✗ ') + TF[i][2];
+    const n = Object.keys(done).length; $('#tfScore').innerHTML = `Answered <b>${n}</b> of ${TF.length} · right first time <b>${Object.values(done).filter(Boolean).length}</b>`;
+  }));
+}
+
+/* ================= Tabs & notes ================= */
+const INFO = {
+  watch: { title: 'Fetch, decode, carry out',
+    how: `<p>The program is stored in <b>main memory</b>. Each instruction is in its own memory location, and every location has a <b>unique address</b>. Type a message and press <b>Load into memory</b>: each letter becomes one <code>OUTPUT</code> instruction, followed by <code>STOP</code>.</p>
+<p>Step through slowly at first. Watch which bus lights up and which way it carries information. Then press <b>Run</b> and speed up the clock. Each step here is one tick of the clock, but a real processor runs billions of clock pulses every second.</p>
+<p>Press <b>Show memory in binary</b> to see how the instructions are really stored. The first 4 bits say what to do (<code>0001</code> = OUTPUT), and the last 8 bits are the letter's ASCII code.</p>`,
+    ask: ['Which bus only ever goes one way? Why does it never need to go the other way?', 'What would happen if the processor activated the read line before setting up the address bus?', 'Load a 10-letter message. How many fetch-execute cycles will it take? Test your answer.', 'How does a higher clock speed make this whole process faster?'] },
+  play: { title: 'You are the processor',
+    how: `<p>Now you control the cycle. For each step, tap the part of the diagram that the processor uses. The cycle only moves on when you get it right.</p>
+<p>Your score counts how many you got right first time. Run the whole program, then press <b>Start again</b> to see if you can finish with no mistakes. Load a longer message for a harder game.</p>`,
+    ask: ['Which step did people get wrong most often?', 'Why does the instruction need to be stored in the instruction register before it is decoded?', 'Explain the job of each bus in one sentence.'] },
+  check: { title: 'Ready for the exam?',
+    how: `<p>The exam asks you to <b>describe the steps of the fetch-execute cycle</b>. That is usually four marks, one for each step.</p>
+<p>Put the steps in order, then try the true or false questions. They're based on the most common mistakes, such as mixing up which bus carries the address and which carries the instruction.</p>`,
+    ask: ['Write the four steps from memory, then compare with the exam-ready answer below.', 'Which two key words appear in step 4?', 'Which of the true or false questions caught you out?'] }
+};
+let view = 'watch';
+function showView(v) {
+  view = v;
+  $$('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
+  $('#simArea').hidden = v === 'check'; $('#checkArea').hidden = v !== 'check';
+  $('#watchControls').hidden = v !== 'watch'; $('#playPanel').hidden = v !== 'play';
+  $$('#diag .hit').forEach(el => el.style.cursor = v === 'play' ? 'pointer' : 'default');
+  if (v !== 'watch') stopRun();
+  if (v === 'play' && !P.on) { reset(); $('#playPrompt').textContent = 'Be the processor'; $('#playHint').textContent = 'Tap the right part of the diagram for each step. The cycle only moves on when you get it right. Press Start.'; }
+  $('#nTitle').textContent = INFO[v].title; $('#nHow').innerHTML = INFO[v].how;
+  $('#nAsk').innerHTML = INFO[v].ask.map(q => `<li>${q}</li>`).join('');
+}
+$$('#tabs button').forEach(b => b.onclick = () => showView(b.dataset.v));
+
+load('HELLO'); setClock(); reset(); shuffleOrder(); renderTF(); showView('watch');
+})();
+</script>
+
+</body></html>

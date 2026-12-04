@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>National 5 HTML & CSS Reference</title>
+
+    <style>
+        body {
+            background-color: #f4f6f8;
+            color: #20252b;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            color: #17365d;
+            text-align: center;
+        }
+
+        h2 {
+            color: #17365d;
+        }
+
+        h3 {
+            color: #365f91;
+        }
+
+        .section {
+            background-color: white;
+        }
+
+        .example {
+            background-color: #eef3f8;
+            font-family: Consolas, monospace;
+        }
+
+        .remember {
+            background-color: #fff4cc;
+            color: #5b4700;
+        }
+
+        .demoClass {
+            color: #9c2c2c;
+            font-size: 20px;
+        }
+
+        #demoID {
+            color: #176b45;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1 id="top">National 5 HTML & CSS Reference</h1>
+
+<p style="text-align:center;">
+    A quick reference for the HTML and CSS you need at National 5.
+</p>
+
+<hr>
+
+<h2>Quick Navigation</h2>
+
+<ul>
+    <li><a href="#structure">HTML Structure</a></li>
+    <li><a href="#text">Headings & Paragraphs</a></li>
+    <li><a href="#divs">DIVs</a></li>
+    <li><a href="#images">Images</a></li>
+    <li><a href="#lists">Lists</a></li>
+    <li><a href="#links">Links & Addressing</a></li>
+    <li><a href="#media">Audio & Video</a></li>
+    <li><a href="#css">CSS & Selectors</a></li>
+    <li><a href="#properties">CSS Properties</a></li>
+</ul>
+
+<hr>
+
+<div class="section" id="structure">
+    <h2>1. HTML Structure</h2>
+
+    <p>Every HTML page needs a basic structure.</p>
+
+    <pre class="example">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+
+&lt;head&gt;
+    &lt;title&gt;My Website&lt;/title&gt;
+
+    &lt;style&gt;
+        /* CSS goes here */
+    &lt;/style&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+
+    &lt;!-- Website content goes here --&gt;
+
+&lt;/body&gt;
+
+&lt;/html&gt;</pre>
+
+    <h3>What does each part do?</h3>
+
+    <ul>
+        <li><strong>&lt;html&gt;</strong> - contains the whole HTML document.</li>
+        <li><strong>&lt;head&gt;</strong> - contains information about the page and the CSS.</li>
+        <li><strong>&lt;title&gt;</strong> - sets the text shown on the browser tab.</li>
+        <li><strong>&lt;style&gt;</strong> - contains the CSS rules for the page.</li>
+        <li><strong>&lt;body&gt;</strong> - contains the content displayed on the webpage.</li>
+    </ul>
+</div>
+
+<hr>
+
+<div class="section" id="text">
+    <h2>2. Headings & Paragraphs</h2>
+
+    <p>HTML has six levels of heading. H1 is the largest/most important and H6 is the smallest.</p>
+
+    <h1>Example H1 Heading</h1>
+    <h2>Example H2 Heading</h2>
+    <h3>Example H3 Heading</h3>
+    <h4>Example H4 Heading</h4>
+    <h5>Example H5 Heading</h5>
+    <h6>Example H6 Heading</h6>
+
+    <pre class="example">&lt;h1&gt;Main Heading&lt;/h1&gt;
+&lt;h2&gt;Section Heading&lt;/h2&gt;
+&lt;h3&gt;Smaller Heading&lt;/h3&gt;
+
+&lt;p&gt;This is a paragraph of text.&lt;/p&gt;</pre>
+</div>
+
+<hr>
+
+<div class="section" id="divs">
+    <h2>3. DIVs</h2>
+
+    <p>A DIV is a container. It groups related HTML elements together.</p>
+
+    <pre class="example">&lt;div&gt;
+    &lt;h2&gt;About Us&lt;/h2&gt;
+    &lt;p&gt;This heading and paragraph are grouped together.&lt;/p&gt;
+&lt;/div&gt;</pre>
+
+    <div class="remember">
+        <p><strong>REMEMBER:</strong> Think of a DIV as a box containing related parts of your webpage.</p>
+    </div>
+</div>
+
+<hr>
+
+<div class="section" id="images">
+    <h2>4. Images</h2>
+
+    <p>Use the IMG tag to display an image.</p>
+
+    <pre class="example">&lt;img src="images/dog.jpg" alt="A dog"&gt;</pre>
+
+    <p><strong>src</strong> tells the browser where the image is stored.</p>
+    <p><strong>alt</strong> provides a text description of the image.</p>
+</div>
+
+<hr>
+
+<div class="section" id="lists">
+    <h2>5. Lists</h2>
+
+    <h3>Unordered List</h3>
+
+    <p>An unordered list displays bullet points.</p>
+
+    <ul>
+        <li>Python</li>
+        <li>HTML</li>
+        <li>CSS</li>
+    </ul>
+
+    <pre class="example">&lt;ul&gt;
+    &lt;li&gt;Python&lt;/li&gt;
+    &lt;li&gt;HTML&lt;/li&gt;
+    &lt;li&gt;CSS&lt;/li&gt;
+&lt;/ul&gt;</pre>
+
+    <h3>Ordered List</h3>
+
+    <p>An ordered list displays numbered items.</p>
+
+    <ol>
+        <li>Plan the website</li>
+        <li>Create the HTML</li>
+        <li>Test the website</li>
+    </ol>
+
+    <pre class="example">&lt;ol&gt;
+    &lt;li&gt;Plan the website&lt;/li&gt;
+    &lt;li&gt;Create the HTML&lt;/li&gt;
+    &lt;li&gt;Test the website&lt;/li&gt;
+&lt;/ol&gt;</pre>
+</div>
+
+<hr>
+
+<div class="section" id="links">
+    <h2>6. Links, Anchors & Addressing</h2>
+
+    <h3>External Hyperlink</h3>
+
+    <p>An external hyperlink takes the user to another website.</p>
+
+    <pre class="example">&lt;a href="https://www.bbc.co.uk"&gt;Visit the BBC&lt;/a&gt;</pre>
+
+    <h3>Internal Hyperlink</h3>
+
+    <p>An internal hyperlink can jump to another part of the same page.</p>
+
+    <pre class="example">&lt;a href="#contact"&gt;Go to Contact Section&lt;/a&gt;
+
+&lt;h2 id="contact"&gt;Contact Us&lt;/h2&gt;</pre>
+
+    <div class="remember">
+        <p><strong>REMEMBER:</strong> The link uses <strong>#contact</strong> to find the element with <strong>id="contact"</strong>.</p>
+    </div>
+
+    <h3>Relative Addressing</h3>
+
+    <p>Relative addressing gives the location of a file in relation to your HTML file.</p>
+
+    <pre class="example">&lt;img src="images/logo.png" alt="Company logo"&gt;
+
+&lt;a href="pages/about.html"&gt;About Us&lt;/a&gt;</pre>
+
+    <h3>Absolute Addressing</h3>
+
+    <p>Absolute addressing uses the full web address.</p>
+
+    <pre class="example">&lt;a href="https://www.bbc.co.uk"&gt;BBC Website&lt;/a&gt;</pre>
+
+    <div class="remember">
+        <p><strong>RELATIVE:</strong> usually points to a file in your website folders.</p>
+        <p><strong>ABSOLUTE:</strong> uses the complete web address.</p>
+    </div>
+</div>
+
+<hr>
+
+<div class="section" id="media">
+    <h2>7. Audio & Video</h2>
+
+    <h3>Audio</h3>
+
+    <pre class="example">&lt;audio controls&gt;
+    &lt;source src="audio/music.mp3" type="audio/mpeg"&gt;
+&lt;/audio&gt;</pre>
+
+    <h3>Video</h3>
+
+    <pre class="example">&lt;video controls&gt;
+    &lt;source src="video/demo.mp4" type="video/mp4"&gt;
+&lt;/video&gt;</pre>
+
+    <p>The <strong>controls</strong> attribute gives the user controls such as play and pause.</p>
+</div>
+
+<hr>
+
+<div class="section" id="css">
+    <h2>8. CSS & Selectors</h2>
+
+    <p>CSS controls how HTML elements look. For this course, CSS can be placed inside a STYLE tag in the HEAD.</p>
+
+    <pre class="example">&lt;head&gt;
+
+    &lt;style&gt;
+
+        p {
+            color: navy;
+        }
+
+    &lt;/style&gt;
+
+&lt;/head&gt;</pre>
+
+    <h3>Element Selector</h3>
+
+    <p>An element selector changes every element of that type.</p>
+
+    <pre class="example">p {
+    color: navy;
+}</pre>
+
+    <h3>Class Selector</h3>
+
+    <p>A class can be applied to more than one HTML element.</p>
+
+    <pre class="example">.important {
+    color: red;
+}</pre>
+
+    <pre class="example">&lt;p class="important"&gt;Important information&lt;/p&gt;
+&lt;p class="important"&gt;Another important message&lt;/p&gt;</pre>
+
+    <p class="demoClass">This paragraph is using a class.</p>
+
+    <h3>ID Selector</h3>
+
+    <p>An ID identifies one particular element.</p>
+
+    <pre class="example">#mainHeading {
+    color: green;
+    text-align: center;
+}</pre>
+
+    <pre class="example">&lt;h1 id="mainHeading"&gt;Welcome&lt;/h1&gt;</pre>
+
+    <p id="demoID">This element is being styled using an ID.</p>
+
+    <div class="remember">
+        <p><strong>CLASS = .</strong> &nbsp;&nbsp; Example: <strong>.important</strong></p>
+        <p><strong>ID = #</strong> &nbsp;&nbsp; Example: <strong>#mainHeading</strong></p>
+    </div>
+</div>
+
+<hr>
+
+<div class="section" id="properties">
+    <h2>9. CSS Properties You Need to Know</h2>
+
+    <h3>Font Family</h3>
+    <pre class="example">p {
+    font-family: Arial;
+}</pre>
+
+    <h3>Font Size</h3>
+    <pre class="example">p {
+    font-size: 18px;
+}</pre>
+
+    <h3>Text Colour</h3>
+    <pre class="example">p {
+    color: blue;
+}</pre>
+
+    <h3>Text Alignment</h3>
+    <pre class="example">h1 {
+    text-align: center;
+}</pre>
+
+    <h3>Background Colour</h3>
+    <pre class="example">body {
+    background-color: lightblue;
+}</pre>
+
+    <h3>Combining Properties</h3>
+
+    <p>You can put several properties inside the same CSS rule.</p>
+
+    <pre class="example">h2 {
+    font-family: Arial;
+    font-size: 28px;
+    color: navy;
+    text-align: center;
+    background-color: lightblue;
+}</pre>
+</div>
+
+<hr>
+
+<div class="section">
+    <h2>10. Full Example</h2>
+
+    <p>This example brings together HTML, a DIV, a class, an ID and CSS.</p>
+
+    <pre class="example">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+
+&lt;head&gt;
+
+    &lt;title&gt;Tech Club&lt;/title&gt;
+
+    &lt;style&gt;
+
+        body {
+            background-color: lightgrey;
+            font-family: Arial;
+        }
+
+        h2 {
+            color: navy;
+        }
+
+        .information {
+            color: darkgreen;
+            font-size: 18px;
+        }
+
+        #mainTitle {
+            color: navy;
+            text-align: center;
+        }
+
+    &lt;/style&gt;
+
+&lt;/head&gt;
+
+&lt;body&gt;
+
+    &lt;h1 id="mainTitle"&gt;Tech Club&lt;/h1&gt;
+
+    &lt;div&gt;
+
+        &lt;h2&gt;About the Club&lt;/h2&gt;
+
+        &lt;p class="information"&gt;
+            Our club meets every Wednesday.
+        &lt;/p&gt;
+
+        &lt;p class="information"&gt;
+            Everyone is welcome to join.
+        &lt;/p&gt;
+
+    &lt;/div&gt;
+
+&lt;/body&gt;
+
+&lt;/html&gt;</pre>
+</div>
+
+<hr>
+
+<div class="remember">
+    <h2>National 5 Quick Check</h2>
+
+    <p>Make sure you can recognise, describe and use:</p>
+
+    <ul>
+        <li>HTML, HEAD, TITLE and BODY</li>
+        <li>Headings and paragraphs</li>
+        <li>DIVs</li>
+        <li>Images</li>
+        <li>Audio and video</li>
+        <li>Ordered and unordered lists</li>
+        <li>Internal and external hyperlinks</li>
+        <li>Relative and absolute addressing</li>
+        <li>Element selectors, classes and IDs</li>
+        <li>Font family and font size</li>
+        <li>Text colour and alignment</li>
+        <li>Background colour</li>
+    </ul>
+</div>
+
+<p style="text-align:center;">
+    <a href="#top">Back to top</a>
+</p>
+
+</body>
+</html>
