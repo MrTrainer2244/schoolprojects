@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Computer Systems Showdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, friendly TV quiz built for a classroom projector
+   IDEA: a studio game board with a team scoreboard above it
+   PICTURE: the round's stage itself — big tiles, big question cards
+   COLOUR and TYPE: deep teal studio, cream tiles, coral and gold accents; Bungee + Inter
+   LAYOUT: title strip, scoreboard row, round tabs, then the stage filling the screen */
+:root{color-scheme:dark;--bg:#072f2d;--bg2:#0e4540;--line:#1d6159;--tile:#fff4e0;--tink:#0b3d3a;--ink:#f4fbf9;--mute:#a9cfc9;--coral:#ff6a4d;--gold:#ffcd3c;--ok:#3ddc97;--bad:#ff5a6a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0,#10605a 0,var(--bg) 65%) fixed var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.disp{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px;background:var(--bg2);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+button:hover{box-shadow:inset 0 0 0 2px var(--gold)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.hot{background:var(--coral);color:#fff;box-shadow:none}button.gold{background:var(--gold);color:#2a1d00;box-shadow:none}
+.wrap{max-width:1400px;margin:0 auto;padding:0 max(3vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:18px 0 10px}
+header h1{font-size:clamp(26px,3.6vw,46px);color:var(--gold);text-shadow:0 3px 0 #b3410f}
+header p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<div class="wrap">
+<header>
+  <div><h1>Computer Systems Showdown</h1><p>Higher Computing Science · end-of-unit revision</p></div>
+  <div class="hbtns"><button id="fs">Full screen</button><button id="reset">New game</button></div>
+</header>
+
+<style>
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.team{background:var(--bg2);border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;box-shadow:inset 0 0 0 2px var(--line);transition:transform .2s,box-shadow .2s}
+.team.lead{box-shadow:inset 0 0 0 3px var(--gold)}
+.team.flash{animation:pop .6s}
+@keyframes pop{40%{transform:scale(1.06);background:#1b7a63}}
+.team input{grid-column:1/-1;background:none;border:0;color:var(--mute);font:600 15px Inter,sans-serif;padding:2px 0;width:100%}
+.score{font:400 clamp(30px,3.4vw,44px)/1 Bungee,Impact,sans-serif;color:var(--ink)}
+.adj{display:flex;gap:6px}.adj button{min-width:44px;padding:6px 8px}
+.teamtools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.teamtools button{min-height:36px;font-size:14px;padding:4px 12px}
+</style>
+<section class="teams" id="teams" aria-label="Team scores"></section>
+<div class="teamtools"><button id="addT">+ Add team</button><button id="remT">− Remove team</button></div>
+
+<style>
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+nav button{flex:1 1 180px;text-align:left;padding:10px 14px;border-radius:14px}
+nav button b{display:block;font:400 13px Bungee,sans-serif;color:var(--mute)}
+nav button[aria-selected=true]{background:var(--tile);color:var(--tink);box-shadow:none}
+nav button[aria-selected=true] b{color:var(--coral)}
+.how{color:var(--mute);margin:6px 0 14px;font-size:16px}
+.stage{display:none}.stage.on{display:block}
+</style>
+<nav id="nav" role="tablist">
+  <button data-r="0" role="tab"><b>Round 1</b>The Board</button>
+  <button data-r="1" role="tab"><b>Round 2</b>Binary Blitz</button>
+  <button data-r="2" role="tab"><b>Round 3</b>True or False</button>
+  <button data-r="3" role="tab"><b>Round 4</b>Final Showdown</button>
+</nav>
+
+<style>
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,.8vw,10px);padding-bottom:30px}
+.cat{background:var(--coral);color:#fff;border-radius:12px;padding:10px 6px;text-align:center;font:400 clamp(11px,1.25vw,17px)/1.15 Bungee,sans-serif;display:grid;place-items:center;min-height:clamp(56px,7vw,84px)}
+.tile{background:var(--tile);color:var(--tink);border-radius:12px;min-height:clamp(62px,9vh,110px);font:400 clamp(22px,3.2vw,44px)/1 Bungee,sans-serif;box-shadow:0 5px 0 #c9b48f;transition:transform .15s}
+.tile:hover{transform:translateY(-3px);box-shadow:0 8px 0 #c9b48f}
+.tile.used{background:transparent;color:transparent;box-shadow:inset 0 0 0 2px var(--line);pointer-events:none}
+</style>
+<section class="stage" id="s0">
+  <p class="how">Teams take turns picking a tile. Read the question, start the timer, reveal the answer and award the points. Tiles disappear once played.</p>
+  <div class="board" id="board"></div>
+</section>
+
+<style>
+.card{background:var(--tile);color:var(--tink);border-radius:22px;padding:clamp(20px,3vw,40px);box-shadow:0 8px 0 #c9b48f}
+.card .kicker{font:400 15px Bungee,sans-serif;color:var(--coral);margin-bottom:10px}
+.card .q{font:800 clamp(24px,3.3vw,44px)/1.2 Inter,sans-serif;text-wrap:balance}
+.card .q b{color:var(--coral);white-space:nowrap}
+.ans{display:none;margin-top:20px;padding-top:18px;border-top:3px dashed #d9c7a5}
+.ans.on{display:block;animation:rise .35s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.ans .big{font:400 clamp(26px,3.6vw,48px)/1.1 Bungee,sans-serif;color:var(--tink)}
+.ans .why{font-size:clamp(17px,1.6vw,22px);margin-top:8px;color:#244f4b}
+.ans .why code{font:700 1em ui-monospace,Consolas,monospace;background:#f3e3c4;padding:1px 6px;border-radius:6px;white-space:nowrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.card button{background:var(--tink);color:#fff;box-shadow:none}
+.card button.hot{background:var(--coral)}
+.award{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.award span{font-weight:700;font-size:15px}
+.award button{background:#e9dcc0;color:var(--tink)}
+.award button:hover{background:var(--ok)}
+.timer{display:flex;align-items:center;gap:12px;flex:1 1 260px}
+.timer .bar{flex:1;height:14px;border-radius:9px;background:#e7d6b6;overflow:hidden}
+.timer .bar i{display:block;height:100%;width:100%;background:var(--ok);transition:width 1s linear}
+.timer.low .bar i{background:var(--bad)}
+.timer .tlab{font:400 22px Bungee,sans-serif;min-width:3.2em;text-align:right}
+.timer.low .tlab{color:#d42b3c}
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-bottom:30px}
+.tf{display:inline-block;padding:4px 18px;border-radius:12px;color:#fff}
+.tf.t{background:#14966a}.tf.f{background:#d42b3c}
+</style>
+<section class="stage" id="s1">
+  <p class="how">Two's complement against the clock. Every team works it out on paper or a mini whiteboard, then reveal. Each team that gets it right scores 200.</p>
+  <div class="split"><div class="card">
+    <div class="kicker" id="bkick">Question 1</div>
+    <div class="q" id="bq"></div>
+    <div class="row"><button class="hot" id="bnew">New question</button><button id="bshow">Show answer</button>
+      <div class="timer" data-secs="45"><button class="tbtn">Start timer</button><div class="bar"><i></i></div><span class="tlab"></span></div></div>
+    <div class="ans" id="ba"></div>
+    <div class="award" data-pts="200"></div>
+  </div></div>
+</section>
+
+<section class="stage" id="s2">
+  <p class="how">Read the statement. Teams hold up True or False together. Each team that is right scores 100.</p>
+  <div class="split"><div class="card">
+    <div class="kicker" id="tkick"></div>
+    <div class="q" id="tq"></div>
+    <div class="row"><button id="tprev">Previous</button><button class="hot" id="tshow">Reveal</button><button id="tnext">Next</button>
+      <div class="timer" data-secs="15"><button class="tbtn">Start timer</button><div class="bar"><i></i></div><span class="tlab"></span></div></div>
+    <div class="ans" id="ta"></div>
+    <div class="award" data-pts="100"></div>
+  </div></div>
+</section>
+
+<style>
+.wagers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+.wager{background:#f3e3c4;border-radius:14px;padding:10px 12px;display:grid;gap:6px}
+.wager label{font-weight:700}
+.wager input{font:600 18px Inter,sans-serif;padding:8px 10px;border-radius:10px;border:2px solid #c9b48f;width:100%;background:#fff;color:var(--tink)}
+.wager .res{display:flex;gap:6px}.wager .res button{flex:1;min-height:40px;padding:4px}
+.wager .res button.win{background:#14966a}.wager .res button.lose{background:#d42b3c}
+.wager .res button:disabled{opacity:.35;cursor:default}
+.wager .done{font-weight:700}
+#fq{display:none}
+</style>
+<section class="stage" id="s3">
+  <p class="how">Each team secretly writes down a wager, up to their current score (teams on 200 or less may bet up to 200). Enter the wagers, then reveal the question. We suggest 3 of the 4 marks to win the bet.</p>
+  <div class="split"><div class="card">
+    <div class="kicker">Final Showdown · worth whatever you wager</div>
+    <div class="q" id="fhint">Category: Computer structure</div>
+    <div class="q" id="fq">Describe the steps of the fetch-execute cycle, naming the registers and buses used. <span style="font-weight:600;font-size:.6em;color:#244f4b">(4 marks)</span></div>
+    <div class="wagers" id="wagers"></div>
+    <div class="row"><button class="hot" id="fshow">Reveal question</button><button id="fans">Show mark scheme</button>
+      <div class="timer" data-secs="120"><button class="tbtn">Start timer</button><div class="bar"><i></i></div><span class="tlab"></span></div></div>
+    <div class="ans" id="fa"><div class="big">One mark per step</div><div class="why">
+      1. The address of the next instruction is placed in the <b>MAR</b> and sent along the <b>address bus</b>.<br>
+      2. The <b>read line</b> on the control bus is activated.<br>
+      3. The instruction is transferred from memory to the <b>MDR</b> along the <b>data bus</b>.<br>
+      4. The instruction is <b>decoded and executed</b> by the processor.</div></div>
+    <div class="row"><button class="gold" id="winner">Crown the winner</button></div>
+  </div></div>
+</section>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(3,22,21,.82);display:none;place-items:center;padding:max(2vw,12px);z-index:9;overflow:auto}
+.ov.on{display:grid}
+.ov .card{width:min(1100px,100%);animation:rise .3s}
+.ov .close{float:right;margin:-6px -6px 0 10px}
+.crown{text-align:center}.crown h2{font-size:clamp(34px,6vw,80px);color:var(--coral);margin:10px 0}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="card" id="ovc"></div></div>
+
+<script>
+{
+const CATS=[
+ {n:'Data representation',q:[
+  ['How many different characters can 8-bit extended ASCII represent?','256','2<sup>8</sup> = 256 different codes.'],
+  ['Convert <b>−5</b> into 8-bit two\'s complement.','1111 1011','Write 5: <code>00000101</code> → flip the bits: <code>11111010</code> → add 1: <code>11111011</code>'],
+  ['What is the range of integers that 8-bit two\'s complement can store?','−128 to +127','−2<sup>7</sup> to 2<sup>7</sup> − 1'],
+  ['In floating point, more bits move to the mantissa (total bits stay the same). What happens to <b>range</b> and <b>precision</b>?','Precision up, range down','More mantissa bits give more significant digits (precision); fewer exponent bits shrink the range.'],
+  ['A vector graphic stores a <b>rectangle</b>. Name four attributes that would be stored.','x, y, fill colour, line colour','Also accepted: width, height, line width/thickness. Objects in the course: rectangle, ellipse, line, polygon.']]},
+ {n:'Computer structure',q:[
+  ['Which bus is unidirectional?','The address bus','Addresses only travel from the processor to memory. The data bus is bidirectional.'],
+  ['Which register holds the data being transferred to or from memory?','MDR','Memory Data Register. The MAR holds the address.'],
+  ['What is cache memory and why does it improve performance?','Fast memory on or near the processor','It holds frequently used instructions and data, so the processor fetches them faster than from main memory.'],
+  ['Explain how a wider data bus improves system performance.','More bits per transfer','More data moves between processor and memory in one operation, so fewer transfers are needed.'],
+  ['Why does doubling the number of cores not always double performance?','Not all tasks run in parallel','Software may not be written to use several cores, and cores share the buses, memory and cache, which adds overhead.']]},
+ {n:'Environmental impact',q:[
+  ['Give one way to reduce the energy used by a computer system.','Power-down settings','e.g. sleep/standby timers, turning off monitors, choosing energy-efficient components.'],
+  ['How can an intelligent heating system reduce energy use?','Only heats when needed','Sensors and learning detect when rooms are occupied; it can be controlled remotely and adjusts automatically.'],
+  ['How can intelligent traffic control reduce environmental impact?','Less congestion and idling','Signals adapt to traffic flow, so vehicles spend less time stopped, burning less fuel and producing fewer emissions.'],
+  ['How do car management systems reduce environmental impact?','Better fuel efficiency','They monitor the engine and optimise fuel use (e.g. stop-start, gear-change advice), cutting fuel use and emissions.'],
+  ['Give one way intelligent systems could <b>increase</b> environmental impact.','Extra devices and energy','Making and disposing of sensors and devices (e-waste), and devices left on standby or powering data centres use energy.']]},
+ {n:'Security risks',q:[
+  ['What is a tracking cookie?','A small text file','Stored by the browser; records browsing activity across sites and sends it to third parties such as advertisers to build a profile.'],
+  ['What does DOS stand for?','Denial of Service','An attack that stops legitimate users reaching a service.'],
+  ['Name the three types of DOS attack in the course.','Bandwidth consumption, resource starvation, DNS','DNS = Domain Name Service attack.'],
+  ['Give two symptoms of a DOS attack.','Slow performance; cannot access the site','Also accepted: the server crashes or a website becomes unavailable.'],
+  ['Give one reason someone carries out a DOS attack and one cost to the victim.','Reason + cost','Reasons: financial (extortion, rival), political, revenge, malice. Costs: lost revenue, lost productivity, repair labour, damaged reputation.']]},
+ {n:'Security precautions',q:[
+  ['What is encryption?','Scrambling data with a key','Data is coded so it cannot be read without the correct key to decrypt it.'],
+  ['You send Sam an encrypted message. Whose key, and which key, do you encrypt it with?','Sam\'s public key','Only Sam\'s private key can then decrypt it.'],
+  ['What is a digital certificate used for?','Proving a public key is genuine','Issued by a Certificate Authority to confirm a public key belongs to the named website or organisation.'],
+  ['How does a digital signature prove who sent a message?','Signed with the sender\'s private key','A signature made from the message using the sender\'s private key is checked with the sender\'s public key.'],
+  ['Why must a private key never be shared, when the public key can be published?','The private key unlocks everything','Whoever has it can decrypt messages meant for you and forge your digital signature. A public key alone cannot decrypt.']]}];
+const VALS=[100,200,300,400,500];
+const TF=[
+ ['Cache memory is slower than main memory.',0,'Cache is faster and sits on or close to the processor.'],
+ ['The address bus is unidirectional.',1,'Addresses only travel out from the processor.'],
+ ['In two\'s complement, every negative number starts with a 1.',1,'The leftmost bit is worth a negative value, e.g. −128 in 8 bits.'],
+ ['Giving more bits to the exponent increases precision.',0,'It increases range. More mantissa bits increase precision.'],
+ ['Vector graphics lose quality when they are resized.',0,'Vectors are redrawn from their attributes. Bitmaps pixelate.'],
+ ['The file size of a bitmap depends on its resolution and colour depth.',1,'More pixels or more bits per pixel means a bigger file.'],
+ ['A digital certificate is issued by a Certificate Authority.',1,'The CA vouches that a public key belongs to its owner.'],
+ ['A tracking cookie is a type of virus.',0,'It is a text file and cannot run code or replicate.'],
+ ['Unicode uses fewer bits per character than extended ASCII.',0,'Unicode uses more bits (16 or more), so it can represent far more characters.'],
+ ['A higher clock speed lets the processor carry out more instructions per second.',1,'More clock cycles per second, so more fetch-execute cycles.'],
+ ['A message encrypted with your public key can only be decrypted with your private key.',1,'That is why the public key can be shared freely.'],
+ ['The main aim of a DOS attack is to steal data from a server.',0,'It aims to disrupt the service and deny access to legitimate users.']];
+
+let S={teams:[{n:'Team 1',s:0},{n:'Team 2',s:0},{n:'Team 3',s:0},{n:'Team 4',s:0}],used:[],round:0,tf:0,bn:0,fres:{}};
+try{const x=JSON.parse(localStorage.getItem('css-show'));if(x&&x.teams)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem('css-show',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let ac;
+function beep(f,d,type){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const ding=()=>{beep(880,.15);setTimeout(()=>beep(1320,.3),120)};
+
+function renderTeams(){
+  const top=Math.max(...S.teams.map(t=>t.s));
+  $('teams').innerHTML=S.teams.map((t,i)=>`<div class="team${t.s===top&&top>0?' lead':''}" id="team${i}">
+    <input aria-label="Team name" data-i="${i}" value="${esc(t.n)}"><div class="score">${t.s}</div>
+    <div class="adj"><button data-adj="${i}" data-v="-100" aria-label="Take 100 from ${esc(t.n)}">−</button><button data-adj="${i}" data-v="100" aria-label="Give 100 to ${esc(t.n)}">+</button></div></div>`).join('');
+  document.querySelectorAll('.award').forEach(a=>{const p=a.dataset.pts;a.innerHTML=`<span>Award ${p}:</span>`+S.teams.map((t,i)=>`<button data-give="${i}" data-pts="${p}">${esc(t.n)}</button>`).join('')});
+  renderWagers();
+}
+function award(i,p){S.teams[i].s+=p;save();renderTeams();const c=$('team'+i);if(c){c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}if(p>0)ding();else beep(200,.3,'sawtooth')}
+$('teams').addEventListener('input',e=>{if(e.target.dataset.i){S.teams[e.target.dataset.i].n=e.target.value||'Team';save();document.querySelectorAll(`[data-give="${e.target.dataset.i}"]`).forEach(b=>b.textContent=S.teams[e.target.dataset.i].n)}});
+$('teams').addEventListener('change',()=>renderTeams());
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.adj)award(+b.dataset.adj,+b.dataset.v);
+  if(b.dataset.give&&!b.closest('#ov'))award(+b.dataset.give,+b.dataset.pts);});
+$('addT').onclick=()=>{if(S.teams.length<8){S.teams.push({n:'Team '+(S.teams.length+1),s:0});save();renderTeams()}};
+$('remT').onclick=()=>{if(S.teams.length>1){S.teams.pop();save();renderTeams()}};
+
+function makeTimer(root){let secs=+root.dataset.secs,left=secs,id=null;const bar=root.querySelector('.bar i'),lab=root.querySelector('.tlab'),btn=root.querySelector('.tbtn');
+  const paint=()=>{lab.textContent=left+'s';bar.style.width=(left/secs*100)+'%';root.classList.toggle('low',left<=5)};
+  const stop=()=>{clearInterval(id);id=null;btn.textContent=left?'Resume':'Restart'};
+  btn.onclick=()=>{if(id)return stop();if(!left){left=secs;paint()}id=setInterval(()=>{left--;paint();if(left>0&&left<=5)beep(660,.08);if(left<=0){stop();beep(170,.6,'sawtooth')}},1000);btn.textContent='Pause'};
+  paint();return{reset(){clearInterval(id);id=null;left=secs;paint();btn.textContent='Start timer'},stop}}
+const timers={};document.querySelectorAll('.stage .timer').forEach(t=>timers[t.closest('.stage').id]=makeTimer(t));
+
+function renderBoard(){let h=CATS.map(c=>`<div class="cat">${c.n}</div>`).join('');
+  VALS.forEach((v,r)=>CATS.forEach((c,ci)=>{const k=ci+'-'+r;h+=`<button class="tile${S.used.includes(k)?' used':''}" data-tile="${k}" aria-label="${c.n} for ${v}">${v}</button>`}));
+  $('board').innerHTML=h}
+let modalT=null;
+$('board').addEventListener('click',e=>{const t=e.target.closest('[data-tile]');if(!t)return;const[ci,r]=t.dataset.tile.split('-').map(Number);const c=CATS[ci],q=c.q[r],v=VALS[r];
+  $('ovc').innerHTML=`<button class="close" id="ovx">Close</button><div class="kicker">${c.n} · ${v}</div><div class="q">${q[0]}</div>
+  <div class="row"><button class="hot" id="ovshow">Show answer</button><div class="timer" data-secs="30"><button class="tbtn">Start timer</button><div class="bar"><i></i></div><span class="tlab"></span></div></div>
+  <div class="ans" id="ova"><div class="big">${q[1]}</div><div class="why">${q[2]}</div></div>
+  <div class="award"><span>Award ${v}:</span>${S.teams.map((t,i)=>`<button data-win="${i}">${esc(t.n)}</button>`).join('')}<button data-win="-1">Nobody</button></div>`;
+  $('ov').classList.add('on');modalT=makeTimer($('ovc').querySelector('.timer'));
+  const done=()=>{modalT.stop();$('ov').classList.remove('on');if(!S.used.includes(t.dataset.tile))S.used.push(t.dataset.tile);save();renderBoard()};
+  $('ovshow').onclick=()=>$('ova').classList.add('on');
+  $('ovx').onclick=()=>{modalT.stop();$('ov').classList.remove('on')};
+  $('ovc').querySelectorAll('[data-win]').forEach(b=>b.onclick=()=>{const i=+b.dataset.win;if(i>=0)award(i,v);done()});
+  $('ovshow').focus()});
+
+const bin=n=>((n&255)>>>0).toString(2).padStart(8,'0'),sp=b=>b.slice(0,4)+' '+b.slice(4),ri=n=>Math.floor(Math.random()*n);
+const pick=()=>Math.random()<.7?-(1+ri(128)):1+ri(127);
+function newBin(){S.bn++;const r=Math.random();let q,a,w;
+  if(r<.45){const n=pick();q=`Convert <b>${n<0?'−'+(-n):n}</b> into 8-bit two's complement.`;a=sp(bin(n));
+    if(n<0){const p=bin(-n),f=[...p].map(c=>c==='1'?'0':'1').join('');w=`Write ${-n} in binary: <code>${p}</code> → flip every bit: <code>${f}</code> → add 1: <code>${bin(n)}</code>`}
+    else w=`Positive, so it's plain binary with a leading 0: <code>${bin(n)}</code>`}
+  else if(r<.9){const n=pick();q=`What denary number is <b>${sp(bin(n))}</b> in 8-bit two's complement?`;a=n<0?'−'+(-n):String(n);
+    w=n<0?`Leading bit is 1, worth −128. The other bits make ${n+128}. So −128 + ${n+128} = ${n}`:`Leading bit is 0, so it's positive: ${n}`}
+  else{const b=[4,6,10,12,16][ri(5)];q=`What range of integers can <b>${b}-bit</b> two's complement store?`;a=`−${2**(b-1)} to +${2**(b-1)-1}`;w=`−2<sup>${b-1}</sup> to 2<sup>${b-1}</sup> − 1`}
+  $('bkick').textContent='Question '+S.bn;$('bq').innerHTML=q;$('ba').innerHTML=`<div class="big">${a}</div><div class="why">${w}</div>`;$('ba').classList.remove('on');timers.s1.reset();save()}
+$('bnew').onclick=newBin;$('bshow').onclick=()=>$('ba').classList.add('on');
+
+function renderTF(){const t=TF[S.tf];$('tkick').textContent=`Statement ${S.tf+1} of ${TF.length}`;$('tq').textContent=t[0];
+  $('ta').innerHTML=`<div class="big"><span class="tf ${t[1]?'t':'f'}">${t[1]?'TRUE':'FALSE'}</span></div><div class="why">${t[2]}</div>`;$('ta').classList.remove('on');timers.s2.reset();save()}
+$('tshow').onclick=()=>$('ta').classList.add('on');
+$('tnext').onclick=()=>{S.tf=(S.tf+1)%TF.length;renderTF()};$('tprev').onclick=()=>{S.tf=(S.tf+TF.length-1)%TF.length;renderTF()};
+
+function renderWagers(){$('wagers').innerHTML=S.teams.map((t,i)=>{const r=S.fres[i],mx=Math.max(t.s,200);
+  return `<div class="wager"><label for="w${i}">${esc(t.n)} wagers</label><input id="w${i}" type="number" min="0" max="${mx}" step="50" value="${r?r.w:0}" ${r?'disabled':''}>
+  ${r?`<div class="done">${r.ok?'Won':'Lost'} ${r.w}</div>`:`<div class="res"><button class="win" data-fw="${i}" data-ok="1">Correct</button><button class="lose" data-fw="${i}" data-ok="0">Wrong</button></div>`}</div>`}).join('')}
+$('wagers').addEventListener('click',e=>{const b=e.target.closest('[data-fw]');if(!b)return;const i=+b.dataset.fw,inp=$('w'+i);
+  let w=Math.max(0,Math.min(+inp.value||0,Math.max(S.teams[i].s,200)));const ok=b.dataset.ok==='1';S.fres[i]={w,ok};award(i,ok?w:-w)});
+$('fshow').onclick=()=>{$('fhint').style.display='none';$('fq').style.display='block'};
+$('fans').onclick=()=>$('fa').classList.add('on');
+$('winner').onclick=()=>{const top=Math.max(...S.teams.map(t=>t.s)),w=S.teams.filter(t=>t.s===top);
+  $('ovc').innerHTML=`<div class="crown"><div class="kicker">Computer Systems Showdown champion${w.length>1?'s':''}</div><h2>${w.map(t=>esc(t.n)).join(' &amp; ')}</h2><div class="q">${top} points</div><div class="row" style="justify-content:center"><button id="ovx">Close</button></div></div>`;
+  $('ov').classList.add('on');$('ovx').onclick=()=>$('ov').classList.remove('on');[523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,.35),k*160))};
+
+function go(r){S.round=r;save();document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.r===r));
+  document.querySelectorAll('.stage').forEach((s,i)=>s.classList.toggle('on',i===r))}
+$('nav').onclick=e=>{const b=e.target.closest('[data-r]');if(b)go(+b.dataset.r)};
+
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
+  if(e.key==='Escape'&&$('ov').classList.contains('on')){modalT&&modalT.stop();$('ov').classList.remove('on')}
+  if(e.key===' '&&$('ov').classList.contains('on')&&$('ova')){e.preventDefault();$('ova').classList.add('on')}});
+$('ov').onclick=e=>{if(e.target.id==='ov'){modalT&&modalT.stop();$('ov').classList.remove('on')}};
+$('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+let armed=0;$('reset').onclick=()=>{if(!armed){armed=1;$('reset').textContent='Click again to reset';setTimeout(()=>{armed=0;$('reset').textContent='New game'},3000);return}
+  armed=0;$('reset').textContent='New game';const names=S.teams.map(t=>t.n);S={teams:names.map(n=>({n,s:0})),used:[],round:0,tf:0,bn:0,fres:{}};save();
+  $('fhint').style.display='';$('fq').style.display='';$('fa').classList.remove('on');renderTeams();renderBoard();newBin();renderTF();go(0)};
+
+renderTeams();renderBoard();S.bn=Math.max(0,S.bn-1);newBin();renderTF();go(S.round||0);
+}
+</script>
+</body>
+</html>

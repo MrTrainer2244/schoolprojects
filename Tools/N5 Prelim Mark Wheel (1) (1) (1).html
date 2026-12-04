@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N5 Prelim Mark Wheel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a calm study tool for S4 pupils, also shown to parents
+   IDEA the paper review sheet turned into a mark wheel: every slice is one mark
+   PICTURE the live wheel, filling in the topic colours as marks are tapped in
+   COLOUR white ground, ink, SDD blue, CS purple, Web orange, RAG for status only
+   TYPE Lexend for headings and figures, Atkinson Hyperlegible for text
+   LAYOUT laptop: questions left, sticky wheel and topics right; phone: wheel, then questions */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131a);--ink:light-dark(#172030,#e8ecf3);--soft:light-dark(#5d6776,#a3acba);--line:light-dark(#dfe3ea,#2a303b);--panel:light-dark(#f4f6f9,#171b24);--sdd:light-dark(#1f5fa8,#5b9be6);--cs:light-dark(#6b3fa0,#a77fe0);--wdd:light-dark(#c0561a,#ee8a4d);--empty:light-dark(#ffffff,#1c212b);--todo:light-dark(#eef1f5,#232935);--g:#2e9e5b;--a:#e0a21b;--r:#d64545}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-n{font-family:Lexend,system-ui,sans-serif;letter-spacing:-.02em}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 48px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 24px;margin-bottom:24px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 6px;font-weight:700}
+.sub{color:var(--soft);margin:0;max-width:60ch}
+.who{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.who label{font-weight:700;font-size:14px}
+input[type=text],textarea{font:16px "Atkinson Hyperlegible",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+input[type=text]{width:220px;height:44px}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--sdd) 55%,transparent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:start}
+.side{position:sticky;top:16px;display:grid;gap:18px}
+.card{background:var(--panel);border-radius:16px;padding:18px}
+.fig{position:relative;aspect-ratio:1;width:100%;max-width:520px;margin:0 auto}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.slice{stroke:var(--line);stroke-width:1;transition:fill .25s}
+.dim .slice:not(.hot),.dim .band:not(.hot){opacity:.25}
+.qlab{font:9px "Atkinson Hyperlegible",sans-serif;fill:var(--soft);pointer-events:none}
+.qlab.on{fill:#fff}
+.bandt{font:700 9.5px Lexend,sans-serif;fill:#fff;pointer-events:none}
+.ctr-n{font:700 46px Lexend,sans-serif;fill:var(--ink)}
+.ctr-s{font:15px "Atkinson Hyperlegible",sans-serif;fill:var(--soft)}
+.progress{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--soft);margin-top:6px;flex-wrap:wrap}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .3s}
+section.q{margin-bottom:26px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:8px;border-bottom:2px solid var(--ink);margin-bottom:4px}
+.sec-h h2{font-size:20px;margin:0}
+.sec-h span{font:600 15px Lexend,sans-serif;white-space:nowrap}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row b{font:600 16px Lexend,sans-serif}
+.row .d{font-size:15px;line-height:1.3}
+.row .t{display:block;font-size:13px;color:var(--soft);margin-top:2px}
+.chip{display:inline-block;color:#fff;font:600 11px Lexend,sans-serif;padding:1px 6px;border-radius:5px;margin-right:5px;vertical-align:1px}
+.seg{display:flex;gap:4px;flex-wrap:wrap;justify-content:end}
+.seg button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px Lexend,sans-serif;cursor:pointer}
+.seg button:hover{border-color:var(--soft)}
+.seg button.on{color:#fff;border-color:transparent}
+.row.done .seg button:not(.on){opacity:.55}
+h3{font-size:17px;margin:0 0 10px}
+.areas{display:grid;gap:16px}
+.area h3{display:flex;justify-content:space-between;gap:10px}
+.area h3 span{white-space:nowrap}
+.trow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.2em 14px;gap:10px;align-items:center;font-size:14px;padding:4px 0;cursor:default;border-radius:6px}
+.trow:hover{background:color-mix(in srgb,var(--line) 50%,transparent)}
+.trow .m{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.trow .m i{display:block;height:100%;width:0;transition:width .3s}
+.trow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--line)}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.picks ul{margin:0;padding-left:18px;font-size:15px}
+.picks li{margin:3px 0}
+.picks h3.g{color:var(--g)}.picks h3.r{color:var(--r)}
+.note{font-size:14px;color:var(--soft)}
+textarea{width:100%;min-height:76px;resize:vertical}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px Lexend,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.confirm{display:none;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}
+.confirm.show{display:flex}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:13px;color:var(--soft);margin-top:8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.toast{font-size:14px;color:var(--g);min-height:1.2em}
+.sumname{display:none}
+body.summary .entry,body.summary .hide-s{display:none}
+body.summary .grid{grid-template-columns:minmax(0,1fr)}
+body.summary .side{position:static;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"w p" "w n" "a a"}
+body.summary .c-w{grid-area:w}body.summary .c-p{grid-area:p}body.summary .c-n{grid-area:n}body.summary .c-a{grid-area:a}
+body.summary .areas{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+body.summary .fig{max-width:460px}
+body.summary .sumname{display:block;font:600 20px Lexend,sans-serif;margin:0 0 2px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side{display:contents}.c-w{order:-1}.entry{order:0}.c-p,.c-a,.c-n,.side>.hide-s{order:1}.fig{max-width:400px}body.summary .side{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"w" "p" "n" "a"}body.summary .areas{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row{grid-template-columns:38px minmax(0,1fr)}.seg{grid-column:1/-1;justify-content:start;padding-left:50px}.picks{grid-template-columns:minmax(0,1fr)}.trow{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3.8em 14px}input[type=text]{width:100%}.who{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="sumname" id="sumName"></p>
+      <h1>My N5 Prelim Mark Wheel</h1>
+      <p class="sub hide-s">Tap the mark you got for each question. Every slice of the wheel is one mark, so it fills in as you go. White slices show where the marks are still out there.</p>
+      <p class="sub sumname" style="font:16px 'Atkinson Hyperlegible',sans-serif;color:var(--soft)">N5 Computing Science prelim · Section 1 and Section 3</p>
+    </div>
+    <div class="who hide-s">
+      <label for="name">Name</label>
+      <input type="text" id="name" autocomplete="off" placeholder="First name and class">
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="entry" id="entry"></div>
+
+    <div class="side">
+      <div class="card c-w">
+        <div class="fig" id="fig"><svg id="wheel" viewBox="-260 -260 520 520" role="img" aria-label="Mark wheel"></svg></div>
+        <div class="legend"><span><i style="background:var(--sdd)"></i>Software design &amp; development</span><span><i style="background:var(--cs)"></i>Computer systems</span><span><i style="background:var(--wdd)"></i>Web design &amp; development</span></div>
+        <div class="progress hide-s"><span id="progTxt"></span><span id="progPct"></span></div>
+        <div class="bar hide-s"><i id="progBar"></i></div>
+      </div>
+
+      <div class="card picks c-p">
+        <div><h3 class="g">My strongest topics</h3><ul id="best"></ul></div>
+        <div><h3 class="r">Work on first</h3><p class="note" style="margin:-6px 0 8px">Most marks to gain</p><ul id="work"></ul></div>
+      </div>
+
+      <div class="card c-a">
+        <div class="areas" id="areas"></div>
+        <p class="note" style="margin:12px 0 0"><span style="color:var(--g)">●</span> 70% or more &nbsp; <span style="color:var(--a)">●</span> 50–69% &nbsp; <span style="color:var(--r)">●</span> under 50%</p>
+      </div>
+
+      <div class="card c-n">
+        <h3><label for="next">My next step</label></h3>
+        <textarea id="next" placeholder="What will you do before the final exam, and by when?"></textarea>
+      </div>
+
+      <div class="card hide-s">
+        <div class="btns">
+          <button class="btn" id="sumBtn" type="button">Show summary for screenshot</button>
+          <button class="btn ghost" id="copyBtn" type="button">Copy marks for my teacher</button>
+          <button class="btn ghost" id="resetBtn" type="button">Start again</button>
+        </div>
+        <div class="confirm" id="confirm"><span>Clear all your marks?</span><button class="btn" id="yes" type="button">Yes, clear</button><button class="btn ghost" id="no" type="button">Keep them</button></div>
+        <p class="toast" id="toast"></p>
+      </div>
+    </div>
+  </div>
+  <p class="sumname" style="margin-top:18px"><button class="btn ghost" id="backBtn" type="button">Back to entering marks</button></p>
+</div>
+
+<script>
+{
+const AREAS={SDD:{n:"Software design & development",c:"--sdd"},CS:{n:"Computer systems",c:"--cs"},WDD:{n:"Web design & development",c:"--wdd"}};
+const TOPICS=[["SDD1","Analysis"],["SDD2","Design"],["SDD3","Data types & structures"],["SDD4","Constructs"],["SDD5","Standard algorithms"],["SDD6","Testing & errors"],["SDD7","Evaluation"],["CS1","Numbers"],["CS2","Text & graphics"],["CS3","Computer structure"],["CS4","Environmental impact"],["CS5","Security"],["WDD1","Analysis"],["WDD2","Wireframes"],["WDD3","HTML & links"],["WDD4","CSS"],["WDD5","JavaScript"],["WDD6","Media & copyright"],["WDD7","Testing"]];
+const TN=Object.fromEntries(TOPICS);
+const SECTIONS=[
+ {n:"Section 1 · Software & Computer Systems",q:[
+  ["1","Convert 92 to 8-bit binary","CS1",1],["2","Data types: seatRow and ticketPrice","SDD3",2],["3a","Floating point: mantissa","CS1",1],["3b","Floating point: exponent","CS1",1],["4a","Trace code: value of charge","SDD4",1],["4b","Another way to improve readability","SDD7",1],["5","Vector graphic: object and attribute","CS2",2],["6a","Name the design technique","SDD2",1],["6b","Type of loop in the design","SDD4",1],["7","Extreme and exceptional test data","SDD6",2],["8","How encryption keeps data secure","CS5",1],["9a","Two processes the app carries out","SDD1",2],["9b","Data structure and type for heights","SDD3",2],["9c","Code: average of an array","SDD5",4],["9d","Part of the processor that adds","CS3",1],["9e","How a bitmap graphic is stored","CS2",2],["9f","Reduce energy use of smartphones","CS4",1],["10a","Design: input validation","SDD5",4],["10b","Complete the test table","SDD6",2],["10c","Why development is iterative","SDD1",1],["10d","Code: total cost using an array","SDD3",2],["10e","Code: round to 2 decimal places","SDD4",2],["10f","Bits to store text in ASCII","CS2",1],["10g","Type of translator","CS3",1],["11a","Design a user interface","SDD2",3],["11b","Design the award selection","SDD2",4],["11c","Type of error and why","SDD6",2],["11d","Code: single output message","SDD4",2],["11e","Code: count correct answers","SDD4",2],["11f","Code: random start number","SDD4",2],["11g","Bus that transfers the value","CS3",1]]},
+ {n:"Section 3 · Web Design & Development",q:[
+  ["18a","Type of addressing","WDD3",1],["18b","What an internal hyperlink is","WDD3",1],["19","CSS: a property and a class","WDD4",2],["20","Write a functional requirement","WDD1",1],["21","File format for an animated image","WDD6",1],["22a","Complete the wireframe","WDD2",3],["22b","Draw the page from the CSS","WDD4",4],["22c","Law for using photographs","WDD6",1],["22d","Test a hyperlink","WDD7",2],["23a","HTML: change the page name","WDD3",1],["23b","HTML: add a link to Cakes","WDD3",3],["23c","CSS: how two texts display","WDD4",4],["23d","Type of JavaScript event","WDD5",1]]}];
+const QS=SECTIONS.flatMap(s=>s.q);
+const TOTAL=QS.reduce((a,q)=>a+q[3],0);
+const area=t=>t.replace(/\d/g,"");
+const col=t=>`var(${AREAS[area(t)].c})`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="n5-prelim-wheel-v1";
+let st={marks:{},name:"",next:""};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.marks)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+// entry list
+const entry=document.getElementById("entry");
+entry.innerHTML=SECTIONS.map((s,si)=>`<section class="q"><div class="sec-h"><h2>${s.n}</h2><span id="secTot${si}"></span></div>`+
+ s.q.map(([l,d,t,m])=>`<div class="row" id="r-${l}" data-t="${t}"><b>${l}</b><div class="d">${d}<span class="t"><span class="chip" style="background:${col(t)}">${t}</span>${TN[t]} · ${m} mark${m>1?"s":""}</span></div><div class="seg" role="group" aria-label="Mark for question ${l}">${Array.from({length:m+1},(_,k)=>`<button type="button" data-q="${l}" data-v="${k}" aria-pressed="false">${k}</button>`).join("")}</div></div>`).join("")+`</section>`).join("");
+
+// wheel geometry
+const svg=document.getElementById("wheel");
+const GAP=3,PER=(360-3*GAP)/TOTAL,R1=128,R2=238,B1=98,B2=122;
+const P=(r,a)=>{const t=(a-90)*Math.PI/180;return[(r*Math.cos(t)).toFixed(2),(r*Math.sin(t)).toFixed(2)]};
+const seg=(r1,r2,a1,a2)=>{const L=a2-a1>180?1:0,[x1,y1]=P(r2,a1),[x2,y2]=P(r2,a2),[x3,y3]=P(r1,a2),[x4,y4]=P(r1,a1);return`M${x1} ${y1}A${r2} ${r2} 0 ${L} 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 ${L} 0 ${x4} ${y4}Z`};
+const order=TOPICS.map(t=>t[0]);
+let a=GAP/2,prev=null,slices=[],bands=[];
+for(const t of order){
+ if(prev&&area(t)!==prev)a+=GAP;prev=area(t);const s=a;
+ for(const q of QS.filter(q=>q[2]===t))for(let k=0;k<q[3];k++){slices.push({q:q[0],k,t,a1:a,a2:a+PER});a+=PER}
+ bands.push({t,a1:s,a2:a});
+}
+let h="";
+for(const s of slices){
+ const mid=(s.a1+s.a2)/2,[x,y]=P(R2-14,mid),rot=mid<180?mid-90:mid+90;
+ h+=`<path class="slice" data-t="${s.t}" data-q="${s.q}" data-k="${s.k}" d="${seg(R1,R2,s.a1,s.a2)}"/><text class="qlab" data-q="${s.q}" data-k="${s.k}" transform="translate(${x} ${y}) rotate(${rot.toFixed(1)})" text-anchor="middle" dy="3">${s.q}</text>`;
+}
+for(const b of bands){
+ const mid=(b.a1+b.a2)/2,[x,y]=P((B1+B2)/2,mid),rot=mid<180?mid-90:mid+90;
+ h+=`<path class="band" data-t="${b.t}" d="${seg(B1,B2,b.a1+.4,b.a2-.4)}" fill="${col(b.t)}"/>`;
+ h+=`<path d="${seg(R1,R2,b.a1,b.a2)}" fill="none" stroke="${col(b.t)}" stroke-width="2.5" pointer-events="none"/>`;
+ if(b.a2-b.a1>8)h+=`<text class="bandt" transform="translate(${x} ${y}) rotate(${rot.toFixed(1)})" text-anchor="middle" dy="3.5">${b.t}</text>`;
+}
+h+=`<text class="ctr-n" id="cN" text-anchor="middle" y="8">0</text><text class="ctr-s" id="cS" text-anchor="middle" y="34">out of ${TOTAL}</text><text class="ctr-s" id="cP" text-anchor="middle" y="-36"></text>`;
+svg.innerHTML=h;
+const sliceEls=[...svg.querySelectorAll(".slice")],labEls=[...svg.querySelectorAll(".qlab")];
+
+// topic rows
+const areasEl=document.getElementById("areas");
+areasEl.innerHTML=Object.entries(AREAS).map(([k,v])=>`<div class="area"><h3 style="color:var(${v.c})">${v.n}<span id="at-${k}"></span></h3>`+
+ order.filter(t=>area(t)===k).map(t=>`<div class="trow" data-t="${t}"><span><span class="chip" style="background:${col(t)}">${t}</span>${TN[t]}</span><span class="m"><i id="tm-${t}" style="background:${col(t)}"></i></span><span class="v" id="tv-${t}"></span><span class="dot" id="td-${t}"></span></div>`).join("")+`</div>`).join("");
+
+const rag=p=>p>=70?"var(--g)":p>=50?"var(--a)":"var(--r)";
+function render(){
+ let got=0,entered=0,enteredMax=0;
+ const tt={};order.forEach(t=>tt[t]={g:0,m:0,e:0,n:0});
+ for(const [l,,t,m] of QS){const v=st.marks[l];tt[t].m+=m;tt[t].n++;if(v!=null){got+=v;entered++;enteredMax+=m;tt[t].g+=v;tt[t].e++}}
+ // segs
+ document.querySelectorAll(".seg button").forEach(b=>{const v=st.marks[b.dataset.q],on=v!=null&&+b.dataset.v===v;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.style.background=on?col(b.closest(".row").dataset.t):""});
+ document.querySelectorAll(".row").forEach(r=>r.classList.toggle("done",st.marks[r.id.slice(2)]!=null));
+ sliceEls.forEach((p,i)=>{const s=slices[i],v=st.marks[s.q],on=v!=null&&s.k<v;p.style.fill=on?col(s.t):v==null?"var(--todo)":"var(--empty)";labEls[i].classList.toggle("on",on)});
+ SECTIONS.forEach((s,si)=>{let g=0,m=0;s.q.forEach(q=>{m+=q[3];g+=st.marks[q[0]]||0});document.getElementById("secTot"+si).textContent=`${g} / ${m}`});
+ document.getElementById("cN").textContent=got;
+ document.getElementById("cP").textContent=entered?Math.round(got/TOTAL*100)+"%":"";
+ document.getElementById("progTxt").textContent=`${entered} of ${QS.length} questions entered`;
+ document.getElementById("progPct").textContent=entered===QS.length?"All done":"";
+ document.getElementById("progBar").style.width=entered/QS.length*100+"%";
+ for(const k of Object.keys(AREAS)){let g=0,m=0;order.filter(t=>area(t)===k).forEach(t=>{g+=tt[t].g;m+=tt[t].m});document.getElementById("at-"+k).textContent=`${g} / ${m}`}
+ const done=[];
+ for(const t of order){const o=tt[t],p=o.m?o.g/o.m*100:0,full=o.e===o.n;
+  document.getElementById("tm-"+t).style.width=p+"%";
+  document.getElementById("tv-"+t).textContent=`${o.g} / ${o.m}`;
+  const d=document.getElementById("td-"+t);d.style.background=full?rag(p):"transparent";d.style.borderColor=full?"transparent":"var(--line)";
+  if(full)done.push({t,p,o})}
+ const best=done.filter(d=>d.p>=70).sort((a,b)=>b.p-a.p||b.o.m-a.o.m).slice(0,3);
+ const work=done.filter(d=>d.p<70).sort((a,b)=>(b.o.m-b.o.g)-(a.o.m-a.o.g)||a.p-b.p).slice(0,3);
+ const li=(d,gain)=>`<li><b>${d.t}</b> ${TN[d.t]} · ${Math.round(d.p)}%${gain?` <span class="note">(${d.o.m-d.o.g} mark${d.o.m-d.o.g>1?"s":""} to gain)</span>`:""}</li>`;
+ document.getElementById("best").innerHTML=best.length?best.map(d=>li(d)).join(""):`<li class="note">${entered?"Topics at 70% or more will appear here.":"Enter your marks to see these."}</li>`;
+ document.getElementById("work").innerHTML=work.length?work.map(d=>li(d,1)).join(""):`<li class="note">${entered?"Topics under 70% will appear here.":"Enter your marks to see these."}</li>`;
+ document.getElementById("sumName").textContent=st.name||"";
+}
+
+entry.addEventListener("click",e=>{const b=e.target.closest(".seg button");if(!b)return;const q=b.dataset.q,v=+b.dataset.v;if(st.marks[q]===v)delete st.marks[q];else st.marks[q]=v;save();render()});
+const nameEl=document.getElementById("name"),nextEl=document.getElementById("next");
+nameEl.value=st.name||"";nextEl.value=st.next||"";
+nameEl.addEventListener("input",()=>{st.name=nameEl.value;save();render()});
+nextEl.addEventListener("input",()=>{st.next=nextEl.value;save()});
+
+// highlight a topic on the wheel
+const fig=document.getElementById("fig");
+const hot=t=>{fig.classList.toggle("dim",!!t);svg.querySelectorAll(".slice,.band").forEach(p=>p.classList.toggle("hot",p.dataset.t===t))};
+const canHover=window.matchMedia&&matchMedia("(hover: hover) and (pointer: fine)").matches;
+if(canHover){document.addEventListener("mouseover",e=>{const r=e.target.closest(".trow,.row,.slice");hot(r?r.dataset.t:null)});document.addEventListener("mouseleave",()=>hot(null))}
+svg.addEventListener("click",e=>{const p=e.target.closest(".slice");if(!p)return;if(document.body.classList.contains("summary"))return;const r=document.getElementById("r-"+p.dataset.q);r&&r.scrollIntoView({behavior:"smooth",block:"center"})});
+
+// buttons
+const toast=m=>{const t=document.getElementById("toast");t.textContent=m;setTimeout(()=>t.textContent="",3000)};
+const setSum=on=>{hot(null);document.body.classList.toggle("summary",on);window.scrollTo(0,0)};
+document.getElementById("sumBtn").onclick=()=>setSum(true);
+document.getElementById("backBtn").onclick=()=>setSum(false);
+document.getElementById("copyBtn").onclick=async()=>{
+ const line=[st.name||"",...QS.map(q=>st.marks[q[0]]??"")].join("\t");
+ try{await navigator.clipboard.writeText(line);toast("Copied. Paste it where your teacher asks.")}catch(e){toast("Copy didn't work here. Try the summary screenshot instead.")}};
+const cf=document.getElementById("confirm");
+document.getElementById("resetBtn").onclick=()=>cf.classList.add("show");
+document.getElementById("no").onclick=()=>cf.classList.remove("show");
+document.getElementById("yes").onclick=()=>{st.marks={};save();render();cf.classList.remove("show");toast("Marks cleared.")};
+render();
+}
+</script>
+</body>
+</html>
