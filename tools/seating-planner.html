@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classroom seating planner</title>
+<meta name="claude:search" content="An interactive classroom seating plan builder. Drag computer seats, student desks, a teacher desk, whiteboard and doors around a floor plan, rearrange the centre desks into rows, pairs, groups, a U-shape or a circle, then drag students' names onto seats or shuffle them. Plans save automatically and can be downloaded as a picture. Like a seating chart maker or classroom layout editor.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, practical, a teacher's everyday tool
+IDEA: an architect's floor-plan sheet of the classroom, pinned to the desk
+PICTURE: the room plan itself, large and directly editable
+COLOUR and TYPE: stone ground, paper sheet, wood desks, teal computers, brick accent; Schibsted Grotesk
+LAYOUT: tools left, plan centre, class list right; stacks under 1000px */
+:root{color-scheme:light dark;--bg:light-dark(#e7e5df,#141517);--panel:light-dark(#fff,#202125);--ink:light-dark(#1b1c1e,#ecebe8);--mut:light-dark(#61646a,#a2a5ab);--line:light-dark(#d9d6cf,#35373b);--acc:#c8371e;--accs:light-dark(#fbe7e2,#3b211c);--teal:#2f6f75}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:38px;padding:6px 12px;border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--mut)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+input,select,textarea{font-size:16px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 8px;min-height:38px}
+h2{font-size:13px;font-weight:700;margin:0 0 8px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px max(2vw,12px);background:var(--panel);border-bottom:1px solid var(--line)}
+.top h1{font-size:20px;margin:0 8px 0 0;letter-spacing:-.01em}
+#pname{font-weight:600;width:min(260px,100%)}
+#plans{max-width:220px}
+#status{color:var(--mut);font-size:13px;margin-left:auto}
+</style>
+<header class="top">
+  <h1>Seating planner</h1>
+  <input id="pname" aria-label="Plan name">
+  <select id="plans" aria-label="Open a saved plan"></select>
+  <button id="bNew">New plan</button><button id="bDup">Duplicate</button><button id="bDel">Delete</button>
+  <span id="status">Changes save automatically</span>
+</header>
+
+<style>
+.app{display:grid;grid-template-columns:250px minmax(0,1fr) 270px;gap:14px;padding:14px max(2vw,12px)}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid2 button{text-align:left;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hint{color:var(--mut);font-size:13px;margin:6px 0 0}
+label.f{display:grid;gap:3px;font-size:13px;color:var(--mut);margin-bottom:8px}
+.stage{display:flex;flex-direction:column;gap:10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;border-radius:0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);font-weight:600}
+.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px}
+.chk input{min-height:auto;width:18px;height:18px}
+.sheet{background:#fbfaf7;border-radius:6px;box-shadow:0 1px 0 rgba(0,0,0,.08),0 10px 30px -12px rgba(0,0,0,.35);padding:10px}
+#room{display:block;width:100%;height:auto;max-height:calc(100vh - 150px);touch-action:none;user-select:none;-webkit-user-select:none}
+#room [data-id]{cursor:grab}
+.tip{font-size:13px;color:var(--mut)}
+@media(max-width:1180px){.app{grid-template-columns:230px minmax(0,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.stage{order:-1}}
+</style>
+<main class="app">
+<aside class="side">
+  <section class="card"><h2>Add to the room</h2>
+    <div class="grid2" id="adders"></div>
+  </section>
+  <section class="card"><h2>Move centre desks into</h2>
+    <div class="grid2">
+      <button data-ar="rows">Rows</button><button data-ar="pairs">Pairs</button>
+      <button data-ar="groups">Groups of 4</button><button data-ar="u">U-shape</button>
+      <button data-ar="circle">Circle</button><button data-ar="horse">Reset computers</button>
+    </div>
+    <p class="hint">Students stay with their desks when you rearrange.</p>
+  </section>
+  <section class="card" id="panel"></section>
+</aside>
+
+<section class="stage">
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Mode"><button id="mA" aria-pressed="true">Arrange room</button><button id="mS" aria-pressed="false">Seat students</button></div>
+    <button id="bUndo" title="Undo (Ctrl+Z)">Undo</button><button id="bRedo" title="Redo (Ctrl+Y)">Redo</button>
+    <label class="chk"><input type="checkbox" id="cSnap" checked>Snap</label>
+    <label class="chk"><input type="checkbox" id="cNum" checked>Seat numbers</label>
+    <select id="nameFmt" aria-label="How names show"><option value="fi">First name + initial</option><option value="f">First name</option><option value="full">Full name</option></select>
+  </div>
+  <div class="sheet">
+    <svg id="room" viewBox="-10 -10 1020 720" xmlns="http://www.w3.org/2000/svg">
+      <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#ebe9e2" stroke-width="1"/></pattern></defs>
+      <g id="layer"></g>
+      <rect id="mq" fill="rgba(200,55,30,.08)" stroke="#c8371e" stroke-dasharray="4 3" display="none"/>
+    </svg>
+  </div>
+  <p class="tip" id="tip"></p>
+</section>
+
+<aside class="side right">
+  <section class="card"><h2>Class list</h2>
+    <div class="row" id="roster" style="gap:5px"></div>
+    <p class="hint" id="rosterNote"></p>
+    <details style="margin-top:8px"><summary style="cursor:pointer;font-size:14px">Edit class list</summary>
+      <textarea id="rosterTxt" rows="9" style="width:100%;margin-top:8px" placeholder="One name per line"></textarea>
+      <button id="bRoster" class="pri" style="margin-top:6px">Update list</button>
+    </details>
+  </section>
+  <section class="card"><h2>Fill seats</h2>
+    <label class="f">Which seats<select id="scope"><option value="all">All seats</option><option value="pc">Computer seats</option><option value="desk">Centre desks</option></select></label>
+    <div class="row"><button id="bShuf" class="pri">Shuffle</button><button id="bAZ">A–Z</button><button id="bClr">Clear</button></div>
+  </section>
+  <section class="card"><h2>Save &amp; share</h2>
+    <div class="row"><button id="bPng">Download picture</button><button id="bBak">Back up all plans</button><button id="bRes">Restore backup</button></div>
+    <input type="file" id="fRes" accept=".json,application/json" hidden>
+    <p class="hint" id="saveNote">Plans save automatically as you work.</p>
+  </section>
+</aside>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;padding:16px;z-index:20}
+.ov.on{display:grid}.dlg{background:var(--panel);border-radius:14px;padding:20px;max-width:min(520px,100%);max-height:90vh;overflow:auto;display:grid;gap:12px}
+.dlg p{margin:0}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:13px;cursor:grab;touch-action:none;user-select:none;min-height:30px}
+.chip small{color:var(--mut);font-size:11px}
+.chip.sat{background:light-dark(#f1efe9,#2a2b2f);color:var(--mut)}
+.chip.pick{border-color:var(--acc);background:var(--accs);color:var(--ink)}
+.ghost{position:fixed;pointer-events:none;z-index:30;padding:5px 10px;border-radius:99px;background:var(--acc);color:#fff;font-size:13px;font-weight:600;transform:translate(-50%,-130%)}
+</style>
+<div class="ov" id="ov"><div class="dlg" id="dlg"></div></div>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nid=()=>Math.random().toString(36).slice(2,10);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const KINDS={pc:{w:60,h:45,t:'Computer seat',seat:1,pre:'C'},desk:{w:60,h:45,t:'Student desk',seat:1,pre:'D'},teacher:{w:130,h:60,t:'Teacher desk'},table:{w:120,h:60,t:'Table'},board:{w:240,h:12,t:'Whiteboard'},door:{w:80,h:10,t:'Door'},win:{w:140,h:8,t:'Window'},label:{w:140,h:30,t:'Text label'}};
+const SAMPLE=['Amelia Clarke','Ben Okafor','Chloe Patel','Daniel Hughes','Ella Morgan','Finley Shaw','Grace Adeyemi','Harry Collins','Isla Bennett','Jack Turner','Kai Nguyen','Lily Evans','Mason Reid','Maya Khan','Noah Price','Olivia Walsh','Oscar Hill','Poppy Ward','Rhys Davies','Ruby Chen','Sam Brooks','Sofia Rossi','Theo Grant','Zara Ali'];
+
+function mk(k,x,y,r=0,n=0,extra={}){const K=KINDS[k];return {id:nid(),k,x,y,r,w:K.w,h:K.h,n,s:'',...extra}}
+function horse(){const a=[];let n=1;
+  for(let i=0;i<7;i++)a.push(mk('pc',45,150+i*72,-90,n++));
+  for(let i=0;i<6;i++)a.push(mk('pc',200+i*120,655,180,n++));
+  for(let i=6;i>=0;i--)a.push(mk('pc',955,150+i*72,90,n++));return a}
+function defaultItems(){const a=[mk('board',500,14),mk('door',110,7),mk('teacher',800,95,180)];a.push(...horse());
+  for(let i=0;i<20;i++)a.push(mk('desk',0,0,0,i+1));placeDesks(a,'rows');return a}
+function mkPlan(name,items,roster){return {id:nid(),name,items,roster,updated:0}}
+
+/* centre arrangements */
+function spots(type,N){const P=[];
+  if(type==='rows'){const c=5;for(let i=0;i<N;i++){const row=Math.floor(i/c),col=i%c,inRow=Math.min(c,N-row*c);P.push([500+(col-(inRow-1)/2)*120,205+row*92,0])}}
+  if(type==='pairs'){const xs=[330,392,608,670];for(let i=0;i<N;i++)P.push([xs[i%4],200+Math.floor(i/4)*80,0])}
+  if(type==='groups'){const G=Math.ceil(N/4),cols=G>4?3:2,off=[[-30,-22.5,180],[30,-22.5,180],[-30,22.5,0],[30,22.5,0]];
+    for(let i=0;i<N;i++){const g=Math.floor(i/4),row=Math.floor(g/cols),col=g%cols,inRow=Math.min(cols,G-row*cols);const cx=500+(col-(inRow-1)/2)*185,cy=250+row*160;const o=off[i%4];P.push([cx+o[0],cy+o[1],o[2]])}}
+  if(type==='u'){const a=Math.round(N*.3),b=N-2*a;for(let i=0;i<a;i++)P.push([250,195+i*62,90]);for(let i=0;i<b;i++)P.push([500+(i-(b-1)/2)*62,560,0]);for(let i=a-1;i>=0;i--)P.push([750,195+i*62,-90])}
+  if(type==='circle'){for(let i=0;i<N;i++){const t=-Math.PI/2+i*2*Math.PI/N;P.push([500+250*Math.cos(t),370+175*Math.sin(t),t*180/Math.PI-90])}}
+  return P}
+function placeDesks(items,type){const d=items.filter(i=>i.k==='desk').sort((a,b)=>a.n-b.n);const P=spots(type,d.length);d.forEach((it,i)=>{[it.x,it.y,it.r]=P[i].map(v=>Math.round(v*10)/10)})}
+
+/* state */
+let plans=new Map(),cur,sel=new Set(),mode='arrange',undo=[],redo=[],picked=null,snap=true,showNums=true,nameFmt='fi',dirty=false;
+const LS='seatplanner.v1';
+try{const o=JSON.parse(localStorage.getItem(LS)||'{}');for(const p of Object.values(o))if(p&&p.id&&Array.isArray(p.items))plans.set(p.id,p)}catch(e){}
+try{nameFmt=localStorage.getItem(LS+'.fmt')||'fi'}catch(e){}
+const latest=()=>[...plans.values()].sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
+function sampleOrNew(){const p=mkPlan('Year 9 Computing',defaultItems(),[...SAMPLE]);fill(p,'all',true,true);p.sample=true;return p}
+
+const ser=()=>JSON.stringify([cur.items,cur.roster]);
+function change(fn){const b=ser();fn();if(ser()!==b){undo.push(b);if(undo.length>120)undo.shift();redo=[];queueSave()}render()}
+function restore(s){[cur.items,cur.roster]=JSON.parse(s);sel.forEach(id=>{if(!cur.items.find(i=>i.id===id))sel.delete(id)});queueSave();render()}
+
+/* names */
+function shown(n){const p=n.trim().split(/\s+/);if(nameFmt==='full'||p.length<2)return n;if(nameFmt==='f')return p[0];return p[0]+' '+p[p.length-1][0]+'.'}
+const seats=()=>cur.items.filter(i=>KINDS[i.k].seat);
+const seatOf=name=>cur.items.find(i=>i.s===name);
+const tag=it=>KINDS[it.k].pre+it.n;
+
+/* drawing */
+function itemSVG(it,on){const w=it.w,h=it.h,sw=on?3:1.5,stc=c=>on?'#c8371e':c;let g='';
+  const chair=`<rect x="-10" y="${h/2+3}" width="20" height="16" rx="5" fill="#59606b"/>`;
+  switch(it.k){
+    case 'pc':g=chair+`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="3" fill="#dcecef" stroke="${stc('#2f6f75')}" stroke-width="${sw}"/><rect x="-16" y="${-h/2+4}" width="32" height="7" rx="1.5" fill="#2f6f75"/>`;break;
+    case 'desk':g=chair+`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="3" fill="#f2e2c2" stroke="${stc('#9a7444')}" stroke-width="${sw}"/>`;break;
+    case 'teacher':g=`<rect x="-12" y="${h/2+3}" width="24" height="18" rx="6" fill="#59606b"/><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4" fill="#e3cfa8" stroke="${stc('#7d5c33')}" stroke-width="${sw}"/>`;break;
+    case 'table':g=`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4" fill="#ece6da" stroke="${stc('#8a8172')}" stroke-width="${sw}"/>`;break;
+    case 'board':g=`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="#fff" stroke="${stc('#2b2d31')}" stroke-width="${on?3:2}"/><text y="${h/2+13}" text-anchor="middle" font-size="11" fill="#61646a">Whiteboard</text>`;break;
+    case 'door':g=`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="#fbfaf7" stroke="${stc('#2b2d31')}" stroke-width="${sw}"/><path d="M${-w/2} ${h/2}V${h/2+w}A${w} ${w} 0 0 0 ${w/2} ${h/2}" fill="none" stroke="#8b8e94" stroke-dasharray="4 3"/>`;break;
+    case 'win':g=`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="#d6ebf5" stroke="${stc('#4f87a3')}" stroke-width="${sw}"/><line x1="${-w/2}" x2="${w/2}" y1="0" y2="0" stroke="#4f87a3"/>`;break;
+    case 'label':g=`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="transparent" ${on?'stroke="#c8371e" stroke-dasharray="4 3"':''}/><text y="5" text-anchor="middle" font-size="16" font-weight="600" fill="#2b2d31">${esc(it.text||'Label')}</text>`;break}
+  const seat=KINDS[it.k].seat;
+  const hit=`<rect x="${-w/2-4}" y="${-h/2-4}" width="${w+8}" height="${h+(seat?32:8)}" fill="transparent"/>`;
+  let txt='';
+  if(seat){const side=Math.abs(((it.r%180)+180)%180-90)<30,avail=side?40:56;
+    const rr=it.r*Math.PI/180,ox=(it.k==='pc'?-5*Math.sin(rr):0).toFixed(1),oy=(it.k==='pc'?5*Math.cos(rr):0);
+    if(it.s){const t=shown(it.s),L=side&&t.includes(' ')?t.split(/ (.*)/s).filter(Boolean).slice(0,2):[t],ml=Math.max(...L.map(l=>l.length)),fs=Math.max(7,Math.min(12,(side?36:52)/(.56*ml))),lh=fs*1.05,y0=+oy-(L.length-1)*lh/2-(showNums?4:-4);
+      txt+=`<text x="${ox}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="600" fill="#1b1c1e">${L.map((l,i)=>`<tspan x="${ox}" y="${(y0+i*lh).toFixed(1)}">${esc(l)}</tspan>`).join('')}</text>`;
+      if(showNums)txt+=`<text x="${ox}" y="${(y0+(L.length-1)*lh+10).toFixed(1)}" text-anchor="middle" font-size="7.5" fill="#6a6d73">${tag(it)}</text>`}
+    else if(showNums)txt+=`<text x="${ox}" y="${+oy+4}" text-anchor="middle" font-size="11" fill="#8b8e94">${tag(it)}</text>`;
+  }
+  if(it.k==='teacher')txt=`<text y="4" text-anchor="middle" font-size="12" font-weight="600" fill="#5a4223">Teacher</text>`;
+  return `<g data-id="${it.id}" transform="translate(${it.x} ${it.y})"><g transform="rotate(${it.r})">${hit}${g}</g>${txt}</g>`}
+function roomSVG(exp){let s=`<rect x="-10" y="-10" width="1020" height="720" fill="#fbfaf7"/>`+(exp?'':`<rect width="1000" height="700" fill="url(#grid)"/>`)+`<rect x="2" y="2" width="996" height="696" fill="none" stroke="#2b2d31" stroke-width="5"/>`;
+  const order=[...cur.items].sort((a,b)=>(KINDS[b.k].seat?0:1)-(KINDS[a.k].seat?0:1));
+  for(const it of order)s+=itemSVG(it,!exp&&sel.has(it.id));return s}
+
+function render(){$('#layer').innerHTML=roomSVG(false);renderPanel();renderRoster();renderPlans();
+  $('#pname').value=cur.name;$('#bUndo').disabled=!undo.length;$('#bRedo').disabled=!redo.length;
+  $('#tip').textContent=mode==='arrange'?'Drag to move · drag on empty floor to select several · Shift-click adds · R rotates 90° · [ ] rotate 15° · arrows nudge · Delete removes · Ctrl+D duplicates':'Drag a name from the class list onto a seat, or drag one seat onto another to swap. Click a name, then click seats to place it. Drop a seat on the class list to unseat.';}
+
+/* panel */
+function renderPanel(){const P=$('#panel'),its=cur.items.filter(i=>sel.has(i.id));
+  if(!its.length){P.innerHTML=`<h2>Selected</h2><p class="hint" style="margin:0">Click anything on the plan to edit it. ${cur.items.length} items · ${seats().length} seats.</p><div class="row" style="margin-top:10px"><button id="bRenum">Renumber seats</button></div>`;$('#bRenum').onclick=()=>change(renumber);return}
+  const rot=`<div class="row" style="margin-bottom:8px"><button data-rot="-90">↺ 90°</button><button data-rot="90">↻ 90°</button><button data-rot="-15">↺ 15°</button><button data-rot="15">↻ 15°</button></div>`;
+  const act=`<div class="row"><button id="pDup">Duplicate</button><button id="pDel">Delete</button></div>`;
+  let h='';
+  if(its.length>1)h=`<h2>${its.length} items selected</h2>${rot}${act}`;
+  else{const it=its[0],K=KINDS[it.k];h=`<h2>${K.t}${K.seat?' '+tag(it):''}</h2>`;
+    if(K.seat){h+=`<label class="f">Student<select id="pS"><option value="">— empty seat —</option>${cur.roster.map(n=>`<option ${n===it.s?'selected':''} value="${esc(n)}">${esc(n)}${seatOf(n)&&seatOf(n)!==it?' ('+tag(seatOf(n))+')':''}</option>`).join('')}</select></label><label class="f">Seat number<input id="pN" type="number" min="1" value="${it.n}"></label>`}
+    if(it.k==='label')h+=`<label class="f">Text<input id="pT" value="${esc(it.text||'')}"></label>`;
+    if(!K.seat)h+=`<div class="grid2"><label class="f">Width<input id="pW" type="number" min="5" value="${it.w}"></label><label class="f">Depth<input id="pH" type="number" min="4" value="${it.h}"></label></div>`;
+    h+=rot+act}
+  P.innerHTML=h;
+  P.querySelectorAll('[data-rot]').forEach(b=>b.onclick=()=>change(()=>its.forEach(i=>i.r=norm(i.r+ +b.dataset.rot))));
+  $('#pDup').onclick=duplicate;$('#pDel').onclick=del;
+  const it=its[0],on=(id,f)=>{const e=$(id);if(e)e.onchange=()=>change(()=>f(e.value))};
+  on('#pS',v=>assign(v,it));on('#pN',v=>{if(+v>0)it.n=Math.round(+v)});on('#pT',v=>it.text=v);on('#pW',v=>{if(+v>=5)it.w=+v});on('#pH',v=>{if(+v>=4)it.h=+v});}
+const norm=r=>((r%360)+540)%360-180;
+function renumber(){for(const k of['pc','desk']){const s=cur.items.filter(i=>i.k===k);const ang=i=>(Math.atan2(i.y-370,i.x-500)*180/Math.PI+270)%360;
+  s.sort(k==='pc'?(a,b)=>ang(a)-ang(b):(a,b)=>Math.round(a.y/30)-Math.round(b.y/30)||a.x-b.x).forEach((it,i)=>it.n=i+1)}}
+function nextN(k){return Math.max(0,...cur.items.filter(i=>i.k===k).map(i=>i.n))+1}
+function duplicate(){if(!sel.size)return;const ns=new Set();change(()=>{for(const it of cur.items.filter(i=>sel.has(i.id))){const c={...clone(it),id:nid(),x:it.x+20,y:it.y+20,s:''};if(KINDS[c.k].seat)c.n=nextN(c.k);cur.items.push(c);ns.add(c.id)}});sel=ns;render()}
+function del(){if(!sel.size)return;change(()=>{cur.items=cur.items.filter(i=>!sel.has(i.id))});sel.clear();render()}
+function assign(name,it){if(name){const o=seatOf(name);if(o)o.s=''}it.s=name||''}
+
+/* adders */
+$('#adders').innerHTML=Object.entries(KINDS).map(([k,K])=>`<button data-add="${k}">${K.t}</button>`).join('');
+$('#adders').onclick=e=>{const k=e.target.closest('[data-add]')?.dataset.add;if(!k)return;const off=(cur.items.length%6)*12;const it=mk(k,500+off,360+off,0,KINDS[k].seat?nextN(k):0);if(k==='label')it.text='Label';change(()=>cur.items.push(it));sel=new Set([it.id]);setMode('arrange');render()};
+document.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>change(()=>{const t=b.dataset.ar;if(t==='horse'){const pcs=cur.items.filter(i=>i.k==='pc').sort((a,b)=>a.n-b.n),H=horse();pcs.forEach((p,i)=>{if(H[i]){p.x=H[i].x;p.y=H[i].y;p.r=H[i].r}})}else placeDesks(cur.items,t)}));
+
+/* pointer on the room */
+const svg=$('#room'),mq=$('#mq');
+function pt(e){const m=svg.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return {x:p.x,y:p.y}}
+let drag=null,ghost=null;
+function mkGhost(t,e){ghost=document.createElement('div');ghost.className='ghost';ghost.textContent=t;document.body.append(ghost);moveGhost(e)}
+function moveGhost(e){if(ghost){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'}}
+function dropGhost(){ghost?.remove();ghost=null}
+function itemAt(e){const el=document.elementFromPoint(e.clientX,e.clientY);return el?.closest?.('#room [data-id]')?cur.items.find(i=>i.id===el.closest('[data-id]').dataset.id):null}
+svg.addEventListener('pointerdown',e=>{if(e.button>0)return;const g=e.target.closest('[data-id]'),p=pt(e),it=g&&cur.items.find(i=>i.id===g.dataset.id);
+  svg.setPointerCapture(e.pointerId);
+  if(mode==='seat'){if(!it||!KINDS[it.k].seat){sel.clear();render();return}
+    if(picked){change(()=>assign(picked,it));const nx=cur.roster.find(n=>!seatOf(n));picked=null;render();return}
+    drag={t:'seat',it,p,moved:false};return}
+  if(it){if(e.shiftKey){sel.has(it.id)?sel.delete(it.id):sel.add(it.id);render();if(!sel.has(it.id))return}else if(!sel.has(it.id))sel=new Set([it.id]);
+    drag={t:'move',p,b:ser(),o:cur.items.filter(i=>sel.has(i.id)).map(i=>[i,i.x,i.y]),moved:false};render()}
+  else{if(!e.shiftKey)sel.clear();drag={t:'box',p,base:new Set(sel)};render()}});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e),dx=p.x-drag.p.x,dy=p.y-drag.p.y;if(!drag.moved&&Math.hypot(dx,dy)<3)return;drag.moved=true;
+  if(drag.t==='move'){const sn=v=>snap?Math.round(v/5)*5:Math.round(v*10)/10;for(const [i,x,y] of drag.o){i.x=Math.max(-5,Math.min(1005,sn(x+dx)));i.y=Math.max(-5,Math.min(705,sn(y+dy)))}$('#layer').innerHTML=roomSVG(false)}
+  else if(drag.t==='box'){const x=Math.min(p.x,drag.p.x),y=Math.min(p.y,drag.p.y),w=Math.abs(dx),h=Math.abs(dy);Object.entries({x,y,width:w,height:h}).forEach(([k,v])=>mq.setAttribute(k,v));mq.setAttribute('display','');
+    sel=new Set(drag.base);cur.items.forEach(i=>{if(i.x>=x&&i.x<=x+w&&i.y>=y&&i.y<=y+h)sel.add(i.id)});$('#layer').innerHTML=roomSVG(false)}
+  else if(drag.t==='seat'){if(!ghost&&drag.it.s)mkGhost(shown(drag.it.s),e);moveGhost(e)}});
+function endDrag(e){if(!drag)return;const d=drag;drag=null;mq.setAttribute('display','none');
+  if(d.t==='move'&&d.moved&&ser()!==d.b){undo.push(d.b);redo=[];queueSave()}
+  if(d.t==='seat'){dropGhost();if(d.moved&&d.it.s){const el=document.elementFromPoint(e.clientX,e.clientY),t=itemAt(e);
+      if(el?.closest('#roster'))change(()=>d.it.s='');else if(t&&t!==d.it&&KINDS[t.k].seat)change(()=>{[t.s,d.it.s]=[d.it.s,t.s]})}
+    else if(!d.moved)sel=new Set([d.it.id])}
+  render()}
+svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+
+/* roster */
+function renderRoster(){const R=$('#roster');
+  R.innerHTML=cur.roster.length?cur.roster.map((n,i)=>{const s=seatOf(n);return `<span class="chip${s?' sat':''}${picked===n?' pick':''}" data-i="${i}">${esc(n)}${s?` <small>${tag(s)}</small>`:''}</span>`}).join(''):'<p class="hint" style="margin:0">No names yet. Open “Edit class list” and paste one name per line.</p>';
+  const un=cur.roster.filter(n=>!seatOf(n)).length;
+  $('#rosterNote').textContent=(cur.sample?'Sample class — paste your own names below. ':'')+`${cur.roster.length} students · ${un} without a seat · ${seats().length} seats`;
+  if(document.activeElement!==$('#rosterTxt'))$('#rosterTxt').value=cur.roster.join('\n')}
+let rd=null;
+$('#roster').addEventListener('pointerdown',e=>{const c=e.target.closest('.chip');if(!c)return;rd={n:cur.roster[+c.dataset.i],x:e.clientX,y:e.clientY,moved:false};c.setPointerCapture(e.pointerId)});
+$('#roster').addEventListener('pointermove',e=>{if(!rd)return;if(!rd.moved&&Math.hypot(e.clientX-rd.x,e.clientY-rd.y)>5){rd.moved=true;mkGhost(shown(rd.n),e)}moveGhost(e)});
+$('#roster').addEventListener('pointerup',e=>{if(!rd)return;const d=rd;rd=null;dropGhost();
+  if(d.moved){const t=itemAt(e);if(t&&KINDS[t.k].seat){change(()=>assign(d.n,t));picked=null}}
+  else{picked=picked===d.n?null:d.n;if(picked)setMode('seat')}render()});
+$('#roster').addEventListener('pointercancel',()=>{rd=null;dropGhost()});
+$('#bRoster').onclick=()=>change(()=>{const names=[...new Set($('#rosterTxt').value.split(/\n|,|\t/).map(s=>s.trim()).filter(Boolean))];cur.items.forEach(i=>{if(i.s&&!names.includes(i.s))i.s=''});cur.roster=names;cur.sample=false});
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fill(p,scope,rand,keep){const pl=cur;cur=p;const S=seats().filter(i=>scope==='all'||i.k===scope);S.forEach(i=>i.s='');
+  const pool=cur.roster.filter(n=>!seatOf(n));const order=rand?shuffle([...S]):[...S].sort((a,b)=>a.k.localeCompare(b.k)||a.n-b.n);
+  const names=rand?shuffle(pool):pool.sort((a,b)=>a.localeCompare(b));order.forEach((s,i)=>{if(names[i])s.s=names[i]});if(!keep)cur=pl}
+$('#bShuf').onclick=()=>change(()=>fill(cur,$('#scope').value,true,true));
+$('#bAZ').onclick=()=>change(()=>fill(cur,$('#scope').value,false,true));
+$('#bClr').onclick=()=>change(()=>seats().filter(i=>$('#scope').value==='all'||i.k===$('#scope').value).forEach(i=>i.s=''));
+
+/* toolbar */
+function setMode(m){mode=m;$('#mA').setAttribute('aria-pressed',m==='arrange');$('#mS').setAttribute('aria-pressed',m==='seat');if(m==='arrange')picked=null;render()}
+$('#mA').onclick=()=>setMode('arrange');$('#mS').onclick=()=>setMode('seat');
+$('#bUndo').onclick=()=>{if(undo.length){redo.push(ser());restore(undo.pop())}};
+$('#bRedo').onclick=()=>{if(redo.length){undo.push(ser());restore(redo.pop())}};
+$('#cSnap').onchange=e=>snap=e.target.checked;
+$('#cNum').onchange=e=>{showNums=e.target.checked;render()};
+$('#nameFmt').value=nameFmt;$('#nameFmt').onchange=e=>{nameFmt=e.target.value;try{localStorage.setItem(LS+'.fmt',nameFmt)}catch(x){}render()};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select')||$('#ov').classList.contains('on'))return;const c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+  if(c&&k==='z'){e.preventDefault();(e.shiftKey?$('#bRedo'):$('#bUndo')).click();return}
+  if(c&&k==='y'){e.preventDefault();$('#bRedo').click();return}
+  if(c&&k==='a'&&mode==='arrange'){e.preventDefault();sel=new Set(cur.items.map(i=>i.id));render();return}
+  if(e.key==='Escape'){sel.clear();picked=null;render();return}
+  if(!sel.size||mode!=='arrange')return;const its=cur.items.filter(i=>sel.has(i.id));
+  if(c&&k==='d'){e.preventDefault();duplicate()}
+  else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();del()}
+  else if(k==='r'&&!c)change(()=>its.forEach(i=>i.r=norm(i.r+(e.shiftKey?-90:90))));
+  else if(e.key==='['||e.key===']')change(()=>its.forEach(i=>i.r=norm(i.r+(e.key===']'?15:-15))));
+  else if(e.key.startsWith('Arrow')){e.preventDefault();const s=e.shiftKey?20:5,d={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];change(()=>its.forEach(i=>{i.x+=d[0];i.y+=d[1]}))}});
+
+/* dialogs */
+function dialog(html,bind){$('#dlg').innerHTML=html;$('#ov').classList.add('on');bind&&bind();$('#dlg').querySelector('button')?.focus()}
+const close=()=>$('#ov').classList.remove('on');
+$('#ov').onclick=e=>{if(e.target.id==='ov')close()};
+
+/* plans & saving */
+let db=null,col=null,chain=Promise.resolve(),saveT=null;
+const status=t=>$('#status').textContent=t;
+function renderPlans(){const all=new Map(plans);if(!all.has(cur.id))all.set(cur.id,cur);
+  $('#plans').innerHTML=[...all.values()].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.id}" ${p.id===cur.id?'selected':''}>${esc(p.name)}${plans.has(p.id)?'':' (unsaved)'}</option>`).join('')}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(Object.fromEntries(plans)))}catch(e){}}
+function queueSave(){dirty=true;status('Saving…');clearTimeout(saveT);saveT=setTimeout(saveNow,800)}
+function saveNow(){clearTimeout(saveT);cur.updated=Date.now();const p=clone(cur);plans.set(p.id,p);lsSave();renderPlans();
+  if(db)chain=chain.then(()=>db.doc(col+'/'+p.id).set(p)).then(()=>status('All changes saved')).catch(()=>status('Saved in this browser only'));
+  else status('Saved in this browser')}
+function openPlan(id){if(saveT)saveNow();const p=plans.get(id);if(!p)return;cur=clone(p);sel.clear();undo=[];redo=[];picked=null;render()}
+$('#plans').onchange=e=>openPlan(e.target.value);
+$('#pname').onchange=e=>{const v=e.target.value.trim();if(v){cur.name=v;queueSave();renderPlans()}else e.target.value=cur.name};
+$('#bNew').onclick=()=>dialog(`<h2 style="font-size:18px;color:var(--ink)">New plan</h2><p>Start from:</p>
+  <button data-n="def" class="pri">Your room — 20 computers + 20 desks in rows</button><button data-n="lay">This layout, with empty seats and this class list</button><button data-n="blank">An empty room</button><button data-n="x">Cancel</button>`,()=>{
+  $('#dlg').onclick=e=>{const n=e.target.dataset?.n;if(!n)return;close();if(n==='x')return;if(saveT)saveNow();
+    const items=n==='def'?defaultItems():n==='lay'?clone(cur.items).map(i=>({...i,id:nid(),s:''})):[mk('board',500,14),mk('door',110,7)];
+    cur=mkPlan(n==='lay'?cur.name+' (copy)':'New seating plan',items,n==='lay'?[...cur.roster]:[]);sel.clear();undo=[];redo=[];saveNow();render();$('#pname').select()}});
+$('#bDup').onclick=()=>{if(saveT)saveNow();cur=clone(cur);cur.id=nid();cur.name+=' (copy)';cur.sample=false;undo=[];redo=[];saveNow();render()};
+$('#bDel').onclick=()=>dialog(`<h2 style="font-size:18px;color:var(--ink)">Delete “${esc(cur.name)}”?</h2><p>This removes the plan for good. Your other plans are kept.</p><div class="row"><button id="dY" class="pri">Delete plan</button><button id="dN">Cancel</button></div>`,()=>{
+  $('#dN').onclick=close;$('#dY').onclick=()=>{close();clearTimeout(saveT);const id=cur.id;plans.delete(id);lsSave();if(db)db.doc(col+'/'+id).delete().catch(()=>{});
+    const L=latest();cur=L?clone(L):sampleOrNew();if(!L){cur.sample=false;cur.roster=[];cur.items.forEach(i=>i.s='');cur.name='New seating plan'}sel.clear();undo=[];redo=[];render();status('Plan deleted')}});
+
+/* export / import */
+const dlP=window.claude?.use?claude.use('downloads').catch(()=>null):Promise.resolve(null);
+async function save(filename,data,type){if(!window.claude?.use){try{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));a.download=filename;document.body.append(a);a.click();a.remove();return true}catch(e){return false}}const dl=await dlP;if(!dl)return false;try{await dl.save({filename,data:new Blob([data],{type})});return true}catch(e){if(e&&/declin|cancel|abort/i.test(String(e.code||e.message||e)))return true;try{await dl.save({filename,data:typeof data==='string'?data:new Uint8Array(await data.arrayBuffer())});return true}catch(x){return false}}}
+const safe=s=>s.replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'seating plan';
+$('#bPng').onclick=async()=>{const s=`<svg xmlns="${NS}" viewBox="-10 -10 1020 720" width="2040" height="1440">${roomSVG(true)}</svg>`;
+  const img=new Image();img.src=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));await img.decode().catch(()=>{});
+  const c=document.createElement('canvas');c.width=2040;c.height=1560;const x=c.getContext('2d');x.fillStyle='#fbfaf7';x.fillRect(0,0,c.width,c.height);
+  x.fillStyle='#1b1c1e';x.font='700 44px "Schibsted Grotesk",Arial,sans-serif';x.fillText(cur.name,40,70);x.font='26px "Schibsted Grotesk",Arial,sans-serif';x.fillStyle='#61646a';x.fillText('Front of room ↑   ·   '+new Date().toLocaleDateString('en-GB'),40,104);
+  x.drawImage(img,0,120);const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  if(!(await save(safe(cur.name)+'.png',blob,'image/png'))){const u=c.toDataURL('image/png');dialog(`<h2 style="font-size:18px;color:var(--ink)">Your seating plan</h2><p>Right-click (or long-press) the picture and choose Save image.</p><img src="${u}" alt="Seating plan" style="width:100%;border:1px solid var(--line);border-radius:8px"><button id="dN">Close</button>`,()=>$('#dN').onclick=close)}};
+$('#bBak').onclick=async()=>{if(saveT)saveNow();const j=JSON.stringify({app:'seating-planner',v:1,plans:[...plans.values()]},null,1);
+  if(!(await save('seating plans backup.json',j,'application/json'))){dialog(`<h2 style="font-size:18px;color:var(--ink)">Backup</h2><p>Copy this text and keep it in a file. Restore it later with “Restore backup”.</p><textarea rows="8" readonly style="width:100%">${esc(j)}</textarea><div class="row"><button id="dC" class="pri">Copy</button><button id="dN">Close</button></div>`,()=>{$('#dN').onclick=close;$('#dC').onclick=()=>navigator.clipboard.writeText(j).then(()=>$('#dC').textContent='Copied').catch(()=>{})})}};
+$('#bRes').onclick=()=>$('#fRes').click();
+$('#fRes').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());const list=Array.isArray(o.plans)?o:{plans:[o]};let n=0;
+  for(const p of list.plans){if(!p||!Array.isArray(p.items))continue;if(plans.has(p.id)&&(plans.get(p.id).updated||0)>=(p.updated||0))continue;
+    p.id=String(p.id||nid());p.name=String(p.name||'Imported plan');p.roster=Array.isArray(p.roster)?p.roster.map(String):[];p.updated=p.updated||Date.now();plans.set(p.id,p);n++;if(db)db.doc(col+'/'+p.id).set(p).catch(()=>{})}
+  lsSave();const L=latest();if(n&&L)openPlan(L.id);status(n?`Restored ${n} plan${n>1?'s':''}`:'Nothing new in that backup')}catch(x){status('That file is not a seating plan backup')}};
+
+/* account storage */
+(async()=>{try{if(!window.claude?.use){$('#saveNote').textContent='Plans save in this browser on this computer. Use “Back up all plans” to keep a copy or move them to another computer.';return}const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;const id=await u.id();if(!id)return;
+  const s=await d.collection('data/users/'+id).get();db=d;col='data/users/'+id;const remote=s.docs.map(x=>x.data()).filter(p=>p&&p.id&&Array.isArray(p.items));
+  for(const p of remote){const l=plans.get(p.id);if(!l||(p.updated||0)>=(l.updated||0))plans.set(p.id,clone(p))}
+  if(!s.metadata?.fromCache)for(const p of plans.values())if(!remote.some(r=>r.id===p.id))db.doc(col+'/'+p.id).set(p).catch(()=>{});
+  lsSave();if(!dirty&&plans.size){const L=latest();if(L.id!==cur.id||(L.updated||0)>(cur.updated||0))openPlan(L.id)}
+  renderPlans();status(dirty?status($('#status').textContent):'Plans save to your Claude account');$('#saveNote').textContent='Plans save automatically to your Claude account. Student names are private to you, even if you share this page.'}
+  catch(e){$('#saveNote').textContent='Plans save in this browser. Use “Back up all plans” to keep a copy.'}})();
+if(window.claude?.use)setTimeout(()=>{if(!db)$('#saveNote').textContent='Plans save in this browser. Use “Back up all plans” to keep a copy safe.'},10000);
+
+cur=plans.size?clone(latest()):sampleOrNew();
+render();
+}
+</script>
+</body></html>
