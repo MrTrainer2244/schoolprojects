@@ -1,0 +1,943 @@
+<!DOCTYPE html><html lang=en-GB><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GML help desk</title>
+<meta name="claude:search" content="A searchable GameMaker (GML) help page for NPA Computer Games Development Level 6 pupils. Copy-and-paste code recipes for movement, projectiles, enemies, score, high scores, menus, pause, sound and video, with a playable sample game, error help and an evidence checklist. Bright yellow with pixel lettering. Also: GML cheat sheet, cookbook, code snippets.">
+<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&family=Pixelify+Sans:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191613);--ink:light-dark(#1f1a17,#f5eee6);--soft:light-dark(#5c534c,#b9ada1);--line:light-dark(#ddd6cf,#3d3630);--sun:light-dark(#ffcb2e,#4a3600);--sun2:light-dark(#fff1bf,#2c2412);--red:light-dark(#b8321a,#ff9277);--sea:light-dark(#155e75,#7fd0e6);--code:#221d2a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Pixelify Sans","Atkinson Hyperlegible",sans-serif;line-height:1.05;margin:0}h1{font-size:clamp(38px,6vw,52px)}h2{font-size:clamp(30px,4vw,40px)}h3{font-size:22px;line-height:1.2;margin:0}
+p{margin:0}a{color:var(--sea)}code,pre{font-family:"JetBrains Mono",Consolas,monospace}code{font-size:.88em;overflow-wrap:anywhere}
+button,input,select{font:inherit;font-size:16px;min-height:44px;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style></head><body>
+<style>
+.hero{background:var(--sun);padding-block:clamp(24px,3.5vw,48px)}
+.hero .w{display:grid;gap:24px 40px;align-items:center}@media(min-width:960px){.hero .w{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.hero p{margin-top:14px;max-width:46ch;font-size:18px}
+.scr{background:#1f1a17;padding:12px;border-radius:14px;color:#fff}
+.stage{position:relative}canvas{display:block;width:100%;aspect-ratio:16/10;border-radius:4px;image-rendering:pixelated;touch-action:none}
+.pins a{position:absolute;transform:translate(-50%,-50%);background:#fff;color:#1f1a17;font-weight:700;font-size:15px;line-height:1.2;text-decoration:none;padding:6px 10px;border-radius:6px;box-shadow:0 3px 0 #0006;white-space:nowrap}
+.pins a:hover{background:#ffcb2e}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:12px;font-size:15px}
+.bar button{background:#ffcb2e;color:#1f1a17;border:0;border-radius:6px;font-weight:700;padding:0 18px}
+.bar span{flex:1 1 220px}
+@media(max-width:620px){.pins{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px}.pins a{position:static;transform:none;box-shadow:none;padding:10px 12px}}
+</style>
+<header class=hero><div class=w><div><h1>GML help desk</h1>
+<p>GameMaker code for NPA Computer Games Development, Level 6. Find the thing you need, see which object and event it goes in, copy it, then make it your own.</p>
+<p>Every label on this game links to the code behind it. Or play it first.</p></div>
+<div class=scr><div class=stage><canvas id=cv width=640 height=400 role=img aria-label="A small top-down shooter with a player, robots, a coin, walls, a score, a health bar and a timer"></canvas>
+<nav class=pins id=pins aria-label="Parts of the game">
+<a href="#score" style="left:14%;top:17%">Score</a><a href="#health" style="left:42%;top:17%">Health bar</a><a href="#timer" style="left:88%;top:17%">Timer</a>
+<a href="#topdown" style="left:36%;top:71%">Player movement</a><a href="#projectile" style="left:53%;top:37%">Projectiles</a><a href="#follow" style="left:80%;top:50%">Enemy that follows</a>
+<a href="#sound" style="left:13%;top:40%">Sound effects</a><a href="#tiles" style="left:24%;top:92%">Walls and tiles</a><a href="#random" style="left:71%;top:84%">Coin drops</a></nav></div>
+<div class=bar><span id=msg>Arrow keys or WASD to move, Space or click to shoot. On a touch screen, drag to move.</span><button id=play>Play</button></div></div></div></header>
+<style>
+.find{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+.find .w{display:flex;gap:10px;padding-block:10px;align-items:center}
+.find input{flex:1 1 300px;background:var(--bg);color:var(--ink);border:0;border-radius:6px;padding:0 14px}
+.find select{flex:0 1 220px;background:var(--bg);color:var(--ink);border:0;border-radius:6px;padding:0 8px}
+#cnt{font-size:15px;white-space:nowrap}#cnt:empty{display:none}
+@media(max-width:520px){.find select{flex:0 1 120px}#cnt{display:none}}
+@media(min-width:1000px){.find select{display:none}}
+</style>
+<div class=find id=find><div class=w role=search><input id=q type=search placeholder="What do you want to do? Try jump, pause or save" aria-label="Search the recipes" autocomplete=off><span id=cnt role=status></span><select id=jump aria-label="Jump to a topic"><option value="">Jump to a topic</option><optgroup label="Start here"><option value="events">Where does my code go?</option><option value="naming">Set up your project properly</option><option value="variables">Variables: which kind do I need?</option><option value="constructs">If, loops, switch and functions</option><option value="comments">Comments that earn marks</option></optgroup><optgroup label="Movement"><option value="topdown">Top-down movement with walls</option><option value="platformer">Platformer movement with jumping</option><option value="doublejump">Double jump</option><option value="animate">Change sprite when moving</option><option value="mouse">Move towards or face the mouse</option><option value="ship">Spaceship: turn and thrust</option><option value="stayin">Keep the player inside the room</option><option value="camera">Camera that follows the player</option><option value="gamepad">Use a game controller</option></optgroup><optgroup label="Shooting and enemies"><option value="projectile">Shoot projectiles</option><option value="hitenemy">Damage and destroy enemies</option><option value="follow">Enemy that follows the player</option><option value="followsmart">Enemy that finds its way round walls</option><option value="patrol">Enemy that patrols</option><option value="enemyshoot">Enemy that shoots back</option><option value="spawner">Spawn enemies over time</option><option value="health">Player health and health bar</option><option value="lives">Lives and respawning</option><option value="shake">Screen shake and hit effects</option></optgroup><optgroup label="Score and levels"><option value="score">Add a score</option><option value="highscore">Save a high score</option><option value="leaderboard">Top five leaderboard</option><option value="timer">Countdown timer</option><option value="levels">Move to the next level</option><option value="keys">Keys and locked doors</option><option value="savegame">Save and load progress</option><option value="random">Random numbers and item drops</option></optgroup><optgroup label="Menus and screens"><option value="title">Title screen</option><option value="buttons">Clickable buttons</option><option value="menu">Keyboard menu</option><option value="pause">Pause menu</option><option value="gameover">Game over and win screens</option><option value="fade">Fade between rooms</option><option value="dialogue">Text box with typing effect</option></optgroup><optgroup label="Sound and video"><option value="sound">Play a sound effect</option><option value="music">Background music</option><option value="volume">Volume control and mute</option><option value="video">Play a video</option><option value="sequence">Cutscene with a Sequence</option></optgroup><optgroup label="Graphics and media assets"><option value="sprites">Import and set up a sprite</option><option value="fonts">Use your own font</option><option value="parallax">Moving backgrounds</option><option value="tiles">Tile sets and tile collisions</option><option value="depth">Walk in front of and behind things</option><option value="threed">Use a 3D asset in a 2D game</option><option value="sources">Copyright, and where to get free assets</option></optgroup><optgroup label="Testing and fixing"><option value="errors">What does this error mean?</option><option value="debug">Find out what your code is doing</option><option value="strategies">Test strategies</option><option value="testlog">Keep a test log</option><option value="export">Share your finished game</option></optgroup></select></div></div>
+<style>
+.routes{background:var(--sun2);padding-block:clamp(28px,4vw,52px)}.routes p{margin:10px 0 22px;max-width:65ch}
+.rg{display:grid;gap:24px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.rg ol{margin:8px 0 0;padding-left:1.5em}.rg li{padding:3px 0}.rg a{color:var(--ink)}
+.own{margin-top:26px;border-top:2px solid var(--ink);padding-top:8px}.own summary{font-weight:700;cursor:pointer;padding:10px 0}
+.own div{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.own label{font-size:15px;display:grid;gap:4px}.own input{width:100%;border:1px solid var(--soft);border-radius:6px;background:var(--bg);padding:0 10px}
+.own button{margin-top:12px;border:1px solid var(--ink);background:none;border-radius:6px;padding:0 14px}
+</style>
+<section class=routes id=routes><div class=w><h2>Not sure where to start?</h2><p>Pick the closest match to your design and work down the list. Get each step working before you start the next.</p><div class=rg><div><h3>Platformer</h3><ol><li><a href="#naming">Set up your project properly</a></li><li><a href="#platformer">Platformer movement with jumping</a></li><li><a href="#animate">Change sprite when moving</a></li><li><a href="#camera">Camera that follows the player</a></li><li><a href="#tiles">Tile sets and tile collisions</a></li><li><a href="#patrol">Enemy that patrols</a></li><li><a href="#score">Add a score</a></li><li><a href="#levels">Move to the next level</a></li><li><a href="#title">Title screen</a></li><li><a href="#pause">Pause menu</a></li></ol></div><div><h3>Top-down shooter</h3><ol><li><a href="#naming">Set up your project properly</a></li><li><a href="#topdown">Top-down movement with walls</a></li><li><a href="#projectile">Shoot projectiles</a></li><li><a href="#follow">Enemy that follows the player</a></li><li><a href="#hitenemy">Damage and destroy enemies</a></li><li><a href="#health">Player health and health bar</a></li><li><a href="#spawner">Spawn enemies over time</a></li><li><a href="#score">Add a score</a></li><li><a href="#gameover">Game over and win screens</a></li><li><a href="#pause">Pause menu</a></li></ol></div><div><h3>Maze game</h3><ol><li><a href="#naming">Set up your project properly</a></li><li><a href="#topdown">Top-down movement with walls</a></li><li><a href="#tiles">Tile sets and tile collisions</a></li><li><a href="#followsmart">Enemy that finds its way round walls</a></li><li><a href="#keys">Keys and locked doors</a></li><li><a href="#timer">Countdown timer</a></li><li><a href="#levels">Move to the next level</a></li><li><a href="#title">Title screen</a></li><li><a href="#highscore">Save a high score</a></li></ol></div><div><h3>Space shooter</h3><ol><li><a href="#naming">Set up your project properly</a></li><li><a href="#ship">Spaceship: turn and thrust</a></li><li><a href="#projectile">Shoot projectiles</a></li><li><a href="#hitenemy">Damage and destroy enemies</a></li><li><a href="#spawner">Spawn enemies over time</a></li><li><a href="#lives">Lives and respawning</a></li><li><a href="#parallax">Moving backgrounds</a></li><li><a href="#highscore">Save a high score</a></li><li><a href="#title">Title screen</a></li><li><a href="#pause">Pause menu</a></li></ol></div></div>
+<details class=own><summary>Used different object names? Change them in all the code</summary><div id=names>
+<label>Player<input id=n-obj_player data-o=obj_player></label><label>Wall<input id=n-obj_wall data-o=obj_wall></label><label>Enemy<input id=n-obj_enemy data-o=obj_enemy></label><label>Bullet<input id=n-obj_bullet data-o=obj_bullet></label><label>Game controller<input id=n-obj_game data-o=obj_game></label></div><button id=nreset>Put the original names back</button></details></div></section>
+<style>
+.main{display:grid;gap:48px;padding-block:clamp(28px,4vw,56px)}
+.side{display:none}@media(min-width:1000px){.main{grid-template-columns:260px minmax(0,1fr)}.side{display:block;position:sticky;top:80px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:15px}}
+.side ul{list-style:none;margin:0;padding:0}.side>ul>li{margin-bottom:16px}.side>ul>li>a{font-weight:700}.side a{display:block;padding:4px 8px;color:var(--ink);text-decoration:none;border-radius:4px}.side a:hover{background:var(--sun2)}.side a.on{background:var(--sun)}
+.cat+.cat{margin-top:64px}.cat>h2{background:var(--sun);padding:14px 18px;border-radius:6px}
+article{padding:32px 0;border-bottom:1px solid var(--line);display:grid;gap:14px}article:last-child{border:0}
+article>p,article>ol{max-width:68ch}article ol{margin:0;padding-left:1.5em}article li{padding:3px 0}article :not(pre)>code{background:var(--sun2);padding:1px 5px;border-radius:4px}
+figure{margin:0;background:var(--code);color:#f3edf7;border-radius:8px;overflow:hidden}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 8px 6px 16px;background:#3a3145;font-size:15px}figcaption code{background:none!important;color:#ffd75e;padding:0!important;font-weight:700}figcaption small{font-size:14px;color:#d8cde3}
+.cp{flex:none;background:#ffcb2e;color:#1f1a17;border:0;border-radius:5px;font-weight:700;padding:0 16px;font-size:15px}
+pre{margin:0;padding:14px 16px;overflow-x:auto;font-size:14.5px;line-height:1.6;tab-size:4}pre code{font-size:inherit;overflow-wrap:normal}
+pre i{color:#b5a9c2}pre s{color:#a7e3a1;text-decoration:none}pre b{color:#ff9e80;font-weight:400}pre em{color:#ffd75e;font-style:normal}pre u{color:#8fdcf2;text-decoration:none}
+.tip strong:first-child,.need strong:first-child{color:var(--sea)}.fix strong:first-child{color:var(--red)}.man{font-size:15px;color:var(--soft)}
+table{border-collapse:collapse;width:100%;font-size:16px}th{text-align:left;border-bottom:2px solid var(--ink);padding:8px 12px 8px 0}td{border-bottom:1px solid var(--line);padding:9px 12px 9px 0;vertical-align:top}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td::before{content:attr(data-l) ": ";font-weight:700}}
+#none{padding:24px 0}
+</style>
+<div class="w main"><nav class=side aria-label=Topics><ul><li><a href="#c-start">Start here</a><ul><li><a href="#events">Where does my code go?</a></li><li><a href="#naming">Set up your project properly</a></li><li><a href="#variables">Variables: which kind do I need?</a></li><li><a href="#constructs">If, loops, switch and functions</a></li><li><a href="#comments">Comments that earn marks</a></li></ul></li><li><a href="#c-move">Movement</a><ul><li><a href="#topdown">Top-down movement with walls</a></li><li><a href="#platformer">Platformer movement with jumping</a></li><li><a href="#doublejump">Double jump</a></li><li><a href="#animate">Change sprite when moving</a></li><li><a href="#mouse">Move towards or face the mouse</a></li><li><a href="#ship">Spaceship: turn and thrust</a></li><li><a href="#stayin">Keep the player inside the room</a></li><li><a href="#camera">Camera that follows the player</a></li><li><a href="#gamepad">Use a game controller</a></li></ul></li><li><a href="#c-fight">Shooting and enemies</a><ul><li><a href="#projectile">Shoot projectiles</a></li><li><a href="#hitenemy">Damage and destroy enemies</a></li><li><a href="#follow">Enemy that follows the player</a></li><li><a href="#followsmart">Enemy that finds its way round walls</a></li><li><a href="#patrol">Enemy that patrols</a></li><li><a href="#enemyshoot">Enemy that shoots back</a></li><li><a href="#spawner">Spawn enemies over time</a></li><li><a href="#health">Player health and health bar</a></li><li><a href="#lives">Lives and respawning</a></li><li><a href="#shake">Screen shake and hit effects</a></li></ul></li><li><a href="#c-progress">Score and levels</a><ul><li><a href="#score">Add a score</a></li><li><a href="#highscore">Save a high score</a></li><li><a href="#leaderboard">Top five leaderboard</a></li><li><a href="#timer">Countdown timer</a></li><li><a href="#levels">Move to the next level</a></li><li><a href="#keys">Keys and locked doors</a></li><li><a href="#savegame">Save and load progress</a></li><li><a href="#random">Random numbers and item drops</a></li></ul></li><li><a href="#c-screens">Menus and screens</a><ul><li><a href="#title">Title screen</a></li><li><a href="#buttons">Clickable buttons</a></li><li><a href="#menu">Keyboard menu</a></li><li><a href="#pause">Pause menu</a></li><li><a href="#gameover">Game over and win screens</a></li><li><a href="#fade">Fade between rooms</a></li><li><a href="#dialogue">Text box with typing effect</a></li></ul></li><li><a href="#c-av">Sound and video</a><ul><li><a href="#sound">Play a sound effect</a></li><li><a href="#music">Background music</a></li><li><a href="#volume">Volume control and mute</a></li><li><a href="#video">Play a video</a></li><li><a href="#sequence">Cutscene with a Sequence</a></li></ul></li><li><a href="#c-assets">Graphics and media assets</a><ul><li><a href="#sprites">Import and set up a sprite</a></li><li><a href="#fonts">Use your own font</a></li><li><a href="#parallax">Moving backgrounds</a></li><li><a href="#tiles">Tile sets and tile collisions</a></li><li><a href="#depth">Walk in front of and behind things</a></li><li><a href="#threed">Use a 3D asset in a 2D game</a></li><li><a href="#sources">Copyright, and where to get free assets</a></li></ul></li><li><a href="#c-fixing">Testing and fixing</a><ul><li><a href="#errors">What does this error mean?</a></li><li><a href="#debug">Find out what your code is doing</a></li><li><a href="#strategies">Test strategies</a></li><li><a href="#testlog">Keep a test log</a></li><li><a href="#export">Share your finished game</a></li></ul></li><li><a href="#evidence">Evidence checklist</a></li></ul></nav>
+<main id=main><div id=none hidden><h3>Nothing matches that</h3><p>Try one simple word, such as "jump" or "timer". If it isn't here, search the <a href="https://manual.gamemaker.io/monthly/en/">official GameMaker manual</a>.</p></div>
+<section class=cat id=c-start><h2>Start here</h2><article id=events data-k="events create step draw gui alarm collision beginner"><h3>Where does my code go?</h3><p>Every piece of GML lives in an <strong>event</strong> on an <strong>object</strong>. An event answers the question "when should this run?". Each code box on this page has a label such as <code><span data-n=obj_player>obj_player</span></code> then <strong>Step</strong>, telling you which object to open and which event to add.</p><table class="stack"><thead><tr><th>Event</th><th>When it runs</th><th>Use it for</th></tr></thead><tbody><tr><td data-l="Event">Create</td><td data-l="When it runs">Once, when the instance appears</td><td data-l="Use it for">Setting up variables</td></tr><tr><td data-l="Event">Step</td><td data-l="When it runs">Every frame (60 times a second)</td><td data-l="Use it for">Movement, input, checking things</td></tr><tr><td data-l="Event">Alarm 0 to 11</td><td data-l="When it runs">Once, when its countdown ends</td><td data-l="Use it for">Delays, cooldowns, spawning</td></tr><tr><td data-l="Event">Collision</td><td data-l="When it runs">Every frame two instances touch</td><td data-l="Use it for">Damage, collecting, doors</td></tr><tr><td data-l="Event">Draw</td><td data-l="When it runs">Every frame, inside the room</td><td data-l="Use it for">Drawing the sprite and anything that moves with it</td></tr><tr><td data-l="Event">Draw GUI</td><td data-l="When it runs">Every frame, fixed to the screen</td><td data-l="Use it for">Score, health bars, menus</td></tr><tr><td data-l="Event">Room Start</td><td data-l="When it runs">When a room begins</td><td data-l="Use it for">Music, loading a position</td></tr><tr><td data-l="Event">Destroy</td><td data-l="When it runs">When the instance is destroyed</td><td data-l="Use it for">Explosions, dropping items</td></tr></tbody></table><p>To add one: double-click the object, choose <strong>Add Event</strong>, pick the event, then choose <strong>GML Code</strong> if you are asked.</p><p class=fix><strong>Not working?</strong> If you add a Draw event, your sprite disappears until you put <code>draw_self();</code> in it. Draw GUI does not have this problem.</p></article>
+<article id=naming data-k="folders names prefix assets organise beginner"><h3>Set up your project properly</h3><p>Name every asset with a prefix so that you, your teacher and GameMaker can tell them apart. All the code on this page uses these names.</p><table class="stack"><thead><tr><th>Prefix</th><th>Asset</th><th>Example</th></tr></thead><tbody><tr><td data-l="Prefix">spr_</td><td data-l="Asset">Sprite</td><td data-l="Example"><code>spr_player</code></td></tr><tr><td data-l="Prefix">obj_</td><td data-l="Asset">Object</td><td data-l="Example"><code><span data-n=obj_player>obj_player</span></code></td></tr><tr><td data-l="Prefix">rm_</td><td data-l="Asset">Room</td><td data-l="Example"><code>rm_level1</code></td></tr><tr><td data-l="Prefix">snd_ / mus_</td><td data-l="Asset">Sound / music</td><td data-l="Example"><code>snd_jump</code>, <code>mus_level</code></td></tr><tr><td data-l="Prefix">fnt_</td><td data-l="Asset">Font</td><td data-l="Example"><code>fnt_hud</code></td></tr><tr><td data-l="Prefix">ts_</td><td data-l="Asset">Tile set</td><td data-l="Example"><code>ts_grass</code></td></tr><tr><td data-l="Prefix">seq_</td><td data-l="Asset">Sequence</td><td data-l="Example"><code>seq_intro</code></td></tr></tbody></table><p>Most recipes need one controller object that looks after the whole game. Make <code><span data-n=obj_game>obj_game</span></code>, tick <strong>Persistent</strong>, and place it in your <strong>first room only</strong>.</p><figure><figcaption><span><code><span data-n=obj_game>obj_game</span></code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// Stop a second copy appearing if we come back to the first room</i>
+<b>if</b> (<u>instance_number</u>(<em><span data-n=obj_game>obj_game</span></em>) &gt; <s>1</s>)
+{
+    <u>instance_destroy</u>();
+    <b>exit</b>;
+}
+
+<u>randomise</u>();                <i>// different random numbers every time</i>
+
+global.points       = <s>0</s>;    <i>// the player's score</i>
+global.player_lives = <s>3</s>;
+global.keys         = <s>0</s>;
+global.high_score   = <s>0</s>;</code></pre></figure><p class=fix><strong>Not working?</strong> "Variable not set before reading it" for a <code>global.</code> variable usually means you started the game in a room without <code><span data-n=obj_game>obj_game</span></code>. In the Room Manager, drag your title room to the top so it runs first.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Instances/instance_number.htm">instance_number</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Maths_And_Numbers/Number_Functions/randomise.htm">randomise</a></p></article>
+<article id=variables data-k="var local global instance scope data types"><h3>Variables: which kind do I need?</h3><table class="stack"><thead><tr><th>Kind</th><th>How you write it</th><th>How long it lasts</th></tr></thead><tbody><tr><td data-l="Kind">Local</td><td data-l="How you write it"><code>var _speed = 4;</code></td><td data-l="How long it lasts">Until the end of this event</td></tr><tr><td data-l="Kind">Instance</td><td data-l="How you write it"><code>hp = 100;</code></td><td data-l="How long it lasts">As long as this instance exists</td></tr><tr><td data-l="Kind">Global</td><td data-l="How you write it"><code>global.points = 0;</code></td><td data-l="How long it lasts">The whole game, in every room</td></tr><tr><td data-l="Kind">Built-in</td><td data-l="How you write it"><code>x</code>, <code>y</code>, <code>sprite_index</code></td><td data-l="How long it lasts">Already made by GameMaker</td></tr></tbody></table><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>move_speed  = <s>4</s>;              <i>// number</i>
+player_name = <s>"Robin"</s>;        <i>// string (text goes in quotes)</i>
+has_key     = <b>false</b>;          <i>// boolean (true or false)</i>
+inventory   = [<s>"map"</s>, <s>"rope"</s>]; <i>// array (a list)</i></code></pre></figure><p class=tip><strong>Good habit</strong> Give variables names that explain themselves. <code>shoot_delay</code> is easier to mark, and to fix, than <code>sd</code>.</p><p class=fix><strong>Not working?</strong> Don't call your own variables <code>score</code>, <code>health</code> or <code>lives</code>. GameMaker already uses those names, which is why this page uses <code>global.points</code>, <code>hp</code> and <code>global.player_lives</code>.</p></article>
+<article id=constructs data-k="selection repetition iteration for while repeat switch function parameter constructs evidence"><h3>If, loops, switch and functions</h3><p>Your Development evidence needs a code listing that points out <strong>common constructs</strong>. Here is one of each. Many of the recipes below use them too.</p><figure><figcaption><span><code>Any object</code> <strong>Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// SELECTION: do something only if a condition is true</i>
+<b>if</b> (hp &lt;= <s>0</s>)
+{
+    <u>instance_destroy</u>();
+}
+<b>else</b> <b>if</b> (hp &lt; <s>25</s>)
+{
+    image_blend = c_red;     <i>// low health warning</i>
+}
+<b>else</b>
+{
+    image_blend = c_white;
+}</code></pre></figure><figure><figcaption><span><code>Any object</code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// REPETITION: a for loop that makes a row of 10 coins</i>
+<b>for</b> (<b>var</b> i = <s>0</s>; i &lt; <s>10</s>; i++)
+{
+    <u>instance_create_layer</u>(<s>100</s> + i * <s>40</s>, <s>200</s>, <s>"Instances"</s>, <em>obj_coin</em>);
+}
+
+<i>// SWITCH: pick one option from many</i>
+difficulty = <s>"hard"</s>;
+<b>switch</b> (difficulty)
+{
+    <b>case</b> <s>"easy"</s>: enemy_speed = <s>1</s>; <b>break</b>;
+    <b>case</b> <s>"hard"</s>: enemy_speed = <s>4</s>; <b>break</b>;
+    <b>default</b>:     enemy_speed = <s>2</s>; <b>break</b>;
+}</code></pre></figure><p>To make a function, right-click in the Asset Browser and choose <strong>Create &gt; Script</strong>. Then you can call it from any object.</p><figure><figcaption><span><code>scr_functions</code> <strong>Script</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>/// Adds points to the score. _amount is a PARAMETER.</i>
+<b>function</b> <u>add_points</u>(_amount)
+{
+    global.points += _amount;
+}</code></pre></figure><figure><figcaption><span><code>obj_coin</code> <strong>Collision with <span data-n=obj_player>obj_player</span></strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><u>add_points</u>(<s>10</s>);          <i>// 10 is the value passed in</i>
+<u>instance_destroy</u>();</code></pre></figure></article>
+<article id=comments data-k="internal documentation commentary evidence"><h3>Comments that earn marks</h3><p>The unit calls comments <strong>internal documentation</strong>. Explain <em>why</em> the code is there, not what each symbol means.</p><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>/// Player movement, based on section 4 of my design document</i>
+
+<i>// Weak comment: take 1 away from invincible</i>
+<i>// Better: count down the safe time the player gets after being hit</i>
+<b>if</b> (invincible &gt; <s>0</s>)
+{
+    invincible--;
+}</code></pre></figure><p class=tip><strong>Good habit</strong> When you use a recipe from this page, rewrite the comments in your own words. If you can't explain a line, ask about it before you move on.</p></article></section>
+<section class=cat id=c-move><h2>Movement</h2><article id=topdown data-k="character move wasd arrow keys 8 way four direction walk rpg maze"><h3>Top-down movement with walls</h3><p>Walk in eight directions with the arrow keys or WASD, and slide along walls.</p><p class=need><strong>You need</strong> <code><span data-n=obj_player>obj_player</span></code> with a sprite (origin set to Middle Centre), and <code><span data-n=obj_wall>obj_wall</span></code> with a sprite</p><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>move_speed = <s>4</s>;</code></pre></figure><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// Each check is 1 if the key is held and 0 if it isn't</i>
+<b>var</b> _right = <u>keyboard_check</u>(vk_right) || <u>keyboard_check</u>(<u>ord</u>(<s>"D"</s>));
+<b>var</b> _left  = <u>keyboard_check</u>(vk_left)  || <u>keyboard_check</u>(<u>ord</u>(<s>"A"</s>));
+<b>var</b> _down  = <u>keyboard_check</u>(vk_down)  || <u>keyboard_check</u>(<u>ord</u>(<s>"S"</s>));
+<b>var</b> _up    = <u>keyboard_check</u>(vk_up)    || <u>keyboard_check</u>(<u>ord</u>(<s>"W"</s>));
+
+<b>var</b> _h = _right - _left;
+<b>var</b> _v = _down - _up;
+
+<b>if</b> (_h != <s>0</s> || _v != <s>0</s>)
+{
+    <i>// Using a direction stops diagonal movement being faster</i>
+    <b>var</b> _dir = <u>point_direction</u>(<s>0</s>, <s>0</s>, _h, _v);
+    <b>var</b> _dx  = <u>lengthdir_x</u>(move_speed, _dir);
+    <b>var</b> _dy  = <u>lengthdir_y</u>(move_speed, _dir);
+
+    <u>move_and_collide</u>(_dx, _dy, <em><span data-n=obj_wall>obj_wall</span></em>);
+}</code></pre></figure><p class=tip><strong>Change it</strong> Make the player sprint by adding <code>if (keyboard_check(vk_shift)) move_speed = 7; else move_speed = 4;</code> as the first line.</p><p class=fix><strong>Not working?</strong> Player stuck? Check it isn't overlapping a wall at the start, and that every animation uses the same collision mask.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Movement_And_Collisions/Movement/move_and_collide.htm">move_and_collide</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Game_Input/Keyboard_Input/keyboard_check.htm">keyboard_check</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Maths_And_Numbers/Angles_And_Distance/point_direction.htm">point_direction</a></p></article>
+<article id=platformer data-k="character jump gravity run side scroller mario ground"><h3>Platformer movement with jumping</h3><p>Run, jump, fall and land on solid blocks.</p><p class=need><strong>You need</strong> <code><span data-n=obj_player>obj_player</span></code>, and <code><span data-n=obj_wall>obj_wall</span></code> for the ground, walls and platforms</p><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>move_speed = <s>4</s>;
+jump_speed = -<s>11</s>;   <i>// negative because up is negative in GameMaker</i>
+grav       = <s>0.5</s>;
+max_fall   = <s>12</s>;
+hsp = <s>0</s>;            <i>// horizontal speed right now</i>
+vsp = <s>0</s>;            <i>// vertical speed right now</i></code></pre></figure><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// 1. Read the controls</i>
+<b>var</b> _right = <u>keyboard_check</u>(vk_right) || <u>keyboard_check</u>(<u>ord</u>(<s>"D"</s>));
+<b>var</b> _left  = <u>keyboard_check</u>(vk_left)  || <u>keyboard_check</u>(<u>ord</u>(<s>"A"</s>));
+<b>var</b> _jump  = <u>keyboard_check_pressed</u>(vk_space);
+
+hsp = (_right - _left) * move_speed;
+
+<i>// 2. Gravity</i>
+vsp = <u>min</u>(vsp + grav, max_fall);
+
+<i>// 3. Jump, but only if there is ground just below us</i>
+<b>if</b> (_jump &amp;&amp; <u>place_meeting</u>(x, y + <s>1</s>, <em><span data-n=obj_wall>obj_wall</span></em>))
+{
+    vsp = jump_speed;
+}
+
+<i>// 4. Move sideways, stopping exactly at walls</i>
+<b>if</b> (<u>place_meeting</u>(x + hsp, y, <em><span data-n=obj_wall>obj_wall</span></em>))
+{
+    <b>while</b> (!<u>place_meeting</u>(x + <u>sign</u>(hsp), y, <em><span data-n=obj_wall>obj_wall</span></em>))
+    {
+        x += <u>sign</u>(hsp);
+    }
+    hsp = <s>0</s>;
+}
+x += hsp;
+
+<i>// 5. Move up or down, stopping exactly at floors and ceilings</i>
+<b>if</b> (<u>place_meeting</u>(x, y + vsp, <em><span data-n=obj_wall>obj_wall</span></em>))
+{
+    <b>while</b> (!<u>place_meeting</u>(x, y + <u>sign</u>(vsp), <em><span data-n=obj_wall>obj_wall</span></em>))
+    {
+        y += <u>sign</u>(vsp);
+    }
+    vsp = <s>0</s>;
+}
+y += vsp;</code></pre></figure><p class=tip><strong>Change it</strong> Higher jump: make <code>jump_speed</code> a bigger negative number, such as <code>-14</code>. Floatier jump: make <code>grav</code> smaller.</p><p class=fix><strong>Not working?</strong> Leave the Gravity and Speed settings on the object alone. This code does its own gravity, and using both makes the player sink through floors.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Movement_And_Collisions/Collisions/place_meeting.htm">place_meeting</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Game_Input/Keyboard_Input/keyboard_check_pressed.htm">keyboard_check_pressed</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Maths_And_Numbers/Number_Functions/sign.htm">sign</a></p></article>
+<article id=doublejump data-k="jump twice platformer power up ability"><h3>Double jump</h3><p>Use this with the platformer recipe.</p><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Create</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>max_jumps  = <s>2</s>;
+jumps_left = max_jumps;</code></pre></figure><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Step</strong> <small>replace part 3</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// 3. Landing refills the jumps</i>
+<b>if</b> (<u>place_meeting</u>(x, y + <s>1</s>, <em><span data-n=obj_wall>obj_wall</span></em>) &amp;&amp; vsp &gt;= <s>0</s>)
+{
+    jumps_left = max_jumps;
+}
+
+<b>if</b> (_jump &amp;&amp; jumps_left &gt; <s>0</s>)
+{
+    vsp = jump_speed;
+    jumps_left--;
+}</code></pre></figure><p class=tip><strong>Change it</strong> Start with <code>max_jumps = 1</code> and change it to <code>2</code> when the player collects a power-up.</p></article>
+<article id=animate data-k="animation idle run walk flip face direction sprite_index image_xscale"><h3>Change sprite when moving</h3><p>Swap between standing, running and jumping sprites, and flip to face the right way. Add it to the end of your movement code.</p><p class=need><strong>You need</strong> <code>spr_player_idle</code>, <code>spr_player_run</code> and <code>spr_player_jump</code>, all the same size with the origin at Middle Centre</p><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Step</strong> <small>add to the end, platformer</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (!<u>place_meeting</u>(x, y + <s>1</s>, <em><span data-n=obj_wall>obj_wall</span></em>))
+{
+    sprite_index = <em>spr_player_jump</em>;
+}
+<b>else</b> <b>if</b> (_right - _left != <s>0</s>)
+{
+    sprite_index = <em>spr_player_run</em>;
+}
+<b>else</b>
+{
+    sprite_index = <em>spr_player_idle</em>;
+}
+
+<i>// Face the way we are moving. 1 is right, -1 is left.</i>
+<b>if</b> (_right - _left != <s>0</s>)
+{
+    image_xscale = _right - _left;
+}</code></pre></figure><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Step</strong> <small>add to the end, top-down</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (_h != <s>0</s> || _v != <s>0</s>)
+{
+    sprite_index = <em>spr_player_run</em>;
+}
+<b>else</b>
+{
+    sprite_index = <em>spr_player_idle</em>;
+}
+
+<b>if</b> (_h != <s>0</s>)
+{
+    image_xscale = _h;
+}</code></pre></figure><p class=fix><strong>Not working?</strong> If the player jumps sideways when it turns, the sprite's origin is not in the centre. Set it to Middle Centre in the Sprite Editor.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Sprites/Sprite_Instance_Variables/sprite_index.htm">sprite_index</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Sprites/Sprite_Instance_Variables/image_xscale.htm">image_xscale</a></p></article>
+<article id=mouse data-k="aim point click follow cursor rotate"><h3>Move towards or face the mouse</h3><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// Turn to face the mouse (draw the sprite facing RIGHT)</i>
+image_angle = <u>point_direction</u>(x, y, mouse_x, mouse_y);
+
+<i>// Move towards the mouse while the left button is held</i>
+<b>if</b> (<u>mouse_check_button</u>(mb_left) &amp;&amp; <u>point_distance</u>(x, y, mouse_x, mouse_y) &gt; <s>6</s>)
+{
+    <b>var</b> _dir = <u>point_direction</u>(x, y, mouse_x, mouse_y);
+    <u>move_and_collide</u>(<u>lengthdir_x</u>(<s>4</s>, _dir), <u>lengthdir_y</u>(<s>4</s>, _dir), <em><span data-n=obj_wall>obj_wall</span></em>);
+}</code></pre></figure><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Game_Input/Mouse_Input/mouse_check_button.htm">mouse_check_button</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Sprites/Sprite_Instance_Variables/image_angle.htm">image_angle</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Maths_And_Numbers/Angles_And_Distance/point_distance.htm">point_distance</a></p></article>
+<article id=ship data-k="asteroids rotate space drift wrap screen edge"><h3>Spaceship: turn and thrust</h3><p>Turn left and right, push forwards and drift. Going off one side brings you back on the other.</p><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>turn_speed = <s>4</s>;
+thrust     = <s>0.15</s>;
+max_speed  = <s>7</s>;
+friction   = <s>0.03</s>;    <i>// built-in: slowly reduces speed</i></code></pre></figure><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (<u>keyboard_check</u>(vk_left))  image_angle += turn_speed;
+<b>if</b> (<u>keyboard_check</u>(vk_right)) image_angle -= turn_speed;
+
+<b>if</b> (<u>keyboard_check</u>(vk_up))
+{
+    <u>motion_add</u>(image_angle, thrust);
+}
+
+speed = <u>min</u>(speed, max_speed);
+
+<i>// Come back on the opposite side of the room</i>
+<u>move_wrap</u>(<b>true</b>, <b>true</b>, sprite_width / <s>2</s>);</code></pre></figure><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Movement_And_Collisions/Movement/motion_add.htm">motion_add</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Movement_And_Collisions/Movement/move_wrap.htm">move_wrap</a></p></article>
+<article id=stayin data-k="clamp edge border screen boundary leave"><h3>Keep the player inside the room</h3><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Step</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>x = <u>clamp</u>(x, sprite_xoffset, room_width - sprite_xoffset);
+y = <u>clamp</u>(y, sprite_yoffset, room_height - sprite_yoffset);</code></pre></figure><p>This assumes the origin is at Middle Centre. If you flip the player with <code>image_xscale</code>, use half your sprite's width as a plain number instead, such as <code>16</code>.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Maths_And_Numbers/Number_Functions/clamp.htm">clamp</a></p></article>
+<article id=camera data-k="view viewport scroll follow large room zoom"><h3>Camera that follows the player</h3><p>Use this when your room is bigger than the screen. In the Room Editor, open <strong>Viewports and Cameras</strong>, tick <strong>Enable Viewports</strong>, open <strong>Viewport 0</strong> and tick <strong>Visible</strong>. Set the camera size to how much of the room you want to see (for example 640 × 360), and the viewport size to the window size (1280 × 720).</p><p>The quick way is to set <strong>Object Following</strong> to <code><span data-n=obj_player>obj_player</span></code> in the same panel. For smoother movement, leave that empty and put an <code>obj_camera</code> in each level.</p><figure><figcaption><span><code>obj_camera</code> <strong>End Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>var</b> _cam = view_camera[<s>0</s>];
+<b>var</b> _w = <u>camera_get_view_width</u>(_cam);
+<b>var</b> _h = <u>camera_get_view_height</u>(_cam);
+
+<b>if</b> (<u>instance_exists</u>(<em><span data-n=obj_player>obj_player</span></em>))
+{
+    <i>// Where we want the camera to be, without showing outside the room</i>
+    <b>var</b> _target_x = <u>clamp</u>(<em><span data-n=obj_player>obj_player</span></em>.x - _w / <s>2</s>, <s>0</s>, room_width - _w);
+    <b>var</b> _target_y = <u>clamp</u>(<em><span data-n=obj_player>obj_player</span></em>.y - _h / <s>2</s>, <s>0</s>, room_height - _h);
+
+    <i>// Move 10% of the way there each frame</i>
+    <b>var</b> _new_x = <u>lerp</u>(<u>camera_get_view_x</u>(_cam), _target_x, <s>0.1</s>);
+    <b>var</b> _new_y = <u>lerp</u>(<u>camera_get_view_y</u>(_cam), _target_y, <s>0.1</s>);
+
+    <u>camera_set_view_pos</u>(_cam, _new_x, _new_y);
+}</code></pre></figure><p class=fix><strong>Not working?</strong> If your score scrolls away with the level, you are drawing it in Draw. Move it to Draw GUI.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Cameras_And_Display/Cameras_And_Viewports/camera_set_view_pos.htm">camera_set_view_pos</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Maths_And_Numbers/Number_Functions/lerp.htm">lerp</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Cameras_And_Display/Cameras_And_Viewports/camera_get_view_x.htm">camera_get_view_x</a></p></article>
+<article id=gamepad data-k="gamepad xbox joystick controls analog stick"><h3>Use a game controller</h3><p>Works alongside the keyboard. Replace the two lines that set <code>_h</code> and <code>_v</code> in the top-down recipe.</p><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Step</strong> <small>top-down, replace the _h and _v lines</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>var</b> _h = _right - _left;
+<b>var</b> _v = _down - _up;
+<b>var</b> _pad = <s>0</s>;       <i>// Xbox-style controllers use slots 0 to 3</i>
+
+<b>if</b> (<u>gamepad_is_connected</u>(_pad))
+{
+    <b>var</b> _stick_x = <u>gamepad_axis_value</u>(_pad, gp_axislh);
+    <b>var</b> _stick_y = <u>gamepad_axis_value</u>(_pad, gp_axislv);
+
+    <i>// Ignore tiny movements when the stick is resting</i>
+    <b>if</b> (<u>abs</u>(_stick_x) &gt; <s>0.25</s>) _h = _stick_x;
+    <b>if</b> (<u>abs</u>(_stick_y) &gt; <s>0.25</s>) _v = _stick_y;
+}</code></pre></figure><p>For buttons, <code>gamepad_button_check_pressed(0, gp_face1)</code> is A on an Xbox controller.</p><p class=fix><strong>Not working?</strong> PlayStation and older controllers may appear in slots 4 to 11. Try <code>_pad = 4;</code>.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Game_Input/GamePad_Input/gamepad_axis_value.htm">gamepad_axis_value</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Game_Input/GamePad_Input/gamepad_is_connected.htm">gamepad_is_connected</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Game_Input/GamePad_Input/gamepad_button_check_pressed.htm">gamepad_button_check_pressed</a></p></article></section>
+<section class=cat id=c-fight><h2>Shooting and enemies</h2><article id=projectile data-k="bullet fire gun laser weapon cooldown space click"><h3>Shoot projectiles</h3><p>Fires towards the mouse, with a short delay so players can't fire 60 bullets a second.</p><p class=need><strong>You need</strong> <code><span data-n=obj_player>obj_player</span></code>, and <code><span data-n=obj_bullet>obj_bullet</span></code> with a small sprite drawn facing right</p><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Create</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>shoot_delay = <s>0</s>;</code></pre></figure><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Step</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (shoot_delay &gt; <s>0</s>)
+{
+    shoot_delay--;
+}
+
+<b>if</b> (<u>mouse_check_button</u>(mb_left) &amp;&amp; shoot_delay == <s>0</s>)
+{
+    <b>var</b> _bullet = <u>instance_create_layer</u>(x, y, <s>"Instances"</s>, <em><span data-n=obj_bullet>obj_bullet</span></em>);
+    _bullet.direction   = <u>point_direction</u>(x, y, mouse_x, mouse_y);
+    _bullet.speed       = <s>10</s>;
+    _bullet.image_angle = _bullet.direction;
+
+    shoot_delay = <s>15</s>;     <i>// a quarter of a second at 60 fps</i>
+}</code></pre></figure><figure><figcaption><span><code><span data-n=obj_bullet>obj_bullet</span></code> <strong>Outside Room</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// Tidy up bullets that leave the room, or the game will slow down</i>
+<u>instance_destroy</u>();</code></pre></figure><figure><figcaption><span><code><span data-n=obj_bullet>obj_bullet</span></code> <strong>Collision with <span data-n=obj_wall>obj_wall</span></strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><u>instance_destroy</u>();</code></pre></figure><p>For a <strong>platformer</strong>, shoot the way the player faces with the space bar swapped for another key:</p><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Step</strong> <small>platformer version of the if statement</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (<u>keyboard_check</u>(<u>ord</u>(<s>"X"</s>)) &amp;&amp; shoot_delay == <s>0</s>)
+{
+    <b>var</b> _bullet = <u>instance_create_layer</u>(x, y, <s>"Instances"</s>, <em><span data-n=obj_bullet>obj_bullet</span></em>);
+    _bullet.direction   = (image_xscale &lt; <s>0</s>) ? <s>180</s> : <s>0</s>;   <i>// left or right</i>
+    _bullet.speed       = <s>10</s>;
+    _bullet.image_angle = _bullet.direction;
+    shoot_delay = <s>15</s>;
+}</code></pre></figure><p class=tip><strong>Change it</strong> For a <strong>space shooter</strong>, set <code>direction</code> to <code>90</code> so bullets go straight up. Directions are 0 right, 90 up, 180 left, 270 down.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Instances/instance_create_layer.htm">instance_create_layer</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Instances/Instance_Variables/direction.htm">direction</a></p></article>
+<article id=hitenemy data-k="kill hit points shoot enemy health bullet collision"><h3>Damage and destroy enemies</h3><p class=need><strong>You need</strong> the projectile recipe, <code><span data-n=obj_enemy>obj_enemy</span></code>, and <code>obj_explosion</code> with an explosion animation as its sprite</p><figure><figcaption><span><code><span data-n=obj_enemy>obj_enemy</span></code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>hp = <s>3</s>;</code></pre></figure><figure><figcaption><span><code><span data-n=obj_bullet>obj_bullet</span></code> <strong>Collision with <span data-n=obj_enemy>obj_enemy</span></strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// "other" means the enemy we have just hit</i>
+<b>other</b>.hp -= <s>1</s>;
+<u>instance_destroy</u>();</code></pre></figure><figure><figcaption><span><code><span data-n=obj_enemy>obj_enemy</span></code> <strong>Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (hp &lt;= <s>0</s>)
+{
+    global.points += <s>50</s>;
+    <u>instance_create_layer</u>(x, y, <s>"Instances"</s>, <em>obj_explosion</em>);
+    <u>instance_destroy</u>();
+}</code></pre></figure><figure><figcaption><span><code>obj_explosion</code> <strong>Animation End</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// Plays its explosion sprite once, then disappears</i>
+<u>instance_destroy</u>();</code></pre></figure><p class=tip><strong>Change it</strong> Different enemy types? Make <code>obj_enemy_fast</code> and set its <strong>Parent</strong> to <code><span data-n=obj_enemy>obj_enemy</span></code>. Everything that hits <code><span data-n=obj_enemy>obj_enemy</span></code> will hit it too.</p></article>
+<article id=follow data-k="chase ai basic enemy track hunt"><h3>Enemy that follows the player</h3><p>Chases when the player comes close, and stops at walls.</p><p class=need><strong>You need</strong> <code><span data-n=obj_player>obj_player</span></code>, <code><span data-n=obj_enemy>obj_enemy</span></code> and <code><span data-n=obj_wall>obj_wall</span></code></p><figure><figcaption><span><code><span data-n=obj_enemy>obj_enemy</span></code> <strong>Create</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>chase_speed = <s>2</s>;
+sight_range = <s>300</s>;    <i>// how close the player must be, in pixels</i></code></pre></figure><figure><figcaption><span><code><span data-n=obj_enemy>obj_enemy</span></code> <strong>Step</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (<u>instance_exists</u>(<em><span data-n=obj_player>obj_player</span></em>))
+{
+    <b>var</b> _distance = <u>point_distance</u>(x, y, <em><span data-n=obj_player>obj_player</span></em>.x, <em><span data-n=obj_player>obj_player</span></em>.y);
+
+    <b>if</b> (_distance &lt; sight_range &amp;&amp; _distance &gt; chase_speed)
+    {
+        <b>var</b> _dir = <u>point_direction</u>(x, y, <em><span data-n=obj_player>obj_player</span></em>.x, <em><span data-n=obj_player>obj_player</span></em>.y);
+        <u>move_and_collide</u>(<u>lengthdir_x</u>(chase_speed, _dir),
+                         <u>lengthdir_y</u>(chase_speed, _dir), <em><span data-n=obj_wall>obj_wall</span></em>);
+    }
+}</code></pre></figure><p class=tip><strong>Change it</strong> Make the enemy lose sight of the player behind walls by adding <code>&amp;&amp; collision_line(x, y, <span data-n=obj_player>obj_player</span>.x, <span data-n=obj_player>obj_player</span>.y, <span data-n=obj_wall>obj_wall</span>, false, true) == noone</code> to the second <code>if</code>.</p><p class=fix><strong>Not working?</strong> Always check <code>instance_exists(<span data-n=obj_player>obj_player</span>)</code> first. Without it, the game crashes when the player is destroyed.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Instances/instance_exists.htm">instance_exists</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Movement_And_Collisions/Collisions/collision_line.htm">collision_line</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Maths_And_Numbers/Angles_And_Distance/point_distance.htm">point_distance</a></p></article>
+<article id=followsmart data-k="pathfinding maze mp_grid path ai smart chase"><h3>Enemy that finds its way round walls</h3><p>For simple rooms, one line is enough. It steers around walls but can get stuck in corners.</p><figure><figcaption><span><code><span data-n=obj_enemy>obj_enemy</span></code> <strong>Step</strong> <small>simple version</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (<u>instance_exists</u>(<em><span data-n=obj_player>obj_player</span></em>))
+{
+    <u>mp_potential_step_object</u>(<em><span data-n=obj_player>obj_player</span></em>.x, <em><span data-n=obj_player>obj_player</span></em>.y, chase_speed, <em><span data-n=obj_wall>obj_wall</span></em>);
+}</code></pre></figure><p>For a maze, let GameMaker work out a route. Put one <code>obj_grid</code> in the level, and use this instead of any other chase code.</p><figure><figcaption><span><code>obj_grid</code> <strong>Room Start</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// Split the room into 32 x 32 squares and mark the walls as blocked</i>
+<b>var</b> _size = <s>32</s>;
+global.grid = <u>mp_grid_create</u>(<s>0</s>, <s>0</s>, room_width <b>div</b> _size, room_height <b>div</b> _size, _size, _size);
+<u>mp_grid_add_instances</u>(global.grid, <em><span data-n=obj_wall>obj_wall</span></em>, <b>false</b>);</code></pre></figure><figure><figcaption><span><code>obj_grid</code> <strong>Clean Up</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><u>mp_grid_destroy</u>(global.grid);</code></pre></figure><figure><figcaption><span><code><span data-n=obj_enemy>obj_enemy</span></code> <strong>Create</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>chase_speed = <s>2</s>;
+route    = <u>path_add</u>();
+alarm[<s>0</s>] = <s>5</s>;</code></pre></figure><figure><figcaption><span><code><span data-n=obj_enemy>obj_enemy</span></code> <strong>Alarm 0</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// Work out a new route twice a second</i>
+<b>if</b> (<u>instance_exists</u>(<em><span data-n=obj_player>obj_player</span></em>))
+{
+    <b>if</b> (<u>mp_grid_path</u>(global.grid, route, x, y, <em><span data-n=obj_player>obj_player</span></em>.x, <em><span data-n=obj_player>obj_player</span></em>.y, <b>true</b>))
+    {
+        <u>path_start</u>(route, chase_speed, path_action_stop, <b>false</b>);
+    }
+}
+alarm[<s>0</s>] = <s>30</s>;</code></pre></figure><figure><figcaption><span><code><span data-n=obj_enemy>obj_enemy</span></code> <strong>Clean Up</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><u>path_delete</u>(route);</code></pre></figure><p class=fix><strong>Not working?</strong> Enemies clipping corners? Change the last <code>true</code> in <code>mp_grid_path</code> to <code>false</code> to stop diagonal moves.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Movement_And_Collisions/Motion_Planning/mp_potential_step_object.htm">mp_potential_step_object</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Movement_And_Collisions/Motion_Planning/mp_grid_create.htm">mp_grid_create</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Movement_And_Collisions/Motion_Planning/mp_grid_path.htm">mp_grid_path</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Paths/path_start.htm">path_start</a></p></article>
+<article id=patrol data-k="back and forth platform edge guard walk turn"><h3>Enemy that patrols</h3><p>Walks until it meets a wall or the edge of a platform, then turns round.</p><figure><figcaption><span><code><span data-n=obj_enemy>obj_enemy</span></code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>patrol_speed = <s>2</s>;</code></pre></figure><figure><figcaption><span><code><span data-n=obj_enemy>obj_enemy</span></code> <strong>Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// Find the front edge of the enemy</i>
+<b>var</b> _front = (patrol_speed &gt; <s>0</s>) ? bbox_right : bbox_left;
+
+<b>var</b> _wall_ahead  = <u>place_meeting</u>(x + patrol_speed, y, <em><span data-n=obj_wall>obj_wall</span></em>);
+<b>var</b> _floor_ahead = <u>position_meeting</u>(_front + patrol_speed, bbox_bottom + <s>2</s>, <em><span data-n=obj_wall>obj_wall</span></em>);
+
+<b>if</b> (_wall_ahead || !_floor_ahead)
+{
+    patrol_speed = -patrol_speed;     <i>// turn round</i>
+}
+<b>else</b>
+{
+    x += patrol_speed;
+}
+
+image_xscale = <u>sign</u>(patrol_speed);</code></pre></figure><p class=fix><strong>Not working?</strong> In a top-down game there is no floor, so remove <code>|| !_floor_ahead</code>. In a platformer, place the enemy so that it stands exactly on the ground.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Movement_And_Collisions/Collisions/position_meeting.htm">position_meeting</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Movement_And_Collisions/Collisions/place_meeting.htm">place_meeting</a></p></article>
+<article id=enemyshoot data-k="turret enemy bullet alarm fire"><h3>Enemy that shoots back</h3><p class=need><strong>You need</strong> <code>obj_enemy_bullet</code>, set up like <code><span data-n=obj_bullet>obj_bullet</span></code> with the same Outside Room and wall events</p><figure><figcaption><span><code><span data-n=obj_enemy>obj_enemy</span></code> <strong>Create</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>alarm[<s>1</s>] = <s>60</s>;      <i>// first shot after one second</i></code></pre></figure><figure><figcaption><span><code><span data-n=obj_enemy>obj_enemy</span></code> <strong>Alarm 1</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (<u>instance_exists</u>(<em><span data-n=obj_player>obj_player</span></em>))
+{
+    <b>if</b> (<u>point_distance</u>(x, y, <em><span data-n=obj_player>obj_player</span></em>.x, <em><span data-n=obj_player>obj_player</span></em>.y) &lt; <s>400</s>)
+    {
+        <b>var</b> _shot = <u>instance_create_layer</u>(x, y, <s>"Instances"</s>, <em>obj_enemy_bullet</em>);
+        _shot.direction = <u>point_direction</u>(x, y, <em><span data-n=obj_player>obj_player</span></em>.x, <em><span data-n=obj_player>obj_player</span></em>.y);
+        _shot.speed     = <s>5</s>;
+    }
+}
+alarm[<s>1</s>] = <s>60</s>;      <i>// set the alarm again so it repeats</i></code></pre></figure><figure><figcaption><span><code>obj_enemy_bullet</code> <strong>Collision with <span data-n=obj_player>obj_player</span></strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>other</b>.hp -= <s>10</s>;     <i>// needs the health bar recipe</i>
+<u>instance_destroy</u>();</code></pre></figure><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Instances/Instance_Variables/alarm.htm">alarm</a></p></article>
+<article id=spawner data-k="waves random create enemies difficulty"><h3>Spawn enemies over time</h3><p>Put one <code>obj_spawner</code> in the level.</p><figure><figcaption><span><code>obj_spawner</code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>spawn_time  = <s>120</s>;    <i>// two seconds</i>
+max_enemies = <s>8</s>;
+alarm[<s>0</s>]    = spawn_time;</code></pre></figure><figure><figcaption><span><code>obj_spawner</code> <strong>Alarm 0</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (<u>instance_number</u>(<em><span data-n=obj_enemy>obj_enemy</span></em>) &lt; max_enemies)
+{
+    <i>// Pick a random place along the top of the room</i>
+    <b>var</b> _x = <u>irandom_range</u>(<s>32</s>, room_width - <s>32</s>);
+    <u>instance_create_layer</u>(_x, <s>32</s>, <s>"Instances"</s>, <em><span data-n=obj_enemy>obj_enemy</span></em>);
+}
+
+<i>// Get a little faster each time, but never quicker than half a second</i>
+spawn_time = <u>max</u>(spawn_time - <s>2</s>, <s>30</s>);
+alarm[<s>0</s>]   = spawn_time;</code></pre></figure><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Maths_And_Numbers/Number_Functions/irandom_range.htm">irandom_range</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Instances/instance_number.htm">instance_number</a></p></article>
+<article id=health data-k="hp damage hurt invincible flash bar"><h3>Player health and health bar</h3><p>The player loses health when touched, then has a second of safety so it doesn't all go at once.</p><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Create</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>hp_max     = <s>100</s>;
+hp         = hp_max;
+invincible = <s>0</s>;       <i>// frames of safety left</i></code></pre></figure><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Collision with <span data-n=obj_enemy>obj_enemy</span></strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (invincible &lt;= <s>0</s>)
+{
+    hp -= <s>20</s>;
+    invincible = <s>60</s>;
+}</code></pre></figure><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Step</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (invincible &gt; <s>0</s>)
+{
+    invincible--;
+    image_alpha = <s>0.5</s>;    <i>// see-through while safe</i>
+}
+<b>else</b>
+{
+    image_alpha = <s>1</s>;
+}
+
+<b>if</b> (hp &lt;= <s>0</s>)
+{
+    <u>room_goto</u>(<em>rm_gameover</em>);   <i>// or use the lives recipe</i>
+}</code></pre></figure><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Draw GUI</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// left, top, right, bottom, percentage, back, low colour, high colour</i>
+<u>draw_healthbar</u>(<s>20</s>, <s>60</s>, <s>220</s>, <s>80</s>, (hp / hp_max) * <s>100</s>,
+               c_black, c_red, c_lime, <s>0</s>, <b>true</b>, <b>true</b>);</code></pre></figure><p class=tip><strong>Change it</strong> Health pack: in <code>obj_medkit</code>, add <strong>Collision with obj_player</strong> containing <code>other.hp = min(other.hp + 25, other.hp_max); instance_destroy();</code></p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Drawing/Basic_Forms/draw_healthbar.htm">draw_healthbar</a></p></article>
+<article id=lives data-k="die death restart respawn extra life"><h3>Lives and respawning</h3><p>Replace the <code>if (hp &lt;= 0)</code> part of the health recipe with this.</p><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Step</strong> <small>replace the hp check</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (hp &lt;= <s>0</s>)
+{
+    global.player_lives -= <s>1</s>;
+
+    <b>if</b> (global.player_lives &gt; <s>0</s>)
+    {
+        <i>// Back to where the player started in this room</i>
+        x  = xstart;
+        y  = ystart;
+        hp = hp_max;
+        invincible = <s>90</s>;
+    }
+    <b>else</b>
+    {
+        <u>room_goto</u>(<em>rm_gameover</em>);
+    }
+}</code></pre></figure><figure><figcaption><span><code><span data-n=obj_game>obj_game</span></code> <strong>Draw GUI</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// Draw one small heart for each life left</i>
+<b>for</b> (<b>var</b> i = <s>0</s>; i &lt; global.player_lives; i++)
+{
+    <u>draw_sprite</u>(<em>spr_heart</em>, <s>0</s>, <s>30</s> + i * <s>36</s>, <s>110</s>);
+}</code></pre></figure><p class=tip><strong>Change it</strong> For checkpoints, make <code>obj_checkpoint</code> with <strong>Collision with obj_player</strong> containing <code>other.xstart = x; other.ystart = y;</code></p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Instances/Instance_Variables/xstart.htm">xstart</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Drawing/Sprites_And_Tiles/draw_sprite.htm">draw_sprite</a></p></article>
+<article id=shake data-k="juice feedback impact explosion particles effect"><h3>Screen shake and hit effects</h3><p>Needs <code>obj_camera</code> from the camera recipe. Small effects like this make hits feel better.</p><figure><figcaption><span><code>obj_camera</code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>shake = <s>0</s>;</code></pre></figure><figure><figcaption><span><code>obj_camera</code> <strong>End Step</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (shake &gt; <s>0</s>)
+{
+    <b>var</b> _view = view_camera[<s>0</s>];
+    <u>camera_set_view_pos</u>(_view,
+        <u>camera_get_view_x</u>(_view) + <u>random_range</u>(-shake, shake),
+        <u>camera_get_view_y</u>(_view) + <u>random_range</u>(-shake, shake));
+    shake = <u>max</u>(shake - <s>0.5</s>, <s>0</s>);
+}</code></pre></figure><p>Then add either of these wherever something gets hit:</p><figure><figcaption><span><code>Any object</code> <strong>Collision</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (<u>instance_exists</u>(<em>obj_camera</em>)) <em>obj_camera</em>.shake = <s>8</s>;
+
+<i>// A ready-made explosion, with no sprite needed</i>
+<u>effect_create_layer</u>(<s>"Instances"</s>, ef_explosion, x, y, <s>1</s>, c_orange);</code></pre></figure><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Drawing/Particles/effect_create_layer.htm">effect_create_layer</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Maths_And_Numbers/Number_Functions/random_range.htm">random_range</a></p></article></section>
+<section class=cat id=c-progress><h2>Score and levels</h2><article id=score data-k="points hud display text draw number"><h3>Add a score</h3><p class=need><strong>You need</strong> <code><span data-n=obj_game>obj_game</span></code> from <a href="#naming">Set up your project</a>, a font called <code>fnt_hud</code>, and <code>obj_coin</code></p><figure><figcaption><span><code><span data-n=obj_game>obj_game</span></code> <strong>Create</strong> <small>you may already have this</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>global.points = <s>0</s>;</code></pre></figure><figure><figcaption><span><code>obj_coin</code> <strong>Collision with <span data-n=obj_player>obj_player</span></strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>global.points += <s>10</s>;
+<u>instance_destroy</u>();</code></pre></figure><figure><figcaption><span><code><span data-n=obj_game>obj_game</span></code> <strong>Draw GUI</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><u>draw_set_font</u>(<em>fnt_hud</em>);
+<u>draw_set_colour</u>(c_white);
+<u>draw_set_halign</u>(fa_left);
+<u>draw_set_valign</u>(fa_top);
+
+<i>// string() turns the number into text so the two can be joined</i>
+<u>draw_text</u>(<s>20</s>, <s>20</s>, <s>"Score: "</s> + <u>string</u>(global.points));</code></pre></figure><p class=tip><strong>Change it</strong> For leading zeros like an arcade machine, use <code>string_replace_all(string_format(global.points, 6, 0), " ", "0")</code>.</p><p class=fix><strong>Not working?</strong> Seeing two scores on top of each other? You have two copies of <code><span data-n=obj_game>obj_game</span></code>. Keep it in the first room only.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Drawing/Text/draw_text.htm">draw_text</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Drawing/Text/draw_set_font.htm">draw_set_font</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/string.htm">string</a></p></article>
+<article id=highscore data-k="ini file save load best record persistent"><h3>Save a high score</h3><p>The score is saved in a file, so it is still there after the game closes.</p><figure><figcaption><span><code>scr_functions</code> <strong>Script</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>function</b> <u>load_high_score</u>()
+{
+    <u>ini_open</u>(<s>"save.ini"</s>);
+    <i>// The 0 is used if nothing has been saved yet</i>
+    global.high_score = <u>ini_read_real</u>(<s>"scores"</s>, <s>"high"</s>, <s>0</s>);
+    <u>ini_close</u>();
+}
+
+<i>/// Saves the score if it beats the record. Returns true for a new record.</i>
+<b>function</b> <u>save_high_score</u>()
+{
+    <b>if</b> (global.points &gt; global.high_score)
+    {
+        global.high_score = global.points;
+        <u>ini_open</u>(<s>"save.ini"</s>);
+        <u>ini_write_real</u>(<s>"scores"</s>, <s>"high"</s>, global.high_score);
+        <u>ini_close</u>();
+        <b>return</b> <b>true</b>;
+    }
+    <b>return</b> <b>false</b>;
+}</code></pre></figure><figure><figcaption><span><code><span data-n=obj_game>obj_game</span></code> <strong>Create</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><u>load_high_score</u>();</code></pre></figure><figure><figcaption><span><code>obj_gameover</code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>new_record = <u>save_high_score</u>();</code></pre></figure><figure><figcaption><span><code>obj_gameover</code> <strong>Draw GUI</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><u>draw_set_halign</u>(fa_center);
+<b>var</b> _middle = <u>display_get_gui_width</u>() / <s>2</s>;
+
+<u>draw_text</u>(_middle, <s>200</s>, <s>"Score: "</s> + <u>string</u>(global.points));
+<u>draw_text</u>(_middle, <s>240</s>, <s>"High score: "</s> + <u>string</u>(global.high_score));
+
+<b>if</b> (new_record)
+{
+    <u>draw_text</u>(_middle, <s>290</s>, <s>"New record!"</s>);
+}
+<u>draw_set_halign</u>(fa_left);</code></pre></figure><p class=fix><strong>Not working?</strong> Always call <code>ini_close()</code>. If you forget, nothing is saved.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/File_Handling/Ini_Files/ini_open.htm">ini_open</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/File_Handling/Ini_Files/ini_read_real.htm">ini_read_real</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/File_Handling/Ini_Files/ini_write_real.htm">ini_write_real</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/File_Handling/Ini_Files/ini_close.htm">ini_close</a></p></article>
+<article id=leaderboard data-k="high scores table list array sort"><h3>Top five leaderboard</h3><figure><figcaption><span><code>scr_functions</code> <strong>Script</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>/// Adds a score to the saved top five and returns the list</i>
+<b>function</b> <u>update_leaderboard</u>(_new_score)
+{
+    <b>var</b> _scores = [_new_score];
+
+    <u>ini_open</u>(<s>"save.ini"</s>);
+    <b>for</b> (<b>var</b> i = <s>0</s>; i &lt; <s>5</s>; i++)
+    {
+        <u>array_push</u>(_scores, <u>ini_read_real</u>(<s>"leaderboard"</s>, <s>"place"</s> + <u>string</u>(i), <s>0</s>));
+    }
+
+    <u>array_sort</u>(_scores, <b>false</b>);   <i>// false = biggest first</i>
+    <u>array_resize</u>(_scores, <s>5</s>);     <i>// keep only the top five</i>
+
+    <b>for</b> (<b>var</b> i = <s>0</s>; i &lt; <s>5</s>; i++)
+    {
+        <u>ini_write_real</u>(<s>"leaderboard"</s>, <s>"place"</s> + <u>string</u>(i), _scores[i]);
+    }
+    <u>ini_close</u>();
+
+    <b>return</b> _scores;
+}</code></pre></figure><figure><figcaption><span><code>obj_gameover</code> <strong>Create</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>top_scores = <u>update_leaderboard</u>(global.points);</code></pre></figure><figure><figcaption><span><code>obj_gameover</code> <strong>Draw GUI</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>for</b> (<b>var</b> i = <s>0</s>; i &lt; <u>array_length</u>(top_scores); i++)
+{
+    <u>draw_text</u>(<s>100</s>, <s>200</s> + i * <s>32</s>, <u>string</u>(i + <s>1</s>) + <s>".  "</s> + <u>string</u>(top_scores[i]));
+}</code></pre></figure><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Variable_Functions/array_sort.htm">array_sort</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Variable_Functions/array_push.htm">array_push</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Variable_Functions/array_resize.htm">array_resize</a></p></article>
+<article id=timer data-k="time limit clock seconds"><h3>Countdown timer</h3><p>Put <code>obj_timer</code> in each level that has a time limit.</p><figure><figcaption><span><code>obj_timer</code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>time_left = <s>60</s>;                                  <i>// seconds</i>
+alarm[<s>0</s>]  = <u>game_get_speed</u>(gamespeed_fps);       <i>// one second</i></code></pre></figure><figure><figcaption><span><code>obj_timer</code> <strong>Alarm 0</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>time_left -= <s>1</s>;
+
+<b>if</b> (time_left &lt;= <s>0</s>)
+{
+    <u>room_goto</u>(<em>rm_gameover</em>);
+}
+<b>else</b>
+{
+    alarm[<s>0</s>] = <u>game_get_speed</u>(gamespeed_fps);
+}</code></pre></figure><figure><figcaption><span><code>obj_timer</code> <strong>Draw GUI</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><u>draw_set_halign</u>(fa_right);
+<u>draw_text</u>(<u>display_get_gui_width</u>() - <s>20</s>, <s>20</s>, <s>"Time: "</s> + <u>string</u>(time_left));
+<u>draw_set_halign</u>(fa_left);</code></pre></figure><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/General_Game_Control/game_get_speed.htm">game_get_speed</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Cameras_And_Display/display_get_gui_width.htm">display_get_gui_width</a></p></article>
+<article id=levels data-k="room goto door exit finish goal win"><h3>Move to the next level</h3><p class=need><strong>You need</strong> <code>obj_exit</code> placed at the end of each level, and rooms in the right order in the Room Manager</p><figure><figcaption><span><code>obj_exit</code> <strong>Collision with <span data-n=obj_player>obj_player</span></strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>var</b> _next = <u>room_next</u>(room);
+
+<b>if</b> (<u>room_exists</u>(_next))
+{
+    <u>room_goto</u>(_next);
+}
+<b>else</b>
+{
+    <u>room_goto</u>(<em>rm_win</em>);      <i>// no more rooms, so the player has won</i>
+}</code></pre></figure><p class=tip><strong>Change it</strong> Make the player beat every enemy first by wrapping it all in <code>if (!instance_exists(<span data-n=obj_enemy>obj_enemy</span>)) { }</code>.</p><p class=fix><strong>Not working?</strong> "Next" means the room below this one in the Room Manager. If your game over screen comes straight after your last level, go to <code>rm_win</code> by name on that level instead.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Rooms/room_goto.htm">room_goto</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Rooms/room_next.htm">room_next</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Rooms/room_exists.htm">room_exists</a></p></article>
+<article id=keys data-k="unlock open door collect puzzle"><h3>Keys and locked doors</h3><p>Set the <strong>Parent</strong> of <code>obj_locked_door</code> to <code><span data-n=obj_wall>obj_wall</span></code> so that it blocks the player until it opens.</p><figure><figcaption><span><code>obj_key</code> <strong>Collision with <span data-n=obj_player>obj_player</span></strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>global.keys += <s>1</s>;
+<u>instance_destroy</u>();</code></pre></figure><figure><figcaption><span><code>obj_locked_door</code> <strong>Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (global.keys &gt; <s>0</s> &amp;&amp; <u>distance_to_object</u>(<em><span data-n=obj_player>obj_player</span></em>) &lt; <s>8</s>)
+{
+    global.keys -= <s>1</s>;
+    <u>instance_destroy</u>();
+}</code></pre></figure><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Maths_And_Numbers/Angles_And_Distance/distance_to_object.htm">distance_to_object</a></p></article>
+<article id=savegame data-k="continue load game checkpoint position file"><h3>Save and load progress</h3><p>Saves the room, position and score. F5 saves and F9 loads while you test it.</p><figure><figcaption><span><code>scr_functions</code> <strong>Script</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>function</b> <u>save_game</u>()
+{
+    <b>if</b> (!<u>instance_exists</u>(<em><span data-n=obj_player>obj_player</span></em>)) <b>return</b>;
+
+    <u>ini_open</u>(<s>"progress.ini"</s>);
+    <u>ini_write_string</u>(<s>"save"</s>, <s>"room"</s>, <u>room_get_name</u>(room));
+    <u>ini_write_real</u>(<s>"save"</s>, <s>"x"</s>, <em><span data-n=obj_player>obj_player</span></em>.x);
+    <u>ini_write_real</u>(<s>"save"</s>, <s>"y"</s>, <em><span data-n=obj_player>obj_player</span></em>.y);
+    <u>ini_write_real</u>(<s>"save"</s>, <s>"points"</s>, global.points);
+    <u>ini_close</u>();
+}
+
+<b>function</b> <u>load_game</u>()
+{
+    <b>if</b> (!<u>file_exists</u>(<s>"progress.ini"</s>)) <b>return</b>;
+
+    <u>ini_open</u>(<s>"progress.ini"</s>);
+    <b>var</b> _room = <u>asset_get_index</u>(<u>ini_read_string</u>(<s>"save"</s>, <s>"room"</s>, <s>""</s>));
+    global.load_x = <u>ini_read_real</u>(<s>"save"</s>, <s>"x"</s>, <s>0</s>);
+    global.load_y = <u>ini_read_real</u>(<s>"save"</s>, <s>"y"</s>, <s>0</s>);
+    global.points = <u>ini_read_real</u>(<s>"save"</s>, <s>"points"</s>, <s>0</s>);
+    <u>ini_close</u>();
+
+    <b>if</b> (<u>room_exists</u>(_room))
+    {
+        global.loading = <b>true</b>;
+        <u>room_goto</u>(_room);
+    }
+}</code></pre></figure><figure><figcaption><span><code><span data-n=obj_game>obj_game</span></code> <strong>Create</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>global.loading = <b>false</b>;</code></pre></figure><figure><figcaption><span><code><span data-n=obj_game>obj_game</span></code> <strong>Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (<u>keyboard_check_pressed</u>(vk_f5)) <u>save_game</u>();
+<b>if</b> (<u>keyboard_check_pressed</u>(vk_f9)) <u>load_game</u>();</code></pre></figure><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Room Start</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// Move to the saved position if we have just loaded</i>
+<b>if</b> (global.loading)
+{
+    x = global.load_x;
+    y = global.load_y;
+    global.loading = <b>false</b>;
+}</code></pre></figure><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/File_Handling/File_System/file_exists.htm">file_exists</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/File_Handling/Ini_Files/ini_write_string.htm">ini_write_string</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Assets_And_Tags/asset_get_index.htm">asset_get_index</a></p></article>
+<article id=random data-k="chance loot choose dice probability"><h3>Random numbers and item drops</h3><figure><figcaption><span><code>Examples</code> <strong>Any event</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>var</b> _dice  = <u>irandom_range</u>(<s>1</s>, <s>6</s>);          <i>// whole number, 1 to 6</i>
+<b>var</b> _size  = <u>random_range</u>(<s>0.5</s>, <s>1.5</s>);       <i>// decimal number</i>
+<b>var</b> _fruit = <u>choose</u>(<s>"apple"</s>, <s>"pear"</s>);      <i>// one from a list</i></code></pre></figure><figure><figcaption><span><code><span data-n=obj_enemy>obj_enemy</span></code> <strong>Destroy</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// 30% chance to drop a coin</i>
+<b>if</b> (<u>random</u>(<s>1</s>) &lt; <s>0.3</s>)
+{
+    <u>instance_create_layer</u>(x, y, <s>"Instances"</s>, <em>obj_coin</em>);
+}</code></pre></figure><p class=fix><strong>Not working?</strong> Same "random" results every time? Put <code>randomise();</code> in the Create event of <code><span data-n=obj_game>obj_game</span></code>.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Maths_And_Numbers/Number_Functions/irandom_range.htm">irandom_range</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Maths_And_Numbers/Number_Functions/choose.htm">choose</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Maths_And_Numbers/Number_Functions/random.htm">random</a></p></article></section>
+<section class=cat id=c-screens><h2>Menus and screens</h2><article id=title data-k="start menu main menu press start"><h3>Title screen</h3><p class=need><strong>You need</strong> a room called <code>rm_title</code> at the top of the Room Manager, containing <code>obj_title</code> and <code><span data-n=obj_game>obj_game</span></code>, and a font <code>fnt_title</code></p><figure><figcaption><span><code>obj_title</code> <strong>Draw GUI</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>var</b> _middle = <u>display_get_gui_width</u>() / <s>2</s>;
+<u>draw_set_halign</u>(fa_center);
+<u>draw_set_colour</u>(c_white);
+
+<u>draw_set_font</u>(<em>fnt_title</em>);
+<u>draw_text</u>(_middle, <s>120</s>, <s>"MY GAME"</s>);
+
+<i>// Make the message flash on and off every half second</i>
+<b>if</b> ((current_time <b>div</b> <s>500</s>) <b>mod</b> <s>2</s> == <s>0</s>)
+{
+    <u>draw_set_font</u>(<em>fnt_hud</em>);
+    <u>draw_text</u>(_middle, <s>300</s>, <s>"Press SPACE to start"</s>);
+}
+<u>draw_set_halign</u>(fa_left);</code></pre></figure><figure><figcaption><span><code>obj_title</code> <strong>Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (<u>keyboard_check_pressed</u>(vk_space))
+{
+    <i>// Reset everything for a new game</i>
+    global.points       = <s>0</s>;
+    global.player_lives = <s>3</s>;
+    global.keys         = <s>0</s>;
+    <u>room_goto</u>(<em>rm_level1</em>);
+}</code></pre></figure><p class=tip><strong>Change it</strong> To hide the score on the title screen, put <code>if (room == rm_title) exit;</code> as the first line of <code><span data-n=obj_game>obj_game</span></code> Draw GUI.</p><p class=fix><strong>Not working?</strong> Text in the wrong place after this? <code>draw_set_halign</code> stays on until you change it back, so finish with <code>draw_set_halign(fa_left);</code>.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Drawing/Text/draw_set_halign.htm">draw_set_halign</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Maths_And_Numbers/Date_And_Time/current_time.htm">current_time</a></p></article>
+<article id=buttons data-k="mouse click button hover play quit menu"><h3>Clickable buttons</h3><p>Make one parent button, then give each real button its own words and action.</p><p class=need><strong>You need</strong> <code>obj_button</code> with a button sprite (origin Middle Centre), then <code>obj_button_play</code> and <code>obj_button_quit</code> with their <strong>Parent</strong> set to <code>obj_button</code></p><figure><figcaption><span><code>obj_button</code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>label = <s>"Button"</s>;</code></pre></figure><figure><figcaption><span><code>obj_button</code> <strong>Draw</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><u>draw_self</u>();
+<u>draw_set_font</u>(<em>fnt_hud</em>);
+<u>draw_set_colour</u>(c_white);
+<u>draw_set_halign</u>(fa_center);
+<u>draw_set_valign</u>(fa_middle);
+<u>draw_text</u>(x, y, label);
+<u>draw_set_halign</u>(fa_left);
+<u>draw_set_valign</u>(fa_top);</code></pre></figure><figure><figcaption><span><code>obj_button</code> <strong>Mouse Enter</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>image_xscale = <s>1.1</s>;
+image_yscale = <s>1.1</s>;</code></pre></figure><figure><figcaption><span><code>obj_button</code> <strong>Mouse Leave</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>image_xscale = <s>1</s>;
+image_yscale = <s>1</s>;</code></pre></figure><figure><figcaption><span><code>obj_button_play</code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><u>event_inherited</u>();       <i>// run the parent's code first</i>
+label = <s>"Play"</s>;</code></pre></figure><figure><figcaption><span><code>obj_button_play</code> <strong>Left Pressed</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><u>room_goto</u>(<em>rm_level1</em>);</code></pre></figure><figure><figcaption><span><code>obj_button_quit</code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><u>event_inherited</u>();
+label = <s>"Quit"</s>;</code></pre></figure><figure><figcaption><span><code>obj_button_quit</code> <strong>Left Pressed</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><u>game_end</u>();</code></pre></figure><p class=fix><strong>Not working?</strong> Give <code>obj_button_play</code> a sprite too. With no sprite it has nothing to click on.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Objects/Object_Events/event_inherited.htm">event_inherited</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/General_Game_Control/game_end.htm">game_end</a></p></article>
+<article id=menu data-k="options select up down arrow enter main menu"><h3>Keyboard menu</h3><figure><figcaption><span><code>obj_menu</code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>options  = [<s>"Play"</s>, <s>"How to play"</s>, <s>"Quit"</s>];
+selected = <s>0</s>;</code></pre></figure><figure><figcaption><span><code>obj_menu</code> <strong>Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>var</b> _count = <u>array_length</u>(options);
+
+<b>if</b> (<u>keyboard_check_pressed</u>(vk_down)) selected++;
+<b>if</b> (<u>keyboard_check_pressed</u>(vk_up))   selected--;
+
+<i>// Go round from the bottom to the top and back</i>
+<b>if</b> (selected &gt;= _count) selected = <s>0</s>;
+<b>if</b> (selected &lt; <s>0</s>)       selected = _count - <s>1</s>;
+
+<b>if</b> (<u>keyboard_check_pressed</u>(vk_enter))
+{
+    <b>switch</b> (selected)
+    {
+        <b>case</b> <s>0</s>: <u>room_goto</u>(<em>rm_level1</em>);      <b>break</b>;
+        <b>case</b> <s>1</s>: <u>room_goto</u>(<em>rm_howtoplay</em>);   <b>break</b>;
+        <b>case</b> <s>2</s>: <u>game_end</u>();                <b>break</b>;
+    }
+}</code></pre></figure><figure><figcaption><span><code>obj_menu</code> <strong>Draw GUI</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><u>draw_set_font</u>(<em>fnt_hud</em>);
+<u>draw_set_halign</u>(fa_center);
+
+<b>for</b> (<b>var</b> i = <s>0</s>; i &lt; <u>array_length</u>(options); i++)
+{
+    <u>draw_set_colour</u>((i == selected) ? c_yellow : c_white);
+    <u>draw_text</u>(<u>display_get_gui_width</u>() / <s>2</s>, <s>220</s> + i * <s>48</s>, options[i]);
+}
+
+<u>draw_set_colour</u>(c_white);
+<u>draw_set_halign</u>(fa_left);</code></pre></figure><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Variable_Functions/array_length.htm">array_length</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Game_Input/Keyboard_Input/keyboard_check_pressed.htm">keyboard_check_pressed</a></p></article>
+<article id=pause data-k="escape resume freeze stop quit restart"><h3>Pause menu</h3><p>Freezes the whole game behind a menu with Resume, Restart and Quit. Put one <code>obj_pause</code> in each level.</p><figure><figcaption><span><code>obj_pause</code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>paused      = <b>false</b>;
+pause_image = -<s>1</s>;                <i>// a picture of the frozen game</i>
+options     = [<s>"Resume"</s>, <s>"Restart level"</s>, <s>"Quit to title"</s>];
+selected    = <s>0</s>;
+
+pause_game = <b>function</b>()
+{
+    paused   = <b>true</b>;
+    selected = <s>0</s>;
+    pause_image = <u>sprite_create_from_surface</u>(application_surface, <s>0</s>, <s>0</s>,
+        <u>surface_get_width</u>(application_surface),
+        <u>surface_get_height</u>(application_surface), <b>false</b>, <b>false</b>, <s>0</s>, <s>0</s>);
+    <u>instance_deactivate_all</u>(<b>true</b>);   <i>// true = keep THIS object running</i>
+    <u>audio_pause_all</u>();
+}
+
+resume_game = <b>function</b>()
+{
+    paused = <b>false</b>;
+    <u>instance_activate_all</u>();
+    <u>audio_resume_all</u>();
+    <u>sprite_delete</u>(pause_image);
+}</code></pre></figure><figure><figcaption><span><code>obj_pause</code> <strong>Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (<u>keyboard_check_pressed</u>(vk_escape))
+{
+    <b>if</b> (paused) <u>resume_game</u>(); <b>else</b> <u>pause_game</u>();
+}
+<b>else</b> <b>if</b> (paused)
+{
+    <b>if</b> (<u>keyboard_check_pressed</u>(vk_down)) selected = <u>min</u>(selected + <s>1</s>, <s>2</s>);
+    <b>if</b> (<u>keyboard_check_pressed</u>(vk_up))   selected = <u>max</u>(selected - <s>1</s>, <s>0</s>);
+
+    <b>if</b> (<u>keyboard_check_pressed</u>(vk_enter))
+    {
+        <u>resume_game</u>();       <i>// always switch everything back on first</i>
+        <b>if</b> (selected == <s>1</s>) <u>room_restart</u>();
+        <b>if</b> (selected == <s>2</s>) <u>room_goto</u>(<em>rm_title</em>);
+    }
+}</code></pre></figure><figure><figcaption><span><code>obj_pause</code> <strong>Draw GUI</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (!paused) <b>exit</b>;
+
+<b>var</b> _w = <u>display_get_gui_width</u>();
+<b>var</b> _h = <u>display_get_gui_height</u>();
+
+<i>// The frozen game, with a dark layer on top</i>
+<u>draw_sprite_stretched</u>(pause_image, <s>0</s>, <s>0</s>, <s>0</s>, _w, _h);
+<u>draw_set_alpha</u>(<s>0.6</s>);
+<u>draw_set_colour</u>(c_black);
+<u>draw_rectangle</u>(<s>0</s>, <s>0</s>, _w, _h, <b>false</b>);
+<u>draw_set_alpha</u>(<s>1</s>);
+
+<u>draw_set_font</u>(<em>fnt_hud</em>);
+<u>draw_set_halign</u>(fa_center);
+<u>draw_set_colour</u>(c_white);
+<u>draw_text</u>(_w / <s>2</s>, _h * <s>0.25</s>, <s>"PAUSED"</s>);
+
+<b>for</b> (<b>var</b> i = <s>0</s>; i &lt; <s>3</s>; i++)
+{
+    <u>draw_set_colour</u>((i == selected) ? c_yellow : c_white);
+    <u>draw_text</u>(_w / <s>2</s>, _h * <s>0.45</s> + i * <s>48</s>, options[i]);
+}
+
+<u>draw_set_colour</u>(c_white);
+<u>draw_set_halign</u>(fa_left);</code></pre></figure><p class=fix><strong>Not working?</strong> Nothing unfreezes? <code>instance_activate_all()</code> must run before you leave the room. Restart and Quit above both call <code>resume_game()</code> first for this reason.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Instances/Deactivating_Instances/instance_deactivate_all.htm">instance_deactivate_all</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Instances/Deactivating_Instances/instance_activate_all.htm">instance_activate_all</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Sprites/Sprite_Manipulation/sprite_create_from_surface.htm">sprite_create_from_surface</a></p></article>
+<article id=gameover data-k="lose end retry play again"><h3>Game over and win screens</h3><p class=need><strong>You need</strong> <code>rm_gameover</code> with <code>obj_gameover</code> in it, then the same again for <code>rm_win</code></p><figure><figcaption><span><code>obj_gameover</code> <strong>Draw GUI</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>var</b> _middle = <u>display_get_gui_width</u>() / <s>2</s>;
+<u>draw_set_font</u>(<em>fnt_hud</em>);
+<u>draw_set_colour</u>(c_white);
+<u>draw_set_halign</u>(fa_center);
+
+<u>draw_text</u>(_middle, <s>120</s>, <s>"GAME OVER"</s>);
+<u>draw_text</u>(_middle, <s>200</s>, <s>"Score: "</s> + <u>string</u>(global.points));
+<u>draw_text</u>(_middle, <s>380</s>, <s>"R = play again      T = title screen"</s>);
+
+<u>draw_set_halign</u>(fa_left);</code></pre></figure><figure><figcaption><span><code>obj_gameover</code> <strong>Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (<u>keyboard_check_pressed</u>(<u>ord</u>(<s>"R"</s>)))
+{
+    global.points       = <s>0</s>;
+    global.player_lives = <s>3</s>;
+    global.keys         = <s>0</s>;
+    <u>room_goto</u>(<em>rm_level1</em>);
+}
+
+<b>if</b> (<u>keyboard_check_pressed</u>(<u>ord</u>(<s>"T"</s>)))
+{
+    <u>room_goto</u>(<em>rm_title</em>);
+}</code></pre></figure><p class=tip><strong>Change it</strong> Add the <a href="#highscore">high score</a> here so players see whether they beat it.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Rooms/room_goto.htm">room_goto</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/ord.htm">ord</a></p></article>
+<article id=fade data-k="transition black screen change room smooth"><h3>Fade between rooms</h3><p>Make <code>obj_fade</code>, tick <strong>Persistent</strong>, and don't place it in any room. The function creates it when needed.</p><figure><figcaption><span><code>scr_functions</code> <strong>Script</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>/// Use this instead of room_goto</i>
+<b>function</b> <u>fade_to_room</u>(_room)
+{
+    <b>if</b> (!<u>instance_exists</u>(<em>obj_fade</em>))
+    {
+        <b>var</b> _fade = <u>instance_create_depth</u>(<s>0</s>, <s>0</s>, -<s>10000</s>, <em>obj_fade</em>);
+        _fade.target_room = _room;
+    }
+}</code></pre></figure><figure><figcaption><span><code>obj_fade</code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>target_room  = room;
+fade_alpha   = <s>0</s>;
+getting_dark = <b>true</b>;</code></pre></figure><figure><figcaption><span><code>obj_fade</code> <strong>Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (getting_dark)
+{
+    fade_alpha += <s>0.04</s>;
+    <b>if</b> (fade_alpha &gt;= <s>1</s>)
+    {
+        getting_dark = <b>false</b>;
+        <u>room_goto</u>(target_room);
+    }
+}
+<b>else</b>
+{
+    fade_alpha -= <s>0.04</s>;
+    <b>if</b> (fade_alpha &lt;= <s>0</s>) <u>instance_destroy</u>();
+}</code></pre></figure><figure><figcaption><span><code>obj_fade</code> <strong>Draw GUI</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><u>draw_set_alpha</u>(fade_alpha);
+<u>draw_set_colour</u>(c_black);
+<u>draw_rectangle</u>(<s>0</s>, <s>0</s>, <u>display_get_gui_width</u>(), <u>display_get_gui_height</u>(), <b>false</b>);
+<u>draw_set_alpha</u>(<s>1</s>);
+<u>draw_set_colour</u>(c_white);</code></pre></figure><p>Then write <code>fade_to_room(rm_level1);</code> wherever you had <code>room_goto(rm_level1);</code>.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Instances/instance_create_depth.htm">instance_create_depth</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Drawing/Colour_And_Alpha/draw_set_alpha.htm">draw_set_alpha</a></p></article>
+<article id=dialogue data-k="dialogue story npc sign talk speech narrative"><h3>Text box with typing effect</h3><p>Press E near a character to talk to them, and again to see the next line.</p><figure><figcaption><span><code>obj_npc</code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>lines = [
+    <s>"Hello! I haven't seen you before."</s>,
+    <s>"Watch out for the robots in the next room."</s>
+];
+line    = -<s>1</s>;        <i>// -1 means not talking</i>
+letters = <s>0</s>;         <i>// how many letters are showing</i></code></pre></figure><figure><figcaption><span><code>obj_npc</code> <strong>Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>var</b> _near = <u>distance_to_object</u>(<em><span data-n=obj_player>obj_player</span></em>) &lt; <s>32</s>;
+
+<b>if</b> (_near &amp;&amp; <u>keyboard_check_pressed</u>(<u>ord</u>(<s>"E"</s>)))
+{
+    line++;
+    letters = <s>0</s>;
+    <b>if</b> (line &gt;= <u>array_length</u>(lines)) line = -<s>1</s>;
+}
+
+<b>if</b> (!_near) line = -<s>1</s>;        <i>// walked away</i>
+<b>if</b> (line &gt;= <s>0</s>) letters += <s>0.5</s>;</code></pre></figure><figure><figcaption><span><code>obj_npc</code> <strong>Draw GUI</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (line &lt; <s>0</s>) <b>exit</b>;
+
+<b>var</b> _w = <u>display_get_gui_width</u>();
+<b>var</b> _h = <u>display_get_gui_height</u>();
+
+<u>draw_set_colour</u>(c_black);
+<u>draw_rectangle</u>(<s>40</s>, _h - <s>150</s>, _w - <s>40</s>, _h - <s>30</s>, <b>false</b>);
+
+<u>draw_set_colour</u>(c_white);
+<u>draw_set_font</u>(<em>fnt_hud</em>);
+<i>// string_copy shows only the first few letters</i>
+<u>draw_text_ext</u>(<s>60</s>, _h - <s>130</s>, <u>string_copy</u>(lines[line], <s>1</s>, <u>floor</u>(letters)), <s>28</s>, _w - <s>120</s>);</code></pre></figure><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Drawing/Text/draw_text_ext.htm">draw_text_ext</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/string_copy.htm">string_copy</a></p></article></section>
+<section class=cat id=c-av><h2>Sound and video</h2><article id=sound data-k="audio sfx jump shoot import wav ogg"><h3>Play a sound effect</h3><p>First, add the sound: right-click in the Asset Browser, choose <strong>Create &gt; Sound</strong>, name it <code>snd_shoot</code> and load your file. WAV suits short effects and OGG suits music.</p><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Step</strong> <small>inside the if that fires the bullet</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><u>audio_play_sound</u>(<em>snd_shoot</em>, <s>1</s>, <b>false</b>);</code></pre></figure><p>The three values are the sound, its priority, and whether it loops. You can also set the volume and pitch:</p><figure><figcaption><span><code>Any object</code> <strong>Any event</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// sound, priority, loop, volume, start time, pitch</i>
+<i>// A slightly different pitch each time sounds less repetitive</i>
+<u>audio_play_sound</u>(<em>snd_shoot</em>, <s>1</s>, <b>false</b>, <s>0.8</s>, <s>0</s>, <u>random_range</u>(<s>0.9</s>, <s>1.1</s>));</code></pre></figure><p class=fix><strong>Not working?</strong> A buzzing noise means the sound is starting 60 times a second. Put it inside a "pressed" check, not just anywhere in Step.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Audio/audio_play_sound.htm">audio_play_sound</a></p></article>
+<article id=music data-k="loop soundtrack change level audio"><h3>Background music</h3><p>Starts the right music for each room, and doesn't restart it if it's already playing.</p><figure><figcaption><span><code><span data-n=obj_game>obj_game</span></code> <strong>Room Start</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>var</b> _track = <em>mus_level</em>;
+<b>if</b> (room == <em>rm_title</em>)    _track = <em>mus_title</em>;
+<b>if</b> (room == <em>rm_gameover</em>) _track = <em>mus_gameover</em>;
+
+<b>if</b> (!<u>audio_is_playing</u>(_track))
+{
+    <u>audio_stop_all</u>();
+    <u>audio_play_sound</u>(_track, <s>10</s>, <b>true</b>);     <i>// true = loop</i>
+}</code></pre></figure><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Audio/audio_is_playing.htm">audio_is_playing</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Audio/audio_stop_all.htm">audio_stop_all</a></p></article>
+<article id=volume data-k="settings options sound off quiet"><h3>Volume control and mute</h3><figure><figcaption><span><code><span data-n=obj_game>obj_game</span></code> <strong>Create</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>global.volume = <s>0.8</s>;         <i>// 0 is silent, 1 is full</i>
+<u>audio_master_gain</u>(global.volume);</code></pre></figure><figure><figcaption><span><code><span data-n=obj_game>obj_game</span></code> <strong>Step</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (<u>keyboard_check_pressed</u>(vk_pageup))   global.volume += <s>0.1</s>;
+<b>if</b> (<u>keyboard_check_pressed</u>(vk_pagedown)) global.volume -= <s>0.1</s>;
+
+<i>// M switches between silent and normal</i>
+<b>if</b> (<u>keyboard_check_pressed</u>(<u>ord</u>(<s>"M"</s>)))
+{
+    global.volume = (global.volume &gt; <s>0</s>) ? <s>0</s> : <s>0.8</s>;
+}
+
+global.volume = <u>clamp</u>(global.volume, <s>0</s>, <s>1</s>);
+<u>audio_master_gain</u>(global.volume);</code></pre></figure><p class=tip><strong>Change it</strong> To turn down only the music, use <code>audio_sound_gain(mus_level, 0.4, 500);</code>. The last number is how long the change takes, in milliseconds.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Audio/audio_master_gain.htm">audio_master_gain</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Audio/audio_sound_gain.htm">audio_sound_gain</a></p></article>
+<article id=video data-k="mp4 cutscene intro movie film clip"><h3>Play a video</h3><p>Plays a video in its own room, then moves on. Good for a studio logo or an intro.</p><ol><li>Open the <strong>Included Files</strong> window and add your video, such as <code>intro.mp4</code>.</li><li>Make a room called <code>rm_intro</code> and put <code>obj_video</code> in it.</li></ol><figure><figcaption><span><code>obj_video</code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>finished = <b>false</b>;
+<u>video_open</u>(<s>"intro.mp4"</s>);     <i>// must match the file name exactly</i>
+<u>video_enable_loop</u>(<b>false</b>);
+
+end_video = <b>function</b>()
+{
+    <b>if</b> (finished) <b>exit</b>;      <i>// only ever do this once</i>
+    finished = <b>true</b>;
+    <u>video_close</u>();
+    <u>room_goto</u>(<em>rm_title</em>);
+}</code></pre></figure><figure><figcaption><span><code>obj_video</code> <strong>Draw GUI</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (finished) <b>exit</b>;
+
+<b>var</b> _data = <u>video_draw</u>();
+
+<i>// The first value is 0 when the video is playing properly</i>
+<b>if</b> (_data[<s>0</s>] == <s>0</s> &amp;&amp; <u>video_get_status</u>() == video_status_playing)
+{
+    <u>draw_surface_stretched</u>(_data[<s>1</s>], <s>0</s>, <s>0</s>,
+        <u>display_get_gui_width</u>(), <u>display_get_gui_height</u>());
+}</code></pre></figure><figure><figcaption><span><code>obj_video</code> <strong>Async - Social</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// GameMaker tells us when the video has ended</i>
+<b>if</b> (async_load[? <s>"type"</s>] == <s>"video_end"</s>)
+{
+    <u>end_video</u>();
+}</code></pre></figure><figure><figcaption><span><code>obj_video</code> <strong>Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// Let the player skip it</i>
+<b>if</b> (<u>keyboard_check_pressed</u>(vk_space))
+{
+    <u>end_video</u>();
+}</code></pre></figure><p class=fix><strong>Not working?</strong> GameMaker uses the video formats your computer can already play. If you see a black screen, convert the file to MP4 with H.264 video and AAC audio at 48 kHz. Only one video can be open at a time.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Drawing/Videos/video_open.htm">video_open</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Drawing/Videos/video_draw.htm">video_draw</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Drawing/Videos/video_close.htm">video_close</a></p></article>
+<article id=sequence data-k="animation animate timeline intro cinematic"><h3>Cutscene with a Sequence</h3><p>Sequences let you animate sprites, sounds and text on a timeline without code. Create one called <code>seq_intro</code>, drag your sprites in and add keyframes. It can also count as your <strong>animation</strong> for Media Assets if you made the parts yourself.</p><figure><figcaption><span><code>obj_cutscene</code> <strong>Create</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>cutscene = <u>layer_sequence_create</u>(<s>"Instances"</s>, room_width / <s>2</s>, room_height / <s>2</s>, <em>seq_intro</em>);</code></pre></figure><figure><figcaption><span><code>obj_cutscene</code> <strong>Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>if</b> (<u>layer_sequence_is_finished</u>(cutscene))
+{
+    <u>layer_sequence_destroy</u>(cutscene);
+    <u>room_goto</u>(<em>rm_level1</em>);
+}</code></pre></figure><p class=fix><strong>Not working?</strong> Set the sequence to play once, not loop, or it will never be "finished".</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Rooms/Sequence_Layers/layer_sequence_create.htm">layer_sequence_create</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Rooms/Sequence_Layers/layer_sequence_is_finished.htm">layer_sequence_is_finished</a></p></article></section>
+<section class=cat id=c-assets><h2>Graphics and media assets</h2><article id=sprites data-k="png strip sheet origin collision mask image graphics transparent"><h3>Import and set up a sprite</h3><ol><li>Save your art as a <strong>PNG</strong> with a transparent background. JPG has no transparency.</li><li>Right-click in the Asset Browser, choose <strong>Create &gt; Sprite</strong>, then <strong>Import</strong>.</li><li>Set the <strong>origin</strong>. Use Middle Centre for characters and bullets, and Top Left for walls and tiles.</li><li>Set the <strong>collision mask</strong>. Rectangle is fastest, and a box slightly smaller than the art feels fairer.</li><li>Set the speed. 8 to 12 frames per second suits most pixel art.</li></ol><p>For an animation strip, end the file name with <code>_strip</code> and the number of frames, such as <code>player_run_strip6.png</code>. GameMaker then splits it up for you. For a full sheet, open <strong>Edit Image</strong> and use <strong>Import Strip Image</strong> from the Image menu.</p><p class=fix><strong>Not working?</strong> Blurry pixel art? Turn off <strong>Interpolate colours between pixels</strong> in Game Options, under the graphics settings for your platform.</p></article>
+<article id=fonts data-k="text typeface size ttf fnt"><h3>Use your own font</h3><p>Choose <strong>Create &gt; Font</strong>, name it <code>fnt_hud</code>, then pick a font installed on your computer and set its size.</p><figure><figcaption><span><code><span data-n=obj_game>obj_game</span></code> <strong>Draw GUI</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><u>draw_set_font</u>(<em>fnt_hud</em>);
+<u>draw_text</u>(<s>20</s>, <s>20</s>, <s>"This uses my font"</s>);</code></pre></figure><p class=fix><strong>Not working?</strong> Squares instead of letters? Characters such as £ may be outside the font's range. Open the font and add the missing characters. Make a separate, larger font for titles, because scaled-up text looks blurry.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Drawing/Text/draw_set_font.htm">draw_set_font</a></p></article>
+<article id=parallax data-k="scroll parallax sky layer scrolling"><h3>Moving backgrounds</h3><p>For a background that scrolls by itself, choose the background layer in the Room Editor, turn on horizontal tiling and set the horizontal speed. No code needed.</p><p>For parallax, where distant layers move more slowly than the player, use your layer's exact name:</p><figure><figcaption><span><code>obj_camera</code> <strong>End Step</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><b>var</b> _cam_x = <u>camera_get_view_x</u>(view_camera[<s>0</s>]);
+
+<u>layer_x</u>(<s>"Background_Sky"</s>,   _cam_x * <s>0.9</s>);    <i>// far away, barely moves</i>
+<u>layer_x</u>(<s>"Background_Hills"</s>, _cam_x * <s>0.5</s>);    <i>// closer, moves more</i></code></pre></figure><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Rooms/General_Layer_Functions/layer_x.htm">layer_x</a></p></article>
+<article id=tiles data-k="tileset tilemap level map ground autotile"><h3>Tile sets and tile collisions</h3><p>Quicker than placing hundreds of wall objects. Import your tile image as a sprite, choose <strong>Create &gt; Tile Set</strong>, pick that sprite and set the tile size. In the room, add a <strong>Tile Layer</strong> called <code>Tiles_Walls</code> and paint your level.</p><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Create</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>wall_tiles = <u>layer_tilemap_get_id</u>(<s>"Tiles_Walls"</s>);</code></pre></figure><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Step</strong> <small>top-down, replace the move_and_collide line</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><i>// Square brackets let us check tiles AND wall objects</i>
+<u>move_and_collide</u>(_dx, _dy, [wall_tiles, <em><span data-n=obj_wall>obj_wall</span></em>]);</code></pre></figure><p class=tip><strong>Change it</strong> For the platformer, change every <code><span data-n=obj_wall>obj_wall</span></code> in <code>place_meeting</code> to <code>[wall_tiles, <span data-n=obj_wall>obj_wall</span>]</code>.</p><p class=fix><strong>Not working?</strong> Leave the top-left tile of your tile image empty. GameMaker treats it as "no tile".</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Rooms/Tile_Map_Layers/layer_tilemap_get_id.htm">layer_tilemap_get_id</a>, <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Movement_And_Collisions/Movement/move_and_collide.htm">move_and_collide</a></p></article>
+<article id=depth data-k="depth order layer overlap tree sort"><h3>Walk in front of and behind things</h3><p>In a top-down game, things lower on the screen should be drawn in front. Add this to the player, the enemies and anything tall, such as trees.</p><figure><figcaption><span><code><span data-n=obj_player>obj_player</span></code> <strong>Step</strong> <small>add to the end</small></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code>depth = -bbox_bottom;      <i>// a smaller depth is drawn on top</i></code></pre></figure><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Instances/Instance_Variables/depth.htm">depth</a></p></article>
+<article id=threed data-k="blender 3d model render evidence media"><h3>Use a 3D asset in a 2D game</h3><p>Media Assets needs at least one <strong>3D graphical asset</strong>. The simplest way to use one is to make it in 3D, then save it as a picture.</p><ol><li>Make a simple model, such as a crate, gem, coin or ship. Blender is free and runs on school computers if it's installed. Tinkercad runs in a browser.</li><li>In Blender, set <strong>Render Properties &gt; Film &gt; Transparent</strong> so there is no background.</li><li>Render it and save it as a PNG.</li><li>For a spinning pick-up, rotate it a little and render again, 8 to 12 times. Import all the images as one sprite.</li><li>Keep the 3D file and a screenshot of it, as well as the PNG. They show that you made a 3D asset.</li></ol></article>
+<article id=sources data-k="licence creative commons cc0 legal free music sprites attribution law"><h3>Copyright, and where to get free assets</h3><p>You can't use something just because it's on Google Images or YouTube. Check its licence and write it down the day you download it.</p><table class="stack"><thead><tr><th>Site</th><th>Good for</th><th>Licence</th></tr></thead><tbody><tr><td data-l="Site"><a href="https://kenney.nl/assets">Kenney</a></td><td data-l="Good for">Sprites, tiles, 3D, sounds</td><td data-l="Licence">CC0: free to use, no credit needed</td></tr><tr><td data-l="Site"><a href="https://opengameart.org">OpenGameArt</a></td><td data-l="Good for">Art and music</td><td data-l="Licence">Varies, so check each one</td></tr><tr><td data-l="Site"><a href="https://freesound.org">Freesound</a></td><td data-l="Good for">Sound effects</td><td data-l="Licence">Varies, so check each one</td></tr><tr><td data-l="Site"><a href="https://itch.io/game-assets/free">itch.io assets</a></td><td data-l="Good for">Sprite packs</td><td data-l="Licence">Varies, so check each one</td></tr></tbody></table><table class=""><thead><tr><th>Licence</th><th>What it means</th></tr></thead><tbody><tr><td data-l="Licence">CC0</td><td data-l="What it means">Use it however you like</td></tr><tr><td data-l="Licence">CC BY</td><td data-l="What it means">Use it, but credit the creator</td></tr><tr><td data-l="Licence">CC BY-NC</td><td data-l="What it means">Credit them, and you can't make money from it</td></tr><tr><td data-l="Licence">CC BY-ND</td><td data-l="What it means">Credit them, and you can't change it</td></tr></tbody></table><p><strong>UK law to read up on:</strong> the Copyright, Designs and Patents Act 1988, and the Copyright and Related Rights Regulations 2003.</p><p class=tip><strong>Good habit</strong> Keep an asset log as you go: file name, type, who made it, where you got it, licence, and what you changed. You need an asset list for your evidence anyway.</p></article></section>
+<section class=cat id=c-fixing><h2>Testing and fixing</h2><article id=errors data-k="crash bug fix problem not working help message"><h3>What does this error mean?</h3><table class="stack"><thead><tr><th>What you see</th><th>What it usually means</th><th>What to do</th></tr></thead><tbody><tr><td data-l="What you see">Variable … not set before reading it</td><td data-l="What it usually means">You used a variable before giving it a value, or spelled a name wrongly</td><td data-l="What to do">Set it in Create. Check the spelling and capitals</td></tr><tr><td data-l="What you see">Unable to find any instance for object index</td><td data-l="What it usually means">You asked about an object that isn't in the room</td><td data-l="What to do">Wrap the code in <code>if (instance_exists(<span data-n=obj_player>obj_player</span>))</code></td></tr><tr><td data-l="What you see">Specified layer "Instances" does not exist</td><td data-l="What it usually means">Your room has no layer with that name</td><td data-l="What to do">Rename the layer, or change the name in the code</td></tr><tr><td data-l="What you see">Unable to convert string to number</td><td data-l="What it usually means">You joined text and a number with <code>+</code></td><td data-l="What to do">Put <code>string()</code> round the number</td></tr><tr><td data-l="What you see">Array index out of range</td><td data-l="What it usually means">You asked for item 5 in a list of 5. Lists start at 0</td><td data-l="What to do">Loop while <code>i &lt; array_length(list)</code></td></tr><tr><td data-l="What you see">Unexpected symbol, or a red line in the editor</td><td data-l="What it usually means">A missing bracket, quote or semicolon</td><td data-l="What to do">Check that line <strong>and the one above it</strong></td></tr></tbody></table><table class=""><thead><tr><th>What goes wrong</th><th>Likely cause</th></tr></thead><tbody><tr><td data-l="What goes wrong">The object is invisible</td><td data-l="Likely cause">No sprite, a Draw event without <code>draw_self();</code>, or its layer is hidden behind another</td></tr><tr><td data-l="What goes wrong">The game freezes completely</td><td data-l="Likely cause">A <code>while</code> loop that never ends</td></tr><tr><td data-l="What goes wrong">Nothing happens when they collide</td><td data-l="Likely cause">One of them has no sprite or mask, or the event is on the wrong object</td></tr><tr><td data-l="What goes wrong">Keys do nothing</td><td data-l="Likely cause">Click the game window first. Letter keys need capitals: <code>ord("W")</code></td></tr><tr><td data-l="What goes wrong">It only happens once</td><td data-l="Likely cause"><code>keyboard_check_pressed</code> is one press, <code>keyboard_check</code> is holding it down</td></tr><tr><td data-l="What goes wrong">An alarm never goes off</td><td data-l="Likely cause">It's being reset every frame in Step. Set it once</td></tr></tbody></table><p class=tip><strong>Good habit</strong> Read the whole error box. It names the object, the event and the line number. For example, <code>gml_Object_obj_player_Step_0 (line 12)</code> means line 12 of the Step event in <code><span data-n=obj_player>obj_player</span></code>.</p></article>
+<article id=debug data-k="debugger breakpoint show_debug_message print console"><h3>Find out what your code is doing</h3><p>Print values to the Output window to see what is really happening:</p><figure><figcaption><span><code>Any object</code> <strong>Step</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><u>show_debug_message</u>(<s>"hp is "</s> + <u>string</u>(hp) + <s>" and x is "</s> + <u>string</u>(x));</code></pre></figure><p>Or show them above the object while you test:</p><figure><figcaption><span><code><span data-n=obj_enemy>obj_enemy</span></code> <strong>Draw</strong></span><button class=cp>Copy</button></figcaption><pre tabindex=0><code><u>draw_self</u>();
+<u>draw_text</u>(x, y - <s>40</s>, <s>"hp: "</s> + <u>string</u>(hp));</code></pre></figure><p>To stop the game on one line, click beside the line number to add a <strong>breakpoint</strong>, then press <strong>F6</strong> to run the debugger. <strong>F5</strong> runs the game normally.</p><p class=tip><strong>Good habit</strong> Stuck? Turn half the code into a comment. If the problem goes away, it was in that half. Repeat.</p><p class=man>In the official manual: <a href="https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Debugging/show_debug_message.htm">show_debug_message</a></p></article>
+<article id=strategies data-k="testing evidence plan functional boundary playtest black box"><h3>Test strategies</h3><p>Development evidence needs at least <strong>three</strong> test strategies described, including the one you used.</p><table class="stack"><thead><tr><th>Strategy</th><th>What you do</th><th>Example</th></tr></thead><tbody><tr><td data-l="Strategy">Functional testing</td><td data-l="What you do">Check each feature against the design document</td><td data-l="Example">Does the coin add 10 points?</td></tr><tr><td data-l="Strategy">Boundary testing</td><td data-l="What you do">Try values right at the limits</td><td data-l="Example">What happens at exactly 0 health?</td></tr><tr><td data-l="Strategy">Playtesting</td><td data-l="What you do">Watch someone else play without helping</td><td data-l="Example">Do they work out the controls?</td></tr><tr><td data-l="Strategy">Regression testing</td><td data-l="What you do">Re-test old features after a change</td><td data-l="Example">Does jumping still work after adding tiles?</td></tr><tr><td data-l="Strategy">White-box testing</td><td data-l="What you do">Read the code and test every route through it</td><td data-l="Example">Does the <code>else</code> ever run?</td></tr></tbody></table></article>
+<article id=testlog data-k="test table evidence error log bug record"><h3>Keep a test log</h3><p>You need the tests, the results, an error log and what you fixed. One table can hold them all. Copy these headings and replace the example rows with your own.</p><table class="stack"><thead><tr><th>Test</th><th>Expected</th><th>What happened</th><th>Fix</th><th>Re-test</th></tr></thead><tbody><tr><td data-l="Test">Collect a coin</td><td data-l="Expected">Score goes up by 10</td><td data-l="What happened">Went up by 600</td><td data-l="Fix">Coin wasn't destroyed, so added <code>instance_destroy()</code></td><td data-l="Re-test">Pass</td></tr><tr><td data-l="Test">Walk into a wall</td><td data-l="Expected">Player stops</td><td data-l="What happened">Player stops</td><td data-l="Fix">None needed</td><td data-l="Re-test">Pass</td></tr><tr><td data-l="Test">Pause during a jump</td><td data-l="Expected">Player freezes, then carries on</td><td data-l="What happened">Music kept playing</td><td data-l="Fix">Added <code>audio_pause_all()</code></td><td data-l="Re-test">Pass</td></tr></tbody></table><p class=tip><strong>Good habit</strong> Log bugs when you find them, and screenshot each one before you fix it. Small glitches you couldn't fix can stay in the log as known issues.</p></article>
+<article id=export data-k="executable exe build zip package publish"><h3>Share your finished game</h3><ol><li>Choose your platform with the <strong>target</strong> button at the top right, such as Windows.</li><li>Choose <strong>Build &gt; Create Executable</strong>.</li><li>Pick the zip option. Anyone can then unzip and play it without GameMaker.</li><li>Test the exported game on a different computer.</li><li>Hand in the project too: <strong>File &gt; Export Project</strong> saves it as a single <code>.yyz</code> file.</li></ol><p class=tip><strong>Good habit</strong> Make a <code>.yyz</code> copy at the end of every lesson with the date in its name. If your project breaks, you lose an hour and not a term.</p></article></section></main></div>
+<style>
+.ev{background:var(--sun2);padding-block:clamp(32px,4vw,60px)}.ev .w>p{margin:10px 0 24px;max-width:68ch}
+.eg{display:grid;gap:36px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+fieldset{border:0;margin:0;padding:0}legend{font-weight:700;font-size:22px;padding:0}legend small{font-weight:400;font-size:15px}.cnt{font-size:15px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+fieldset label{display:flex;gap:12px;padding:9px 0;cursor:pointer}fieldset input{flex:none;width:22px;height:22px;min-height:0;margin:2px 0 0;accent-color:#b8321a}input:checked+span{color:var(--soft);text-decoration:line-through}.see{display:block;margin:-4px 0 6px 34px;font-size:15px}
+footer{background:#1f1a17;color:#f5eee6;padding-block:28px;font-size:15px}footer p{max-width:75ch}footer p+p{margin-top:8px}footer a{color:#ffcb2e}
+</style>
+<section class=ev id=evidence><div class=w><h2>Evidence checklist</h2><p>What you need for each unit, summarised from the SQA unit specifications. Ticks are saved on this browser only, so don't rely on them as your record. Your teacher has the final say on what counts.</p><div class=eg><fieldset><legend>Design <small>HX9V 46</small></legend><p class=cnt id=cnt0>0 of 15 done</p><label><input type=checkbox id=ev0-0><span>Review at least two games: title, genre, publisher, target audience, and screenshots</span></label><label><input type=checkbox id=ev0-1><span>Evaluate at least three design elements in each review, with reasons</span></label><label><input type=checkbox id=ev0-2><span>Make a rating system that grades at least three aspects</span></label><label><input type=checkbox id=ev0-3><span>Write two proposals for two different platforms: one simple game and one complex game</span></label><label><input type=checkbox id=ev0-4><span>Give each proposal images and descriptions of at least five features from existing games</span></label><label><input type=checkbox id=ev0-5><span>Pitch a game to an audience and answer questions</span></label><label><input type=checkbox id=ev0-6><span>Change a proposal using feedback from classmates</span></label><label><input type=checkbox id=ev0-7><span>Design document: story or objective</span></label><label><input type=checkbox id=ev0-8><span>Design document: characters</span></label><label><input type=checkbox id=ev0-9><span>Design document: levels or environment</span></label><label><input type=checkbox id=ev0-10><span>Design document: game mechanics</span></label><label><input type=checkbox id=ev0-11><span>Design document: user interface and controls</span></label><label><input type=checkbox id=ev0-12><span>At least five drawings, such as characters, level maps, screens or flowcharts</span></label><label><input type=checkbox id=ev0-13><span>List of every media asset the game needs</span></label><label><input type=checkbox id=ev0-14><span>Development plan: each task, what it involves and how long it should take</span></label></fieldset><fieldset><legend>Media Assets <small>HX9W 46</small></legend><p class=cnt id=cnt1>0 of 11 done</p><label><input type=checkbox id=ev1-0><span>Name at least two pieces of copyright law</span></label><a class=see href="#sources">Help with this</a><label><input type=checkbox id=ev1-1><span>Describe three ways a developer could break copyright</span></label><label><input type=checkbox id=ev1-2><span>Explain two things that could happen if they do</span></label><label><input type=checkbox id=ev1-3><span>Describe two legal sources of copyright-free assets</span></label><a class=see href="#sources">Help with this</a><label><input type=checkbox id=ev1-4><span>List at least four types of asset your game needs</span></label><label><input type=checkbox id=ev1-5><span>Justify at least two software tools, and discuss their features</span></label><label><input type=checkbox id=ev1-6><span>Collect copyright-free assets</span></label><label><input type=checkbox id=ev1-7><span>Make a 2D graphic</span></label><label><input type=checkbox id=ev1-8><span>Make a 3D graphic</span></label><a class=see href="#threed">Help with this</a><label><input type=checkbox id=ev1-9><span>Make a sound</span></label><label><input type=checkbox id=ev1-10><span>Make an animation</span></label><a class=see href="#sequence">Help with this</a></fieldset><fieldset><legend>Development <small>HX9X 46</small></legend><p class=cnt id=cnt2>0 of 9 done</p><label><input type=checkbox id=ev2-0><span>Working game that follows the design document</span></label><label><input type=checkbox id=ev2-1><span>List of the media assets you added</span></label><label><input type=checkbox id=ev2-2><span>Code listing with variables, common constructs and comments pointed out</span></label><a class=see href="#constructs">Help with this</a><label><input type=checkbox id=ev2-3><span>Describe at least three test strategies, including yours</span></label><a class=see href="#strategies">Help with this</a><label><input type=checkbox id=ev2-4><span>Test document: tests, results, error log and fixes</span></label><a class=see href="#testlog">Help with this</a><label><input type=checkbox id=ev2-5><span>Evaluation: how the game matches or differs from the design, and why</span></label><label><input type=checkbox id=ev2-6><span>Review of a game covering at least four design features</span></label><label><input type=checkbox id=ev2-7><span>Rating system covering at least three aspects</span></label><label><input type=checkbox id=ev2-8><span>Compare the reviewed game with another in the same genre</span></label></fieldset></div></div></section>
+<footer><div class=w><p>Written for GameMaker 2024 and later, using GML Code rather than GML Visual. Function names were checked against the official manual.</p><p>Unit specifications: <a href="https://www.sqa.org.uk/files/nq/HX9V46.pdf">Design</a>, <a href="https://www.sqa.org.uk/files/nq/HX9W46.pdf">Media Assets</a>, <a href="https://www.sqa.org.uk/files/nq/HX9X46.pdf">Development</a>. This page is not an official SQA or GameMaker resource.</p></div></footer>
+<script>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k){try{return JSON.parse(localStorage.getItem('gml-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('gml-'+k,JSON.stringify(v))}catch{}}};
+// search
+const arts=$$('article').map(e=>({e,a:(e.querySelector('h3').textContent+' '+e.dataset.k).toLowerCase(),b:e.textContent.toLowerCase()})),cats=$$('.cat'),q=$('#q');
+const stop=new Set('a an the to my how do i in of for and add adding make making can is with on'.split(' '));
+function search(){let ws=q.value.toLowerCase().split(/[^\w]+/).filter(w=>w&&!stop.has(w));
+ let hit=arts.filter(x=>ws.every(w=>x.a.includes(w)));if(!hit.length)hit=arts.filter(x=>ws.every(w=>x.b.includes(w)));if(!hit.length)hit=arts.filter(x=>ws.some(w=>w.length>3&&x.a.includes(w)));
+ const s=new Set(hit);arts.forEach(x=>x.e.hidden=!s.has(x));cats.forEach(c=>c.hidden=!c.querySelector('article:not([hidden])'));
+ $('#none').hidden=hit.length>0;$('#routes').hidden=ws.length>0;$('#cnt').textContent=ws.length?hit.length+(hit.length===1?' match':' matches'):''}
+q.addEventListener('input',()=>{search();if(q.value)$('#main').scrollIntoView({behavior:'instant'})});
+addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();q.focus()}});
+function go(id){const t=document.getElementById(id);if(!t)return;if(q.value){q.value='';search()}t.scrollIntoView()}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&q.value)go(a.hash.slice(1))});
+$('#jump').addEventListener('change',e=>{if(e.target.value){go(e.target.value);e.target.value=''}});
+// copy
+document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;const pre=b.closest('figure').querySelector('pre');
+ try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Press Ctrl+C'}
+ setTimeout(()=>b.textContent='Copy',1800)});
+// names
+const ni=$$('#names input'),spans=$$('[data-n]');let names=store.get('names')||{};
+function paint(){spans.forEach(s=>s.textContent=names[s.dataset.n]||s.dataset.n)}
+ni.forEach(i=>{i.value=names[i.dataset.o]||i.dataset.o;i.addEventListener('input',()=>{i.value=i.value.replace(/\W/g,'_');names[i.dataset.o]=i.value;store.set('names',names);paint()})});
+$('#nreset').addEventListener('click',()=>{names={};store.set('names',names);ni.forEach(i=>i.value=i.dataset.o);paint()});paint();
+// checklist
+const bx=$$('#evidence input'),done=store.get('ev')||{};
+function tally(){$$('#evidence fieldset').forEach(f=>{const a=[...f.querySelectorAll('input')];f.querySelector('.cnt').textContent=a.filter(x=>x.checked).length+' of '+a.length+' done'})}
+bx.forEach(b=>{b.checked=!!done[b.id];b.addEventListener('change',()=>{done[b.id]=b.checked;store.set('ev',done);tally()})});tally();
+// side highlight
+const links=Object.fromEntries($$('.side a').map(a=>[a.hash.slice(1),a]));let cur;
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){cur?.classList.remove('on');cur=links[e.target.id];if(cur){cur.classList.add('on');const s=$('.side');if(s.clientHeight)s.scrollTop=cur.offsetTop-s.clientHeight/2}}},{rootMargin:'-90px 0px -75% 0px'});arts.forEach(x=>io.observe(x.e));
+if(location.hash)setTimeout(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'}),60);
+// game
+const cv=$('#cv'),c=cv.getContext('2d'),W=640,H=400,T=32;c.imageSmoothingEnabled=false;
+const spr=(rows,pal)=>{const s=document.createElement('canvas');s.width=rows[0].length;s.height=rows.length;const g=s.getContext('2d');rows.forEach((r,y)=>[...r].forEach((k,x)=>{if(pal[k]){g.fillStyle=pal[k];g.fillRect(x,y,1,1)}}));return s};
+const P=spr(['...oooooo...','..oyyyyyyo..','.oyyyyyyyyo.','.oyokkkkkko.','.oyokwkkwko.','.oyokkkkkko.','.ooyyyyyyoo.','.orrrrrrrro.','oyorrwwrroyo','oyorrrrrroyo','.oodddddddo.','..odo..odo..','..ooo..ooo..'],{o:'#1f1a17',y:'#ffcb2e',k:'#143b4a',w:'#fff',r:'#e8482c',d:'#7a2a1c'});
+const E=spr(['.....oo.....','.....ro.....','..oooooooo..','.ogggggggho.','.ogwwggwwho.','.ogwrggwrho.','.ogggggggho.','.ogkkkkkkho.','.ogkwkwkwho.','.ohhhhhhhho.','..oooooooo..','..oo.oo.oo..'],{o:'#1f1a17',g:'#c9d6dc',h:'#8fa3ad',w:'#fff',r:'#e8482c',k:'#43525a'});
+const C=spr(['..oooo..','.oyyyyo.','oyywyyyo','oywyyddo','oyyyyddo','oyyydddo','.odddDo.'.toLowerCase(),'..oooo..'],{o:'#1f1a17',y:'#ffdf6b',w:'#fff',d:'#e0a012'});
+const walls=[];for(let x=0;x<20;x++){walls.push([x,11.5])}[[5,5],[5,6],[5,7],[12,8],[13,8],[14,8],[14,3],[15,3]].forEach(w=>walls.push(w));
+const bg=document.createElement('canvas');bg.width=W;bg.height=H;{const g=bg.getContext('2d');for(let y=0;y<13;y++)for(let x=0;x<20;x++){g.fillStyle=(x+y)%2?'#2f7f97':'#2b778f';g.fillRect(x*T,y*T,T,T);if((x*7+y*5)%11===0){g.fillStyle='#24677c';g.fillRect(x*T+8,y*T+18,10,3);g.fillRect(x*T+14,y*T+10,6,3)}}
+ walls.forEach(([x,y])=>{g.fillStyle='#174b5c';g.fillRect(x*T+5,y*T+8,T,T)});walls.forEach(([x,y])=>{const X=x*T,Y=y*T;g.fillStyle='#8c3320';g.fillRect(X,Y,T,T);g.fillStyle='#cf5638';g.fillRect(X,Y,T,T-8);g.fillStyle='#e87f5c';g.fillRect(X,Y,T,4);g.fillStyle='#a5402a';g.fillRect(X,Y+13,T,2);g.fillRect(X+15,Y+4,2,9);g.fillRect(X+7,Y+15,2,9);g.fillRect(X+24,Y+15,2,9)})}
+let s,run=false,best=store.get('best')||0,raf,last=0,acc=0;const keys={},ptr={on:false,x:0,y:0,touch:false};
+const fresh=()=>({p:{x:232,y:235,f:1,inv:0},e:[{x:505,y:165,hp:2},{x:395,y:75,hp:2},{x:575,y:270,hp:2}],b:[{x:300,y:213,a:-.31},{x:380,y:187,a:-.31}],co:[{x:545,y:345-10}],fx:[],score:120,hp:80,t:45*60,cd:0,sp:120,n:0});
+const hitW=(x,y,r)=>walls.some(([a,b])=>x+r>a*T&&x-r<a*T+T&&y+r>b*T&&y-r<b*T+T);
+const mv=(o,dx,dy,r)=>{if(!hitW(o.x+dx,o.y,r)&&o.x+dx>r&&o.x+dx<W-r)o.x+=dx;if(!hitW(o.x,o.y+dy,r)&&o.y+dy>r+34&&o.y+dy<H-r)o.y+=dy};
+const near=()=>s.e.slice().sort((a,b)=>Math.hypot(a.x-s.p.x,a.y-s.p.y)-Math.hypot(b.x-s.p.x,b.y-s.p.y))[0];
+function step(){const p=s.p;s.n++;let h=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),v=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
+ if(ptr.on&&ptr.touch&&Math.hypot(ptr.x-p.x,ptr.y-p.y)>10){h=ptr.x-p.x;v=ptr.y-p.y}
+ const m=Math.hypot(h,v);if(m)mv(p,h/m*3,v/m*3,14);if(h)p.f=Math.sign(h);
+ if(s.cd>0)s.cd--;if((keys[' ']||ptr.on)&&!s.cd){const n=near(),tx=ptr.on&&!ptr.touch?ptr:n;if(tx){s.b.push({x:p.x,y:p.y,a:Math.atan2(tx.y-p.y,tx.x-p.x)});s.cd=14}}
+ s.b=s.b.filter(b=>{b.x+=Math.cos(b.a)*8;b.y+=Math.sin(b.a)*8;if(hitW(b.x,b.y,3)||b.x<0||b.x>W||b.y<0||b.y>H)return false;const e=s.e.find(e=>Math.hypot(e.x-b.x,e.y-b.y)<19);if(e){e.hp--;s.fx.push({x:b.x,y:b.y,t:8});return false}return true});
+ s.e=s.e.filter(e=>{if(e.hp<=0){s.score+=50;s.fx.push({x:e.x,y:e.y,t:18});if(Math.random()<.5)s.co.push({x:e.x,y:e.y});return false}const a=Math.atan2(p.y-e.y,p.x-e.x);mv(e,Math.cos(a)*1.3,Math.sin(a)*1.3,14);if(!p.inv&&Math.hypot(e.x-p.x,e.y-p.y)<26){s.hp-=20;p.inv=60}return true});
+ if(p.inv)p.inv--;s.co=s.co.filter(k=>{if(Math.hypot(k.x-p.x,k.y-p.y)<24){s.score+=10;return false}return true});s.fx=s.fx.filter(f=>--f.t>0);
+ if(--s.sp<=0&&s.e.length<6){s.e.push({x:40+Math.random()*560,y:60,hp:2});s.sp=100}s.t--;
+ if(s.hp<=0||s.t<=0){const rec=s.score>best;if(rec){best=s.score;store.set('best',best)}stopG();$('#msg').textContent=(s.hp<=0?'Game over. ':'Time up. ')+'You scored '+s.score+(rec?', a new high score.':'. High score: '+best+'.');$('#play').textContent='Play again';over=true;s=fresh();$('#pins').hidden=false}}
+let over=false;
+const shadow=(x,y,w)=>{c.fillStyle='#0f3a4899';c.beginPath();c.ellipse(x+4,y,w,5,0,0,7);c.fill()};
+function draw(){c.drawImage(bg,0,0);s.co.forEach(k=>{shadow(k.x,k.y+13,9);c.drawImage(C,k.x-12,k.y-12,24,24)});
+ s.e.forEach(e=>{shadow(e.x,e.y+18,15);c.drawImage(E,e.x-18,e.y-18,36,36)});
+ const p=s.p;shadow(p.x,p.y+19,15);c.save();c.translate(p.x,p.y);c.scale(p.f,1);if(p.inv)c.globalAlpha=.5;c.drawImage(P,-18,-20,36,39);c.restore();
+ s.b.forEach(b=>{c.save();c.translate(b.x,b.y);c.rotate(b.a);c.fillStyle='#fff3c4';c.fillRect(-9,-3,18,6);c.fillStyle='#ffcb2e';c.fillRect(-16,-2,8,4);c.restore()});
+ s.fx.forEach(f=>{c.fillStyle=f.t%4<2?'#fff':'#ff9b3d';const r=20-f.t;for(let i=0;i<8;i++)c.fillRect(f.x+Math.cos(i*.785)*r-3,f.y+Math.sin(i*.785)*r-3,6,6)});
+ c.fillStyle='#1f1a17';c.fillRect(0,0,W,38);c.fillStyle='#fff';c.font='600 22px "Pixelify Sans",monospace';c.textBaseline='middle';c.textAlign='left';c.fillText('Score '+String(s.score).padStart(5,'0'),14,20);
+ c.fillStyle='#5a2418';c.fillRect(190,11,150,16);c.fillStyle='#e8482c';c.fillRect(190,11,Math.max(0,s.hp)*1.5,16);c.strokeStyle='#fff';c.lineWidth=2;c.strokeRect(190,11,150,16);
+ c.fillStyle='#ffcb2e';c.fillText('High '+String(Math.max(best,0)).padStart(5,'0'),372,20);c.fillStyle='#fff';c.textAlign='right';c.fillText('Time '+Math.ceil(s.t/60),W-14,20)}
+function loop(t){if(!run)return;acc+=Math.min(60,t-last);last=t;while(acc>=16.67&&run){step();acc-=16.67}draw();if(run)raf=requestAnimationFrame(loop)}
+function startG(){if(over||!s.live){s=fresh();s.score=0;s.hp=100;s.b=[];s.live=true;over=false}run=true;acc=0;last=performance.now();$('#pins').hidden=true;$('#play').textContent='Pause';$('#msg').textContent='Arrow keys or WASD to move, Space or click to shoot. P pauses.';document.activeElement?.blur();raf=requestAnimationFrame(loop)}
+function stopG(){run=false;ptr.on=false;for(const k in keys)keys[k]=false;$('#play').textContent='Carry on';$('#msg').textContent='Paused.'}
+$('#play').addEventListener('click',()=>run?stopG():startG());
+const kn=e=>e.key.length===1?e.key.toLowerCase():e.key;
+addEventListener('keydown',e=>{if(!run||/INPUT|SELECT/.test(e.target.tagName))return;const k=kn(e);if(k==='p'||k==='Escape')return stopG();if(/^Arrow|^[wasd ]$/.test(k)&&!e.ctrlKey&&!e.metaKey){keys[k]=true;e.preventDefault()}});
+addEventListener('keyup',e=>{keys[kn(e)]=false});addEventListener('blur',()=>run&&stopG());
+const pos=e=>{const r=cv.getBoundingClientRect();ptr.x=(e.clientX-r.left)/r.width*W;ptr.y=(e.clientY-r.top)/r.height*H;ptr.touch=e.pointerType!=='mouse'};
+cv.addEventListener('pointerdown',e=>{if(!run)return;pos(e);ptr.on=true;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',pos);['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>ptr.on=false));
+const vis=new IntersectionObserver(es=>{if(!es[0].isIntersecting&&run)stopG()});vis.observe(cv);
+s=fresh();draw();document.fonts?.load('600 22px "Pixelify Sans"').then(()=>{if(!run)draw()}).catch(()=>{});
+}</script></body></html>
